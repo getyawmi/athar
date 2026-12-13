@@ -389,6 +389,180 @@ export const CONTENT = {
       "kind": "حكاية خيالية قصيرة",
       "text": "جلس يونس مع أخته ليصنعا فانوسًا من الورق. تجعّد طرف من ورقتها، فحزنت. أوقف يونس عمله، وساعدها على فرد الورقة. ولمّا انتهيا، علّقا الفانوسين معًا قرب النافذة.",
       "lesson": "أستطيع أن أتوقّف قليلًا لأساعد من يحتاجني."
+    },
+    {
+      "id": "siwa-palms",
+      "title": "نخل سيوة الطويل",
+      "kind": "حكاية خيالية قصيرة",
+      "text": "في واحة سيوة، زرع جدّ سلمى نواة تمر صغيرة في الأرض. كل سنة كان النخل يطول شبر، ومحدش بياخد باله. بعد سنين، بقى ظلّه يكفي أهل البيت كلهم، وبقى التمر يوصل لحد الجيران. قال جدّها: النخل مش بيتعجّل، وإحنا كمان.",
+      "lesson": "أعمل حاجة صغيرة كل يوم، وأسيبها تكبر لوحدها.",
+      "theme": "leaf",
+      "art": "palms.jpg",
+      "alt": "نخيل طويل على ضفة مية في واحة سيوة",
+      "credit": {
+        "who": "Ghada M. Elshazly",
+        "license": "CC BY-SA 4.0",
+        "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Palm_trees_in_Siwa_oasis.jpg"
+      },
+      "sources": []
+    },
+    {
+      "id": "rain-mercy",
+      "title": "مطر بعد انتظار",
+      "kind": "من آيات القرآن",
+      "text": "شهور والشجر واقف في الشمس، والورق ناشف ومترب. بعدها جت ريح زقّت سحاب، والسحاب اتفتح مطر. الورقة اللي كانت عطشانة بقت خضرا ولامعة في نص ساعة. الآية بتحكي المشهد ده بالترتيب: ريح تثير السحاب، ومطر ينزل، والناس تستبشر.",
+      "lesson": "أشكر ربنا على الميه، وأفتكر إن الرحمة بتيجي بعد الصبر.",
+      "theme": "leaf",
+      "art": "rain.jpg",
+      "alt": "قطرات مطر على ورق شجر أخضر",
+      "refs": [
+        [
+          30,
+          48
+        ]
+      ],
+      "credit": {
+        "who": "Rasheedhrasheed",
+        "license": "CC BY-SA 4.0",
+        "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Rain-Kissed_Green_Leaves.jpg"
+      },
+      "sources": []
+    },
+    {
+      "id": "sparrow",
+      "title": "عصفور على الشبّاك",
+      "kind": "حكاية خيالية قصيرة",
+      "text": "كل صباح كان عصفور صغير يقف على شبّاك المطبخ ويستنى. في يوم برد، لقيته مريم بيبصّ جوه وبيبصلها بعينه. فتّتت عيش ناشف وحطّته على حرف الشبّاك، وبعدها بقى عندها عادة: حتة عيش قبل الفطار، وحتة قبل المغرب.",
+      "lesson": "أفتكر إن الحيوانات الصغيرة بتحس بالبرد والجوع زيي.",
+      "theme": "leaf",
+      "art": "bird.jpg",
+      "alt": "عصفور صغير واقف على فرع شجرة بين ورق أخضر",
+      "credit": {
+        "who": "Jules Verne Times Two",
+        "license": "CC BY-SA 4.0",
+        "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Male_house_sparrow_(Passer_domesticus)_on_a_tree_branch,_Boston_Common,_Boston,_Massachusetts,_US_(PPL1-Corrected)_julesvernex2-2.jpg"
+      },
+      "sources": []
+    },
+    {
+      "id": "stars",
+      "title": "نجوم تعرف الطريق",
+      "kind": "من آيات القرآن",
+      "text": "طلع سيد على السطوح مع أبوه بعد الفطار، والدنيا ضلمة إلا من النجوم. قال أبوه: الناس زمان كانوا بيسافروا في الصحرا والبحر بالنجوم، مش بالخرايط. سيد سأل: مين اللي حطّها كده؟ ففتح أبوه المصحف، وقعدوا يقرأوا الآية سوا.",
+      "lesson": "أقف دقيقة تحت السما وأفتكر إن كل حاجة مخلوقة بدقة.",
+      "theme": "star",
+      "art": "stars.jpg",
+      "alt": "سما مليانة نجوم فوق صخور في الصحرا",
+      "refs": [
+        [
+          6,
+          97
+        ]
+      ],
+      "credit": {
+        "who": "G. Hüdepohl (atacamaphoto.com) / ESO",
+        "license": "CC BY 4.0",
+        "licurl": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Starry_night_at_the_Atacama_Desert_coast_(gerd_huedepohl_9).jpg"
+      },
+      "sources": []
+    },
+    {
+      "id": "bees",
+      "title": "حكاية النحل",
+      "kind": "من آيات القرآن",
+      "text": "في جنينة الجدّة، وقف يوسف يتفرّج على نحلة بتطير من زهرة لزهرة، وتغيب جوه الخلية، وترجع تاني. قالت جدّته: ربنا ذكر النحل في القرآن، وإن اللي بيطلع من بطنها شراب فيه شفاء للناس. يوسف قعد يتخيّل كل النحل ده شغال بأمر مين.",
+      "lesson": "أفكّر في حاجة صغيرة زي النحلة، وقد إيه ربنا دبّر لها شغلها.",
+      "theme": "leaf",
+      "art": "bees.jpg",
+      "alt": "نحلة بتطير جنب زهرة برتقالي",
+      "refs": [
+        [
+          16,
+          68
+        ],
+        [
+          16,
+          69
+        ]
+      ],
+      "credit": {
+        "who": "Parvinder S Parmar",
+        "license": "CC BY 4.0",
+        "licurl": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Honey_bee_with_pollen.jpg"
+      },
+      "sources": []
+    },
+    {
+      "id": "nile",
+      "title": "النهر اللي بيسقي الكل",
+      "kind": "من آيات القرآن",
+      "text": "كان آدم ماشي مع أبوه على كورنيش النيل، والمراكبية بترفع شراعها. سأل: النيل ده بيشرب منه مين؟ قال أبوه: بلد كاملة، وزرع، وحيوانات، وكلنا. وفتح له آية بتقول إن ربنا سخّر لنا الأنهار عشان ننتفع بيها.",
+      "lesson": "أحافظ على الميه وأنا بستخدمها، وأشكر على نعمة النهر.",
+      "theme": "leaf",
+      "art": "nile.jpg",
+      "alt": "النيل في أسوان بمراكب شراعية والجبل الرملي ورا",
+      "refs": [
+        [
+          14,
+          32
+        ]
+      ],
+      "credit": {
+        "who": "Vyacheslav Argenberg",
+        "license": "CC BY 4.0",
+        "licurl": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Nile_River,_Aswan,_Egypt.jpg"
+      },
+      "sources": []
+    },
+    {
+      "id": "mountains",
+      "title": "الجبال اللي شايلة",
+      "kind": "من آيات القرآن",
+      "text": "بعيد عن المدينة، الجبال بتطلع من الرمل كأنها واقفة تحرس المكان، وساكتة. سألت نور: الجبال دي واقفة ليه؟ فقرأوا في المصحف آية بتوصف الجبال بأنها أوتاد، والوتد هو اللي بيثبّت الخيمة في الأرض.",
+      "lesson": "أفتكر إن في حاجات كبيرة وشايلة حاجات أكبر، وأقول الحمد لله.",
+      "theme": "star",
+      "art": "sinai.jpg",
+      "alt": "جبال صخرية عالية على أرض رملية في سينا",
+      "refs": [
+        [
+          78,
+          7
+        ],
+        [
+          16,
+          15
+        ]
+      ],
+      "credit": {
+        "who": "Vyacheslav Argenberg",
+        "license": "CC BY 4.0",
+        "licurl": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Sinai_Desert,_Egypt,_Lunar_landscape.jpg"
+      },
+      "sources": []
+    },
+    {
+      "id": "dunes",
+      "title": "الرملة اللي بتغيّر شكلها",
+      "kind": "حكاية خيالية قصيرة",
+      "text": "في سيوة، في رملة عالية قافلة شكلها. الريح بتشيل حبة رمل وتزيد حبة، والمنحنى بيتحرك شبر كل يوم من غير صوت. لما رجعت سلمى بعد سنة، ما لاقتش الرملة اللي كانت فاكراها، لكن لقت واحدة أحلى.",
+      "lesson": "التغيير الصغير كل يوم بيعمل فرق كبير بعدين.",
+      "theme": "star",
+      "art": "dunes.jpg",
+      "alt": "كثبان رملية عالية تحت سما زرقا",
+      "credit": {
+        "who": "Walid Hassanein",
+        "license": "CC BY 2.0",
+        "licurl": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File:Siwa_Dunes.jpg"
+      },
+      "sources": []
     }
   ]
 };

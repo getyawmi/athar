@@ -1,0 +1,192 @@
+// Timed reminders. They fire while the app is open: the page checks the clock
+// every 20 seconds and shows the dhikr or the verse that belongs to that time.
+// The phone notification is a bonus where the browser allows it; nothing here
+// talks to a server, so a closed app gets no reminder.
+import {CONTENT} from './content.js';
+
+export const SCHEDULE=[
+  {id:'morning',h:5,m:0,title:'أذكار الصباح',line:'أذكار الصباح جاهزة، ابدأ بيها يومك.',kind:'adhkar',group:'morning',link:'#dhikr/morning',linkLabel:'افتح أذكار الصباح'},
+  {id:'dhikr',h:13,m:0,title:'ذكر في نص اليوم',line:'دقيقة ذكر في نص اليوم.',kind:'dhikr',link:'#dhikr',linkLabel:'كل الأذكار'},
+  {id:'salawat',h:14,m:0,title:'هل صليت على النبي اليوم؟',line:'سؤال بسيط قبل ما اليوم يكمل.',kind:'salawat',link:'#daily',linkLabel:'صفحة اليوم'},
+  {id:'verse',h:16,m:0,title:'آية العصر',line:'آية قصيرة تقراها وتفكّر فيها.',kind:'verse',link:'#quran',linkLabel:'افتح القرآن'},
+  {id:'evening',h:17,m:0,title:'أذكار المساء',line:'أذكار المساء جاهزة.',kind:'adhkar',group:'evening',link:'#dhikr/evening',linkLabel:'افتح أذكار المساء'}
+];
+
+// Verse references are resolved against the unchanged Tanzil text at run time,
+// so the wording on screen is the same text the Quran section shows.
+const VERSES=[[2,152],[13,28],[14,7],[2,186],[65,3],[94,5],[16,97],[3,139],[2,216],[39,53]];
+
+const SETTINGS='reminders', FIRED='reminders-fired', WINDOW=10*60*1000;
+
+export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,getCatalog,say,render}){
+  const dayKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+  const dayIndex=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
+  const timeLabel=r=>{try{return new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(2000,0,1,r.h,r.m))}catch{return `${r.h}:${String(r.m).padStart(2,'0')}`}};
+  const byId=id=>SCHEDULE.find(r=>r.id===id);
+  const isOn=id=>{const s=st.get(SETTINGS,{})||{};return s[id]!==false};
+  const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+  const salawatDone=()=>st.get('salawat-date','')===todayStr();
+  const sources=item=>`<div class="cites">${(item.sources||[]).map(s=>external(s.url,s.label)).join('')}</div>`;
+
+  function adhkarItem(group){
+    const list=CONTENT.dhikr[group]||[];
+    return list.find(x=>typeof x.text==='string')||null;
+  }
+  function dhikrOfDay(now){
+    const pool=['morning','evening','sleep'].flatMap(g=>(CONTENT.dhikr[g]||[]).filter(x=>typeof x.text==='string'));
+    return pool.length?pool[dayIndex(now)%pool.length]:null;
+  }
+  async function verseOfDay(now){
+    const c=await getCatalog();
+    const [s,a]=VERSES[dayIndex(now)%VERSES.length];
+    const sura=c[s-1];
+    return {text:sura.v[a-1],name:sura.name,s,a};
+  }
+
+  function nextReminder(){
+    const now=new Date();
+    for(const r of SCHEDULE){
+      if(!isOn(r.id))continue;
+      const t=new Date(now);t.setHours(r.h,r.m,0,0);
+      if(t>now)return r;
+    }
+    return null;
+  }
+
+  function overlay(r,inner){
+    const glyph=r.kind==='verse'?'book':r.kind==='adhkar'?'beads':r.kind==='salawat'?'heart':'star';
+    return `<div class="reminder-backdrop" data-reminder-close></div>
+<section class="reminder-card" role="dialog" aria-modal="true" aria-labelledby="reminder-title">
+  <div class="reminder-head"><span class="reminder-time">${icon(glyph,'chev')}${esc(timeLabel(r))}</span><button class="circle" type="button" data-reminder-close aria-label="إغلاق التنبيه">${icon('close')}</button></div>
+  <h2 id="reminder-title">${esc(r.title)}</h2>
+  ${inner}
+  <div class="tools">${r.link?`<a class="pill primary" href="${r.link}" data-reminder-close>${esc(r.linkLabel)}</a>`:''}<button class="pill" type="button" data-reminder-close>تمام</button></div>
+  <p class="smallnote">تنبيه من أثر، بيظهر والتطبيق مفتوح.</p>
+</section>`;
+  }
+
+  async function bodyFor(r){
+    if(r.kind==='adhkar'){
+      const item=adhkarItem(r.group);
+      return item?`<p class="quote">${esc(item.text)}</p>${sources(item)}`:'';
+    }
+    if(r.kind==='dhikr'){
+      const item=dhikrOfDay(new Date());
+      return item?`<p class="smallnote">${esc(item.title)}</p><p class="quote">${esc(item.text)}</p>${sources(item)}`:'';
+    }
+    if(r.kind==='salawat'){
+      return `<p class="quote">هل صليت على النبي اليوم؟</p><label class="reminder-check"><input type="checkbox" data-reminder-salawat ${salawatDone()?'checked':''}> <span>أيوه، صلّيت النهارده</span></label><p class="smallnote">نفس علامة صفحة اليوم، وبتفضل على جهازك.</p>`;
+    }
+    if(r.kind==='verse'){
+      try{
+        const v=await verseOfDay(new Date());
+        return `<p class="quote">${esc(v.text)}</p><div class="cites"><a href="#quran/${v.s}/${v.a}">سورة ${esc(v.name)} · ${N(v.a)}</a>${external('https://tanzil.net/download/','النص: مشروع تنزيل')}</div>`;
+      }catch{return '<p class="smallnote">تعذّر فتح نص الآية الآن.</p>'}
+    }
+    return '';
+  }
+
+  async function notify(r){
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const url=new URL('./'+(r.link||''),location.href).href;
+    try{
+      const reg=await navigator.serviceWorker.ready;
+      if(reg&&reg.showNotification){
+        await reg.showNotification(r.title,{body:r.line,icon:'./assets/icon-192.png',badge:'./assets/icon-192.png',lang:'ar',dir:'rtl',tag:`athar-${r.id}`,data:{url}});
+        return;
+      }
+    }catch{}
+    try{new Notification(r.title,{body:r.line,icon:'./assets/icon-192.png'})}catch{}
+  }
+
+  async function fire(r){
+    const layer=document.getElementById('reminder-layer');
+    if(!layer||!r)return;
+    layer.innerHTML=overlay(r,await bodyFor(r));
+    layer.hidden=false;
+    document.body.classList.add('reminder-open');
+    const first=layer.querySelector('[data-reminder-close]');
+    if(first)first.focus({preventScroll:true});
+    notify(r);
+  }
+
+  function close(){
+    const layer=document.getElementById('reminder-layer');
+    if(!layer||layer.hidden)return;
+    layer.hidden=true;layer.innerHTML='';
+    document.body.classList.remove('reminder-open');
+    const box=document.getElementById('salawat-today');
+    if(box)box.checked=salawatDone();
+  }
+
+  // One check of the clock. Marks reminders that passed long ago as done so a
+  // late open does not stack old cards, and fires the most recent one that is due.
+  function tick(){
+    const now=new Date(), today=dayKey(now);
+    const rec=st.get(FIRED,{});
+    const same=rec&&rec.date===today&&Array.isArray(rec.ids);
+    const done=same?rec.ids.slice():[];
+    let changed=!same, pick=null;
+    for(const r of SCHEDULE){
+      if(!isOn(r.id)||done.includes(r.id))continue;
+      const t=new Date(now);t.setHours(r.h,r.m,0,0);
+      const diff=now-t;
+      if(diff<0)continue;
+      if(diff<=WINDOW){if(!pick||diff>pick.diff)pick={r,diff}}
+      else{done.push(r.id);changed=true}
+    }
+    if(pick){done.push(pick.r.id);changed=true}
+    if(changed)st.set(FIRED,{date:today,ids:done});
+    if(pick)fire(pick.r);
+    return pick?pick.r:null;
+  }
+
+  function init(){
+    setTimeout(tick,2500);
+    setInterval(tick,20000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+  }
+
+  function permissionLine(){
+    if(!('Notification' in window))return '<p class="smallnote">المتصفح ده ما بيدعمش إشعارات الهاتف. التنبيه هيظهر جوّه التطبيق بس.</p>';
+    if(Notification.permission==='granted')return '<p class="smallnote">إشعارات الهاتف مفعّلة على المتصفح ده.</p>';
+    if(Notification.permission==='denied')return '<p class="smallnote">إشعارات الهاتف مرفوضة من إعدادات المتصفح. تقدر تسمح بيها من إعدادات الموقع.</p>';
+    return '<button class="pill" type="button" data-reminder-permission>اسمح بإشعارات الهاتف</button>';
+  }
+
+  function page(){
+    const rows=SCHEDULE.map(r=>`<article class="card reminder-row"><div class="row"><div><span class="reminder-time">${icon('star','chev')}${esc(timeLabel(r))}</span><h2>${esc(r.title)}</h2><p class="smallnote">${esc(r.line)}</p></div><label class="switch"><input type="checkbox" data-reminder-toggle="${r.id}" ${isOn(r.id)?'checked':''} aria-label="تشغيل ${esc(r.title)}"><span aria-hidden="true"></span></label></div><div class="tools"><button class="pill" type="button" data-reminder-preview="${r.id}">شوف شكله</button></div></article>`).join('');
+    return narrow(`${subhead('star','تنبيهات اليوم','خمس تنبيهات في أوقات محددة، بتظهر والتطبيق مفتوح.','gold')}
+<div class="stack">
+<article class="card"><h2>إشعارات الهاتف</h2><p class="smallnote">لو سمحت للمتصفح، التنبيه بيتبعت كمان كإشعار على الهاتف. ولو ما سمحتش، هيظهر جوّه التطبيق زي ما هو.</p>${permissionLine()}</article>
+${rows}
+<article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. التطبيق ما بيبعتش تنبيه وهو مقفول، لأن ده محتاج خدمة خارجية، وده لسه مش متعمل.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
+</div>`);
+  }
+
+  function homeCard(){
+    const n=nextReminder();
+    return `<a class="home-feature reminders-cta" href="#reminders">${swatch('star','gold')}<div><b>تنبيهات اليوم</b><span>${n?`الجاي ${esc(timeLabel(n))} · ${esc(n.title)}`:'كل التنبيهات مقفولة'}</span></div>${icon('arrow','chev')}</a>`;
+  }
+
+  function click(b){
+    if(b.closest('[data-reminder-close]')||b.hasAttribute('data-reminder-close')){close();return true}
+    if(b.dataset.reminderPreview){const r=byId(b.dataset.reminderPreview);if(r)fire(r);return true}
+    if('reminderPermission' in b.dataset){
+      try{Notification.requestPermission().then(()=>{say('تم');render({focus:false})}).catch(()=>say('ما قدرناش نطلب الإذن.'))}catch{say('المتصفح ما بيدعمش الإذن ده.')}
+      return true;
+    }
+    return false;
+  }
+
+  function change(e){
+    const t=e.target;
+    if(t.dataset.reminderToggle){const on=!!t.checked;if(!setOn(t.dataset.reminderToggle,on))say('ما قدرناش نحفظ الإعداد.');return true}
+    if(t.hasAttribute('data-reminder-salawat')){if(!st.set('salawat-date',t.checked?todayStr():''))say('لم يتم حفظ العلامة في هذا المتصفح.');return true}
+    return false;
+  }
+
+  function setOn(id,on){const s=st.get(SETTINGS,{})||{};s[id]=!!on;return st.set(SETTINGS,s)}
+
+  return {page,homeCard,init,tick,fire,close,click,change,nextReminder,SCHEDULE};
+}

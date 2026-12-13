@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="39" fill="#173D38"/><path d="M115 44a54 54 0 1 0 32 82 51 51 0 0 1-32-82Z" fill="#F4D49A"/><path d="m135 48 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#EFD2A0"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="أثر">
+  <defs>
+    <linearGradient id="gold" x1="30" y1="24" x2="158" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4dda6"/>
+      <stop offset=".52" stop-color="#dcb570"/>
+      <stop offset="1" stop-color="#b98c3d"/>
+    </linearGradient>
+  </defs>
+  <path d="M119 33a63 63 0 1 0 0 126 71 71 0 0 1 0-126Z" fill="url(#gold)"/>
+  <path d="m141 50 5.8 15.2L162 71l-15.2 5.8L141 92l-5.8-15.2L120 71l15.2-5.8Z" fill="url(#gold)"/>
+  <circle cx="46" cy="150" r="7" fill="url(#gold)"/>
+  <circle cx="69" cy="161" r="5" fill="url(#gold)" opacity=".8"/>
+  <circle cx="88" cy="167" r="3.4" fill="url(#gold)" opacity=".6"/>
+</svg>

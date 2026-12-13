@@ -14,3 +14,54 @@
 @media(max-width:340px){.hero h1{font-size:68px}.hero p{max-width:148px;font-size:13px}.day-control .pill{padding-inline:8px}}
 .daily-cta,.prophets-cta{margin-bottom:12px}.home-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin-top:14px}.home-extras .home-feature{margin:0;min-height:76px}.home-extras .home-feature>.ico{display:block}.daily-verses{list-style:none;margin:6px 0;padding:0}.daily-verses li+li{border-top:1px dashed var(--line)}.day-basmala{display:block}.prophet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.prophet-tile{text-decoration:none;display:grid;gap:11px}.scene{height:auto;width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:12px;display:block;border:1px solid var(--line)}.prophet>h2{margin:13px 0 4px;font-size:24px}.prophet>p:not(.smallnote){font-size:17px;line-height:1.95;margin:8px 0 13px}.prophet details>p{font-size:15px}.story{margin-top:8px}
 .salawat{background:var(--light)}.salawat label{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:800;cursor:pointer;min-height:36px}.salawat input{accent-color:#2f6658;width:23px;height:23px;flex:none;margin:0}.salawat .smallnote{margin:4px 34px 0 0}
+
+/* ── artwork ───────────────────────────────────────────── */
+.hero.art{background:#122e28}
+.hero.art .hero-bg{position:absolute;inset:0;z-index:-2;background:url('./assets/art/hero.jpg') center 60%/cover no-repeat}
+.hero.art .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to left,#081c18e6 4%,#081c18a8 42%,#081c1826 84%)}
+@media(max-width:690px){.hero.art .hero-bg{background-position:34% 62%}.hero.art .hero-bg::after{background:linear-gradient(to left,#081c18f2 2%,#081c18b8 46%,#081c1833 92%)}}
+.story-photo{margin:-3px -3px 14px;border-radius:13px;overflow:hidden;background:var(--light)}
+.story-photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.story-photo figcaption{font-size:10px;line-height:1.65;color:var(--muted);padding:6px 9px;background:var(--bg)}
+.story-photo figcaption a{color:var(--green-bright);text-underline-offset:3px}
+.story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:9px;margin-top:6px}
+.story-tile{text-decoration:none;padding:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr;align-content:start}
+.story-tile img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.story-tile>div{padding:9px 11px 11px}
+.story-tile b{display:block;font-size:15px;line-height:1.5}
+.story-tile small{color:var(--muted);font-size:10px}
+.story-tile-icon{display:grid;place-items:center;height:108px;background:radial-gradient(ellipse,#f7e6bd,#e6cda0);color:#705736}
+.story-tile-icon .ico{width:50px;height:50px}
+.story-verses{margin:11px 0 2px;padding:10px 12px;border-radius:13px;background:var(--light)}
+.story-verses .quote{font-size:calc(var(--read-size) - 3px);margin:0}
+.story-verses p+p{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.credits{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.credits a{color:var(--green-bright);text-underline-offset:3px}
+
+/* ── reminders ─────────────────────────────────────────── */
+.reminder-time{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:750;color:#8a5a22;background:var(--sand);border-radius:100px;padding:3px 9px;white-space:nowrap}
+:root[data-theme=dark] .reminder-time{color:#f5cd8b;background:#493e31}
+#reminder-layer{position:fixed;inset:0;z-index:40;display:grid;align-items:end;justify-items:center}
+#reminder-layer[hidden]{display:none}
+.reminder-backdrop{position:absolute;inset:0;background:#081c18cc;backdrop-filter:blur(3px)}
+.reminder-card{position:relative;width:min(100% - 22px,520px);max-height:min(85vh,680px);overflow:auto;margin:0 0 calc(16px + env(safe-area-inset-bottom));background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 60px #07110d66;animation:reminder-in .26s ease}
+.reminder-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.reminder-card h2{font-size:21px;margin-bottom:6px}
+.reminder-card .quote{font-size:calc(var(--read-size) - 2px);line-height:2.1}
+.reminder-card .tools{margin-top:13px}
+.reminder-card .smallnote{margin-top:9px}
+.reminder-check{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:750;background:var(--light);padding:9px 11px;border-radius:12px;cursor:pointer;min-height:44px}
+.reminder-check input{accent-color:#2f6658;width:22px;height:22px;margin:0;flex:none}
+body.reminder-open{overflow:hidden}
+@keyframes reminder-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.reminder-card{animation:none}}
+.reminder-row h2{font-size:17px;margin:5px 0 2px}
+.reminder-row .row{align-items:flex-start;gap:12px}
+.reminder-row .tools{margin-top:9px}
+.switch{position:relative;display:inline-flex;flex:none;width:48px;height:29px;margin-top:4px}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:100px;background:var(--line);transition:background .18s ease}
+.switch span::after{content:'';position:absolute;top:3px;right:3px;width:23px;height:23px;border-radius:50%;background:var(--paper);box-shadow:0 1px 4px #0003;transition:transform .18s ease}
+.switch input:checked+span{background:#2f6658}
+.switch input:checked+span::after{transform:translateX(-19px)}
+.switch input:focus-visible+span{outline:3px solid #b47332;outline-offset:3px}
