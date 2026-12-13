@@ -6,7 +6,7 @@ export function extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getC
  const salawat=()=>`<article class="card salawat"><label><input id="salawat-today" type="checkbox" ${st.get(salawatKey,'')===today()?'checked':''}> <span>هل صليت على النبي اليوم؟</span></label><p class="smallnote">علامة شخصية، بتتجدّد كل يوم وبتفضل على جهازك.</p></article>`;
  function syncSalawat(){const box=document.getElementById('salawat-today');if(box)box.checked=st.get(salawatKey,'')===today()}
  function change(e){if(e.target.id!=='salawat-today')return;if(!st.set(salawatKey,e.target.checked?today():''))syncSalawat()}
- window.addEventListener('focus',syncSalawat);document.addEventListener('visibilitychange',syncSalawat);setInterval(syncSalawat,30000);
+ window.addEventListener('focus',syncSalawat);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSalawat()});
  const ayahLink=(s,a)=>`#quran/${s}/${a}`;
  const label=(c,s,a,b)=>`${esc(c[s-1].name)} · ${N(a)}${a===b?'':` إلى ${N(b)}`}`;
  function dailyCta(n=st.get('journey-day',1)){return `<a href="#daily/${n}" class="home-feature daily-cta">${swatch('hands','rose')}<div><b>سؤال وورد اليوم</b><span>لحظة للسؤال، وقرآن ودعاء</span></div>${icon('arrow','chev')}</a>`}

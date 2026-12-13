@@ -79,7 +79,10 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getCat
    const m=media(); m[kind]=urls; saveMedia(m);
    if(st_)st_.textContent='تم التنزيل. الصوت شغال بدون إنترنت.';
    say('تم تنزيل الصوت.');
-  }catch(e){ if(st_)st_.textContent='تعذّر إكمال التنزيل. جرّبي على اتصال أفضل.'; say('تعذّر التنزيل.') }
+  }catch(e){
+   if(e&&e.name==='AbortError'){ if(st_)st_.textContent='وقف التنزيل لأن التطبيق قفل. اضغطي «تنزيل» تكمّل من حيث وقفت.'; }
+   else { if(st_)st_.textContent='تعذّر إكمال التنزيل. جرّبي على اتصال أفضل.'; say('تعذّر التنزيل.'); }
+  }
   busy=false; await refreshSizes();
  }
  async function remove(kind){
@@ -101,6 +104,7 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getCat
   if(b.dataset.rm){await remove(b.dataset.rm);return true}
   return false;
  }
+ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy&&ctrl)ctrl.abort()});
  function after(){refreshSizes()}
  return {page,click,after};
 }

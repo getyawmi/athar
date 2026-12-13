@@ -15,6 +15,10 @@ export const ayahUrl=(folder,s,a)=>`${BASE}${folder}/${p3(s)}${p3(a)}.mp3`;
 
 export function audioUI({icon,esc,N,st,say}){
  let el=null, sura=null, reciter=(st.get('audio',{})||{}).reciter||RECITERS[0].id, index=1, playing=false;
+ if(typeof document!=='undefined'){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&el&&!el.paused){el.pause()}});
+  window.addEventListener('pagehide',()=>{if(el&&!el.paused)el.pause()});
+ }
  function audio(){
   if(!el){el=new Audio();el.preload='none';
    el.addEventListener('ended',()=>{ if(sura&&index<sura.length){index+=1;play()} else {playing=false;update();say('انتهت السورة.')} });

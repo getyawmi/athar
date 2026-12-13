@@ -47,6 +47,11 @@ export function qiblaUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
   else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;
   if(h!==null&&!Number.isNaN(h)){heading=h;paint()}
  }
+ function stopCompass(){
+  window.removeEventListener('deviceorientationabsolute',onOrient,true);
+  window.removeEventListener('deviceorientation',onOrient,true);
+  listening=false; heading=null;
+ }
  function startCompass(){
   if(listening)return true;
   const start=()=>{
@@ -83,5 +88,6 @@ export function qiblaUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
   }
   return false;
  }
- return {page,click,startCompass};
+ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCompass()});
+ return {page,click,startCompass,stop:stopCompass};
 }

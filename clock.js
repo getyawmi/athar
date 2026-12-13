@@ -19,8 +19,12 @@ export function dateBar(){
   <p class="smallnote">التاريخ الهجري محسوب على تقويم أم القرى داخل المتصفح، وقد يختلف يومًا عن تقويم بلدك.</p>
  </section>`;
 }
-let timer=null;
+let timer=null, watching=false;
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function needed(){return !!(document.getElementById('clock-now')||document.getElementById('hijri-date')||document.querySelector('[data-countdown]'))}
 export function startClock(){
+ if(!watching){watching=true;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else startClock()});}
+ if(document.hidden||!needed()){stop();return}
  const tick=()=>{
   const now=new Date();
   const c=document.getElementById('clock-now');
@@ -38,6 +42,6 @@ export function startClock(){
   if(h){const v=hijri(now);if(v&&h.textContent!==v)h.textContent=v;}
  };
  tick();
- if(timer)clearInterval(timer);
+ stop();
  timer=setInterval(tick,1000);
 }

@@ -141,10 +141,13 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     return pick?pick.r:null;
   }
 
+  let poll=null;
+  function startPoll(){if(poll)return;poll=setInterval(()=>{if(!document.hidden)tick()},20000)}
+  function stopPoll(){if(poll){clearInterval(poll);poll=null}}
   function init(){
-    setTimeout(tick,2500);
-    setInterval(tick,20000);
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+    setTimeout(()=>{if(!document.hidden)tick()},2500);
+    startPoll();
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPoll();else{startPoll();tick()}});
   }
 
   function permissionLine(){
