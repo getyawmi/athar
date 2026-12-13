@@ -31,7 +31,7 @@ export function qiblaUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
     <button type="button" class="pill" data-qibla="cairo">القاهرة</button>
     <button type="button" class="pill" data-qibla="makkah">مكة</button>
    </div>
-   <p class="smallnote" id="qibla-state">${heading===null?'البوصلة متوقفة. لو المتصفح مش بيسمح بالحساس، استخدمي الرقم فوق مع بوصلة عادية: خلي الشمال قصادك، ولفّي ${N(Math.round(b))}° ناحية اليمين.':'البوصلة شغالة، والسهم بيدور مع الموبايل.'}</p>
+   <p class="smallnote" id="qibla-state">${heading===null?('البوصلة متوقفة. لو المتصفح مش بيسمح بالحساس، استخدمي الرقم فوق مع بوصلة عادية: خلي الشمال قصادك، ولفّي '+N(Math.round(b))+'° ناحية اليمين.'):'البوصلة شغالة، والسهم بيدور مع الموبايل.'}</p>
    <p class="smallnote">الموقع بيتحفظ على جهازك وبس، وبيستخدم كمان في مواقيت الصلاة. لو رفضتي الإذن، اختاري مدينة من الأزرار.</p>
   </article>`);
  }
