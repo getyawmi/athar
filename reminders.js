@@ -75,7 +75,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
       return item?`<p class="smallnote">${esc(item.title)}</p><p class="quote">${esc(item.text)}</p>${sources(item)}`:'';
     }
     if(r.kind==='salawat'){
-      return `<p class="quote">هل صليت على النبي اليوم؟</p><label class="reminder-check"><input type="checkbox" data-reminder-salawat ${salawatDone()?'checked':''}> <span>أيوه، صلّيت النهارده</span></label><p class="smallnote">نفس علامة صفحة اليوم، وبتفضل على جهازك.</p>`;
+      return `<label class="reminder-check"><input type="checkbox" data-reminder-salawat ${salawatDone()?'checked':''}> <span>أيوه، صلّيت النهارده</span></label><p class="smallnote">علامة شخصية على جهازك، وبتتجدّد كل يوم.</p>`;
     }
     if(r.kind==='verse'){
       try{
