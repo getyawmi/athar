@@ -1,0 +1,124 @@
+import {METHODS,PRAYERS,ADHAN,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
+export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
+ let settings=loadSettings(st), adhanEl=null, adhanId=ADHAN[0].id;
+ function tzOffset(){return -new Date().getTimezoneOffset()/60}
+ function today(){
+  const now=new Date();
+  const t=computeTimes(now,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});
+  const tomorrow=new Date(now.getTime()+86400000);
+  const t2=computeTimes(tomorrow,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});
+  return {now,t:t2?t.times:t.times,next:nextPrayer(now,t.times),tomorrowTimes:t2.times};
+ }
+ function label(key){return (PRAYERS.find(p=>p[0]===key)||['',''])[1]}
+ function countdownText(target){
+  if(!target)return '';
+  const diff=target-new Date();
+  if(diff<=0)return 'الآن';
+  const h=Math.floor(diff/3600000), m=Math.floor(diff%3600000/60000), s=Math.floor(diff%60000/1000);
+  return `${h>0?N(h)+' ساعة ':''}${N(m)} دقيقة${h===0?' و'+N(s)+' ثانية':''}`;
+ }
+ function homeCard(){
+  const {next,tomorrowTimes,now}=today();
+  let at=next.at, key=next.key, tomorrow=false;
+  if(!at){at=tomorrowTimes[key];tomorrow=true}
+  const when=at?`${label(key)} · ${fmt(at)}`:'—';
+  return `<a class="card prayer-home" href="#prayer">
+   <span class="swatch gold">${icon('moon')}</span>
+   <div><b>الصلاة القادمة</b><span>${when}${tomorrow?' · غدًا':''}</span>
+   <small data-countdown="${at?at.toISOString():''}">${at?countdownText(at):''}</small></div>
+   ${icon('arrow','chev')}</a>`;
+ }
+ function page(){
+  const {t,next}=today();
+  const M=METHODS.find(m=>m.id===settings.method)||METHODS[0];
+  let at=next.at,key=next.key,tomorrow=false;
+  if(!at){const tm=computeTimes(new Date(Date.now()+86400000),{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});at=tm.times[key];tomorrow=true}
+  return narrow(`${subhead('moon','مواقيت الصلاة','محسوبة فلكيًا على جهازك بحسب موقعك، ومعها الطريقة والمكان حتى تراجعها.','blue')}
+  <article class="card next-prayer">
+   <div><small>الصلاة القادمة</small><b>${label(key)}</b><span class="next-time">${fmt(at)}${tomorrow?' · غدًا':''}</span></div>
+   <div class="countdown" data-countdown="${at?at.toISOString():''}">${at?countdownText(at):''}</div>
+  </article>
+  <article class="card">
+   <h2>مواقيت اليوم</h2>
+   <ul class="prayer-list">${PRAYERS.map(([k,name])=>`<li ${k===key?'class="is-next"':''}><span>${name}</span><b>${fmt(t[k])}</b></li>`).join('')}</ul>
+   <p class="smallnote">التاريخ: ${new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(new Date())} · المنطقة الزمنية: ${Intl.DateTimeFormat().resolvedOptions().timeZone||'محلية'}</p>
+  </article>
+  <article class="card">
+   <h2>المكان والطريقة</h2>
+   <p class="place-line">${icon('star','chev')} <b>${esc(settings.label)}</b> <span class="smallnote">(${settings.lat.toFixed(4)}, ${settings.lng.toFixed(4)})</span></p>
+   <label class="field"><span>طريقة الحساب</span>
+    <select data-prayer="method">${METHODS.map(m=>`<option value="${m.id}" ${m.id===settings.method?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+   </label>
+   <p class="smallnote">${esc(M.note)} زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'والعشاء بعد المغرب ٩٠ دقيقة':'وزاوية العشاء '+M.isha+'°'}.</p>
+   <div class="row-btns">
+    <button type="button" class="pill" data-prayer="geo">استخدم موقعي الحالي</button>
+    <button type="button" class="pill" data-prayer="cairo">القاهرة</button>
+    <button type="button" class="pill" data-prayer="makkah-city">مكة المكرمة</button>
+   </div>
+   <p class="smallnote">الحساب يجري داخل التطبيق من مواضع الشمس (الميل والانحراف) وتحويلها إلى توقيت محلي، ولا يُرسل موقعك إلى أي خادم. راجعنا الحساب على طريقة الهيئة المصرية العامة للمساحة، ويمكنك مقارنته بـ${external('https://aladhan.com/prayer-times-api','خدمة مواقيت مستقلة')} أو بأذان مسجدك.</p>
+  </article>
+  <article class="card">
+   <h2>الأذان</h2>
+   <p>يمكنك تشغيل أذان عند اقتراب وقت الصلاة من هذه الصفحة. الملفات متدفقة من ويكيميديا كومنز، ومصدر كل تسجيل مكتوب تحته.</p>
+   <label class="field"><span>التسجيل</span>
+    <select data-prayer="adhan">${ADHAN.map(a=>`<option value="${a.id}" ${a.id===adhanId?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
+   </label>
+   <div class="row-btns">
+    <button type="button" class="pill primary" data-prayer="adhan-play">تشغيل الأذان</button>
+    <button type="button" class="pill" data-prayer="adhan-stop">إيقاف</button>
+   </div>
+   <p class="smallnote" id="adhan-credit">${adhanCredit()}</p>
+  </article>`);
+ }
+ function adhanCredit(){
+  const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];
+  return `${esc(a.credit)} · ${external(a.page,'صفحة الملف')}`;
+ }
+ function click(b){
+  const act=b.dataset.prayer;
+  if(!act)return false;
+  if(act==='geo'){
+   if(!navigator.geolocation){say('المتصفح لا يدعم تحديد الموقع.');return true}
+   say('جارٍ تحديد موقعك…');
+   navigator.geolocation.getCurrentPosition(pos=>{
+    settings=Object.assign({},settings,{lat:pos.coords.latitude,lng:pos.coords.longitude,label:'موقعي الحالي'});
+    saveSettings(st,settings);
+    document.getElementById('view').innerHTML=page();
+    say('تم تحديث الموقع.');
+   },()=>say('لم نتمكن من تحديد الموقع. يمكنك اختيار مدينة من القائمة.'),{timeout:12000,maximumAge:600000});
+   return true;
+  }
+  if(act==='cairo'||act==='makkah-city'){
+   const preset=act==='cairo'?{lat:30.0444,lng:31.2357,label:'القاهرة، مصر'}:{lat:21.4225,lng:39.8262,label:'مكة المكرمة'};
+   settings=Object.assign({},settings,preset);saveSettings(st,settings);
+   document.getElementById('view').innerHTML=page();say('تم تغيير المكان.');
+   return true;
+  }
+  if(act==='adhan-play'){
+   const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];
+   if(!adhanEl)adhanEl=new Audio();
+   adhanEl.src=a.url;
+   adhanEl.play().then(()=>say('جارٍ تشغيل الأذان.')).catch(()=>say('تعذّر تشغيل الأذان. تأكد من الاتصال بالإنترنت.'));
+   return true;
+  }
+  if(act==='adhan-stop'){if(adhanEl){adhanEl.pause();adhanEl.removeAttribute('src')}say('تم إيقاف الأذان.');return true}
+  return false;
+ }
+ function change(e){
+  const el=e.target.closest('[data-prayer]');
+  if(!el)return false;
+  if(el.dataset.prayer==='method'){
+   settings=Object.assign({},settings,{method:el.value});saveSettings(st,settings);
+   document.getElementById('view').innerHTML=page();say('تم تغيير طريقة الحساب.');
+   return true;
+  }
+  if(el.dataset.prayer==='adhan'){
+   adhanId=el.value;
+   const c=document.getElementById('adhan-credit');
+   if(c)c.innerHTML=adhanCredit();
+   return true;
+  }
+  return false;
+ }
+ return {homeCard,page,click,change,countdownText};
+}

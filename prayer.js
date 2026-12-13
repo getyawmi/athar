@@ -1,0 +1,82 @@
+// مواقيت الصلاة: حساب فلكي محلي داخل المتصفح.
+// الطريقة: مواضع الشمس (الميل والانحراف) تُحسب بمعادلات فلكية معروفة،
+// ثم تُحوَّل الزوايا إلى أوقات بحسب خط الطول وخط العرض والمنطقة الزمنية.
+const D=Math.PI/180;
+const sin=x=>Math.sin(x*D), cos=x=>Math.cos(x*D), tan=x=>Math.tan(x*D);
+const asin=x=>Math.asin(x)/D, acos=x=>Math.acos(x)/D, atan2=(y,x)=>Math.atan2(y,x)/D, acot=x=>Math.atan(1/x)/D;
+
+export const METHODS=[
+ {id:'egypt',name:'الهيئة المصرية العامة للمساحة',fajr:19.5,isha:17.5,note:'الطريقة المتبعة في مصر والسودان وليبيا.'},
+ {id:'mwl',name:'رابطة العالم الإسلامي',fajr:18,isha:17,note:'تستخدم في أوروبا وأمريكا الجنوبية وأجزاء من أفريقيا.'},
+ {id:'makkah',name:'أم القرى (مكة المكرمة)',fajr:18.5,isha:'90min',note:'العشاء بعد المغرب بتسعين دقيقة.'},
+ {id:'karachi',name:'جامعة العلوم الإسلامية بكراتشي',fajr:18,isha:18,note:'تستخدم في باكستان والهند وبنجلاديش وأفغانستان.'},
+ {id:'isna',name:'الجمعية الإسلامية لأمريكا الشمالية',fajr:15,isha:15,note:'تستخدم في أمريكا الشمالية.'},
+ {id:'dubai',name:'دبي',fajr:18.2,isha:18.2,note:'الطريقة المعتمدة في الإمارات.'}
+];
+const METHOD_KEY='layali.prayer';
+
+function sunPosition(jd){
+ const d=jd-2451545.0;
+ const g=357.529+0.98560028*d, q=280.459+0.98564736*d;
+ const L=q+1.915*sin(g)+0.020*sin(2*g);
+ const e=23.439-0.00000036*d;
+ const RA=atan2(cos(e)*sin(L),cos(L))/15;
+ const decl=asin(sin(e)*sin(L));
+ let eqt=q/15-RA; eqt=((eqt+12)%24+24)%24-12;
+ return {decl,eqt};
+}
+function julian(y,m,day){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+day+B-1524.5}
+function hoursToDate(base, hours){
+ const t=new Date(base.getFullYear(),base.getMonth(),base.getDate(),0,0,0,0);
+ return new Date(t.getTime()+Math.round(hours*3600000));
+}
+// الوقت الشمسي الحقيقي إلى ساعة محلية
+function hourAngle(angle,lat,decl){
+ const c=(-sin(angle)-sin(lat)*sin(decl))/(cos(lat)*cos(decl));
+ if(c>1||c<-1)return null;
+ return acos(c)/15;
+}
+
+export function computeTimes(date, opts){
+ const {lat,lng,tz,method='egypt'}=opts;
+ const asrMethod=opts.asr||'standard';
+ const M=METHODS.find(m=>m.id===method)||METHODS[0];
+ const jd=julian(date.getFullYear(),date.getMonth()+1,date.getDate());
+ const {decl,eqt}=sunPosition(jd);
+ const dhuhr=12+tz-lng/15-eqt;
+ const shadow=asrMethod==='hanafi'?2:1;
+ const asrAngle=-acot(shadow+tan(Math.abs(lat-decl)));
+ const horizon=hourAngle(0.833,lat,decl);
+ const h={};
+ const haFajr=hourAngle(M.fajr,lat,decl), haIsha=M.isha==='90min'?null:hourAngle(M.isha,lat,decl), haAsr=hourAngle(asrAngle,lat,decl);
+ h.fajr=haFajr===null?null:dhuhr-haFajr;
+ h.sunrise=horizon===null?null:dhuhr-horizon;
+ h.dhuhr=dhuhr;
+ h.asr=haAsr===null?null:dhuhr+haAsr;
+ h.maghrib=horizon===null?null:dhuhr+horizon;
+ h.isha=M.isha==='90min'?(horizon===null?null:dhuhr+horizon+1.5):(haIsha===null?null:dhuhr+haIsha);
+ const times={};
+ for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']) times[k]=h[k]===null?null:hoursToDate(date,h[k]);
+ times.sunset=times.maghrib;
+ return {times,method:M,decl,eqt};
+}
+
+export const PRAYERS=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+
+export function nextPrayer(now, times){
+ const order=['fajr','dhuhr','asr','maghrib','isha'];
+ for(const k of order){const t=times[k];if(t&&t>now)return {key:k,at:t};}
+ return {key:'fajr',at:null,tomorrow:true};
+}
+export function fmt(t){if(!t)return '—';return new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(t)}
+
+export const ADHAN=[
+ {id:'fakhry',name:'أذان بصوت صباح فخري',url:'https://upload.wikimedia.org/wikipedia/commons/2/27/Call_to_prayer_by_Sabah_Fakhry.mp3',credit:'صباح فخري، ملكوم عمومي (Public domain)، ويكيميديا كومنز',page:'https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3'},
+ {id:'aqib',name:'أذان بصوت عاقب عزيز',url:'https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',credit:'عاقب عزيز، رخصة CC0، ويكيميديا كومنز',page:'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'},
+ {id:'commons',name:'أذان (تسجيل من ويكيميديا)',url:'https://upload.wikimedia.org/wikipedia/commons/d/d2/Islamic_call_to_worship.oga',credit:'تسجيل برخصة CC BY-SA 4.0، ويكيميديا كومنز',page:'https://commons.wikimedia.org/wiki/File:Islamic_call_to_worship.oga'}
+];
+
+const DEFAULT={lat:30.0444,lng:31.2357,label:'القاهرة، مصر',method:'egypt'};
+export function loadSettings(st){return Object.assign({},DEFAULT,st.get('prayer',{})||{})}
+export function saveSettings(st,obj){return st.set('prayer',obj)}
+export {DEFAULT};

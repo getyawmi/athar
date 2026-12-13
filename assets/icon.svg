@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="أثر">
-  <defs>
-    <linearGradient id="gold" x1="30" y1="24" x2="158" y2="170" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f4dda6"/>
-      <stop offset=".52" stop-color="#dcb570"/>
-      <stop offset="1" stop-color="#b98c3d"/>
-    </linearGradient>
-  </defs>
-  <path d="M119 33a63 63 0 1 0 0 126 71 71 0 0 1 0-126Z" fill="url(#gold)"/>
-  <path d="m141 50 5.8 15.2L162 71l-15.2 5.8L141 92l-5.8-15.2L120 71l15.2-5.8Z" fill="url(#gold)"/>
-  <circle cx="46" cy="150" r="7" fill="url(#gold)"/>
-  <circle cx="69" cy="161" r="5" fill="url(#gold)" opacity=".8"/>
-  <circle cx="88" cy="167" r="3.4" fill="url(#gold)" opacity=".6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="أثر">
+ <defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a201b"/><stop offset="1" stop-color="#17423a"/></linearGradient>
+  <mask id="cres">
+   <circle cx="30" cy="31" r="13.5" fill="#fff"/>
+   <circle cx="37.5" cy="25.5" r="12.5" fill="#000"/>
+  </mask>
+ </defs>
+ <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+ <path d="M0 47c10-3.6 20-5.4 32-5.4S54 43.4 64 47v17H0z" fill="#123c33"/>
+ <path d="M0 54c12-3 22-4.4 32-4.4S52 51 64 54v10H0z" fill="#0e332c"/>
+ <rect width="64" height="64" fill="#e8c98a" mask="url(#cres)"/>
+ <path d="M47.5 14.5l1.9 4.3 4.3 1.9-4.3 1.9-1.9 4.3-1.9-4.3-4.3-1.9 4.3-1.9z" fill="#e8c98a"/>
 </svg>
