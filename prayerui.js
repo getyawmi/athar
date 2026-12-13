@@ -53,7 +53,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    <div class="row-btns">
     <button type="button" class="pill" data-prayer="geo">استخدم موقعي الحالي</button>
     <button type="button" class="pill" data-prayer="cairo">القاهرة</button>
-    <button type="button" class="pill" data-prayer="makkah-city">مكة المكرمة</button>
+    <button type="button" class="pill" data-prayer="makkah-city">مكة المكرمة</button><a class="pill" href="#qibla">القبلة</a>
    </div>
    <p class="smallnote">الحساب يجري داخل التطبيق من مواضع الشمس (الميل والانحراف) وتحويلها إلى توقيت محلي، ولا يُرسل موقعك إلى أي خادم. راجعنا الحساب على طريقة الهيئة المصرية العامة للمساحة، ويمكنك مقارنته بـ${external('https://aladhan.com/prayer-times-api','خدمة مواقيت مستقلة')} أو بأذان مسجدك.</p>
   </article>
