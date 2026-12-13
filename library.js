@@ -1,30 +1,50 @@
 import {LIBRARY} from './library-content.js';
-import {NAWAWI40} from './nawawi40.js';
-export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external}){
- function bookCard(b){
-  return `<article class="card book">
+import {BOOKS} from './books.js';
+const byId=id=>BOOKS.find(b=>b.id===id);
+export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say}){
+ const posKey=id=>'book.'+id;
+ function position(id){const p=st.get(posKey(id),null);return p&&Number.isInteger(p.s)?p.s:null}
+ function savePosition(id,s){st.set(posKey(id),{s})}
+ function bookCard(id){
+  const b=byId(id); if(!b)return '';
+  const p=position(id);
+  return `<a class="card book-card" href="#library/book/${b.id}">
    <div class="book-head"><b>${esc(b.title)}</b><small>${esc(b.author)} · ${esc(b.died)}</small></div>
-   <p>${esc(b.desc)}</p>
-   <div class="cites">
-    ${b.read?`<a class="pill primary" href="#library/${b.read}">اقرأه في التطبيق</a>`:''}
-    ${external(b.source.url,'المصدر: '+b.source.label)}
-   </div>
-  </article>`;
+   <p>${esc(b.about)}</p>
+   <div class="cites"><span class="smallnote">${N(b.sections.length)} فصلًا · نص كامل داخل التطبيق</span>${p!==null?`<span class="status-chip">تابع من ${esc(b.sections[p]?.h||'')}</span>`:''}</div>
+  </a>`;
  }
- function reader(){
-  return narrow(`${subhead('star','الأربعون النووية','اثنان وأربعون حديثًا جمعها الإمام النووي، والنص كما هو على سنّة.كوم مع رقم كل حديث.','gold')}
-  <div class="cites">${external('https://sunnah.com/nawawi40','النص والمصدر: sunnah.com — الأربعون النووية')}${pill('#library/hadith','رجوع إلى الحديث')}</div>
-  <div class="stack">${NAWAWI40.map(h=>`<article class="card hadith-card" id="h${h.n}"><div class="hadith-head"><span class="badge">${N(h.n)}</span><b>الحديث ${N(h.n)}</b></div><p class="hadith-text">${esc(h.text)}</p><div class="cites">${external('https://sunnah.com/nawawi40:'+h.n,'سنّة.كوم — الحديث '+N(h.n))}</div></article>`).join('')}</div>`);
- }
- function page(cat){
-  if(cat==='nawawi40')return reader();
-  const c=LIBRARY.find(x=>x.id===cat);
-  if(c){
-   return narrow(`${subhead(c.icon,c.title,c.desc,c.color)}${pill('#library','كل الأقسام')}<div class="stack">${c.books.map(bookCard).join('')}</div><p class="smallnote">الكتب هنا مفتوحة على مصادرها المنشورة، والتطبيق لا يعيد نشر نصوصها إلا حيث كُتب ذلك صريحًا.</p>`);
+ function page(arg){
+  const parts=(arg||'').split('/');
+  if(parts[0]==='book'&&parts[1]){
+   const b=byId(parts[1]); if(!b)return page('');
+   if(parts[2]!==undefined)return reader(b,Math.max(0,Math.min(b.sections.length-1,Number(parts[2])||0)));
+   return bookPage(b);
   }
-  return narrow(`${subhead('book','المكتبة','كتب في التفسير والحديث والسيرة والعقيدة، مع مصدر كل كتاب ورابطه.','blue')}
+  const c=LIBRARY.find(x=>x.id===arg);
+  if(c)return narrow(`${subhead(c.icon,c.title,c.desc,c.color)}${pill('#library','كل الأقسام')}<div class="stack">${c.books.map(bookCard).join('')}</div><p class="smallnote">الكتب المنشورة هنا نصوصها كاملة داخل التطبيق، ولا تحتاج اتصالًا بعد أول فتح.</p>`);
+  return narrow(`${subhead('book','المكتبة','كتب تُقرأ داخل أثر: تفسير وحديث وسيرة وعقيدة، مع مصدر كل كتاب وطبعته.','blue')}
   <div class="stack">${LIBRARY.map(c=>`<a class="card cat-card" href="#library/${c.id}">${swatch(c.icon,c.color)}<div><b>${esc(c.title)}</b><small>${esc(c.desc)}</small><span class="smallnote">${N(c.books.length)} كتب</span></div>${icon('arrow','chev')}</a>`).join('')}</div>
-  <p class="smallnote">نصوص الكتب ليست داخل التطبيق إلا ما نُصّ عليه، حفاظًا على حقوق الناشرين. الروابط تفتح الكتاب على المكتبة الشاملة أو إسلام هاوس أو سنّة.كوم.</p>`);
+  <p class="smallnote">كل كتاب هنا نصّه الكامل داخل التطبيق، ومصدره وطبعته مذكوران في أول الكتاب. لا روابط تُخرجك من أثر.</p>`);
+ }
+ function bookPage(b){
+  const p=position(b.id);
+  return narrow(`${subhead('book',b.title,`${b.author} · ${b.died} · ${N(b.sections.length)} فصلًا`)}
+  <article class="card"><p>${esc(b.about)}</p>
+   <div class="cites">${external(b.source.url,'المصدر: '+b.source.label)}<span class="smallnote">${esc(b.edition)}</span></div>
+   <div class="row-btns">${pill(`#library/book/${b.id}/${p!==null?p:0}`,p!==null?`تابع من ${esc(b.sections[p].h)}`:'ابدأ القراءة','primary')}${pill('#library','رجوع')}</div>
+  </article>
+  <article class="card"><h2>الفهرس</h2><ol class="toc">${b.sections.map((s,i)=>`<li><a href="#library/book/${b.id}/${i}">${esc(s.h||('فصل '+N(i+1)))}</a></li>`).join('')}</ol></article>`);
+ }
+ function reader(b,idx){
+  const s=b.sections[idx];
+  savePosition(b.id,idx);
+  return narrow(`<div class="reader-bar"><a class="pill" href="#library/book/${b.id}">${icon('right','chev')} الفهرس</a><span class="smallnote">${esc(b.title)} · ${N(idx+1)} من ${N(b.sections.length)}</span></div>
+  <article class="card book-reader"><h1 tabindex="-1">${esc(s.h||('فصل '+N(idx+1)))}</h1>
+   ${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}
+   <div class="cites">${external(b.source.url,'المصدر: '+b.source.label)}<span class="smallnote">${esc(b.edition)}</span></div>
+  </article>
+  <div class="pagination">${idx>0?pill(`#library/book/${b.id}/${idx-1}`,`${icon('right','chev')} الفصل السابق`):'<span></span>'}${idx<b.sections.length-1?pill(`#library/book/${b.id}/${idx+1}`,`الفصل التالي ${icon('arrow','chev')}`):pill('#library/book/'+b.id,'الفهرس')}</div>`);
  }
  return {page};
 }

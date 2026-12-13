@@ -154,3 +154,26 @@ body.reminder-open{overflow:hidden}
  .tasbih-count b{font-size:52px}
  .story-lead{font-size:17px}
 }
+
+/* ===== السبحة بأذكار متعددة ===== */
+.dhikr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:100px;padding:7px 11px;font-size:12px;font-weight:700;line-height:1.5}
+.chip.is-active{background:var(--green);color:#fff7e5;border-color:var(--green)}
+:root[data-theme=dark] .chip.is-active{background:#dcebdc;color:#18362c}
+.dhikr-list{list-style:none;margin:6px 0 0;padding:0}
+.dhikr-list li{display:flex;justify-content:space-between;gap:9px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13px}
+.dhikr-list li:last-child{border:0}
+.dhikr-list li.is-active{background:var(--light);border-radius:9px;padding-inline:8px;font-weight:800}
+.dhikr-list b{font-variant-numeric:tabular-nums}
+/* ===== المكتبة: كتب تُقرأ داخل التطبيق ===== */
+.book-card{text-decoration:none;display:block}
+.book-card p{font-size:13px;color:var(--muted);margin:6px 0 0}
+.book-card .cites{justify-content:space-between}
+.toc{margin:6px 0 0;padding-inline-start:20px;font-size:14px;line-height:2}
+.toc a{text-decoration:none;color:var(--ink);text-underline-offset:3px}
+.toc a:hover{text-decoration:underline}
+.reader-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.book-reader h1{font-size:22px;font-weight:800;margin-bottom:10px}
+.book-reader p{font-family:'Amiri Quran','Noto Sans Arabic',serif;font-size:21px;line-height:2.15;margin:9px 0;overflow-wrap:break-word}
+.book-reader .cites{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:690px){.book-reader p{font-size:19px;line-height:2.05}.dhikr-chips{gap:5px}.chip{font-size:11px;padding:6px 9px}}
