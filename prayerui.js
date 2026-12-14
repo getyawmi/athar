@@ -1,6 +1,6 @@
 import {METHODS,PRAYERS,ADHAN,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
 export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
- let settings=loadSettings(st), adhanEl=null, adhanId=ADHAN[0].id;
+ let settings=loadSettings(st), adhanEl=null, adhanId=(st.get('adhan',null)||ADHAN[0].id);
  function tzOffset(){return -new Date().getTimezoneOffset()/60}
  function today(){
   const now=new Date();
@@ -114,6 +114,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   }
   if(el.dataset.prayer==='adhan'){
    adhanId=el.value;
+   if(!st.set('adhan',adhanId))say('لم يتم حفظ اختيار الأذان في هذا المتصفح.');
    const c=document.getElementById('adhan-credit');
    if(c)c.innerHTML=adhanCredit();
    return true;

@@ -105,7 +105,7 @@ V.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;i
 V.addEventListener('submit',J.submit);
 V.addEventListener('change',e=>{if(R.change(e))return;if(P.change(e))return;if(A.change(e))return;X.change(e)});
 const layer=$('#reminder-layer');
-layer.addEventListener('click',e=>{const t=e.target.closest('[data-reminder-close],[data-reminder-preview]');if(!t)return;if(t.hasAttribute('data-reminder-close'))R.close();else R.click(t)});
+layer.addEventListener('click',e=>{const t=e.target.closest('[data-reminder-close],[data-reminder-preview],[data-adhan-play],[data-adhan-stop]');if(!t)return;if(t.hasAttribute('data-reminder-close'))R.close();else R.click(t)});
 layer.addEventListener('change',e=>R.change(e));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')R.close()});
 window.addEventListener('hashchange',()=>render({focus:true}));applyTheme();render();R.init();startClock();

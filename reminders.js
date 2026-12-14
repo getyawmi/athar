@@ -4,6 +4,7 @@
 // talks to a server, so a closed app gets no reminder.
 import {CONTENT} from './content.js';
 import * as Push from './push.js';
+import {computeTimes,ADHAN,PRAYERS,loadSettings} from './prayer.js';
 
 export const SCHEDULE=[
   {id:'morning',h:5,m:0,title:'أذكار الصباح',line:'أذكار الصباح جاهزة، ابدأ بيها يومك.',kind:'adhkar',group:'morning',link:'#dhikr/morning',linkLabel:'افتح أذكار الصباح'},
@@ -139,6 +140,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     if(pick){done.push(pick.r.id);changed=true}
     if(changed)st.set(FIRED,{date:today,ids:done});
     if(pick)fire(pick.r);
+    prayerTick();
     return pick?pick.r:null;
   }
 
@@ -156,6 +158,71 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     if(Notification.permission==='granted')return '<p class="smallnote">إشعارات الهاتف مفعّلة على المتصفح ده.</p>';
     if(Notification.permission==='denied')return '<p class="smallnote">إشعارات الهاتف مرفوضة من إعدادات المتصفح. تقدر تسمح بيها من إعدادات الموقع.</p>';
     return '<button class="pill" type="button" data-reminder-permission>اسمح بإشعارات الهاتف</button>';
+  }
+
+  // ---- الأذان لما التطبيق مفتوح ----
+  // التنبيه على التليفون قبل الصلاة بخمس دقايق بييجي من الـ worker. هنا بس:
+  // لو التطبيق مفتوح في وقت الصلاة نفسه، بيشغّل الأذان بالصوت اللي اختارته.
+  const PRAYER_FIRED='prayer-fired';
+  let prayerCache=null, adhanEl=null;
+  function prayerToday(now){
+    const key=dayKey(now);
+    if(prayerCache&&prayerCache.key===key)return prayerCache;
+    const s=loadSettings(st);
+    const tz=-now.getTimezoneOffset()/60;
+    let times={};
+    try{times=computeTimes(now,{lat:s.lat,lng:s.lng,tz,method:s.method}).times}catch{}
+    prayerCache={key,times};
+    return prayerCache;
+  }
+  function adhanChoice(){const id=st.get('adhan',null);return ADHAN.find(a=>a.id===id)||ADHAN[0]}
+  function playAdhan(){
+    const a=adhanChoice();
+    try{
+      if(!adhanEl)adhanEl=new Audio();
+      adhanEl.src=a.url;
+      return adhanEl.play().then(()=>true).catch(()=>false);
+    }catch{return Promise.resolve(false)}
+  }
+  function stopAdhan(){try{if(adhanEl){adhanEl.pause();adhanEl.removeAttribute('src')}}catch{}}
+  function clockLabel(d){
+    try{return new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}).format(d)}catch{return ''}
+  }
+  async function fireAdhan(name,at){
+    const layer=document.getElementById('reminder-layer');
+    if(!layer)return;
+    const ok=await playAdhan();
+    layer.innerHTML=`<div class="reminder-backdrop" data-reminder-close></div>
+<section class="reminder-card" role="dialog" aria-modal="true" aria-labelledby="adhan-title">
+  <div class="reminder-head"><span class="reminder-time">${icon('moon','chev')}${esc(clockLabel(at))}</span><button class="circle" type="button" data-reminder-close aria-label="إغلاق">${icon('close')}</button></div>
+  <h2 id="adhan-title">حان الآن وقت صلاة ${esc(name)}</h2>
+  <p class="smallnote">${ok?'الأذان شغّال دلوقتي.':'المتصفح منع التشغيل التلقائي. اضغط تشغيل الأذان.'}</p>
+  <div class="tools">${ok?'':'<button class="pill primary" type="button" data-adhan-play>تشغيل الأذان</button>'}<button class="pill" type="button" data-adhan-stop>إيقاف الأذان</button><a class="pill" href="#prayer" data-reminder-close>صفحة المواقيت</a></div>
+  <p class="smallnote">الأذان بيشتغل جوّه التطبيق بس. والتطبيق مقفول بيوصلك تنبيه قبل الصلاة بخمس دقايق.</p>
+</section>`;
+    layer.hidden=false;
+    document.body.classList.add('reminder-open');
+  }
+  function prayerTick(){
+    const now=new Date();
+    const {times}=prayerToday(now);
+    const today=dayKey(now);
+    const rec=st.get(PRAYER_FIRED,{})||{};
+    const done=rec&&rec.date===today&&Array.isArray(rec.ids)?rec.ids.slice():[];
+    let changed=!(rec&&rec.date===today), pick=null;
+    for(const [k,name] of PRAYERS){
+      if(k==='sunrise')continue;
+      const t=times[k];
+      if(!t||done.includes(k))continue;
+      const diff=now-t;
+      if(diff<0)continue;
+      if(diff<=90000){if(!pick||diff<pick.diff)pick={k,name,t,diff}}
+      else{done.push(k);changed=true}
+    }
+    if(pick){done.push(pick.k);changed=true}
+    if(changed)st.set(PRAYER_FIRED,{date:today,ids:done});
+    if(pick)fireAdhan(pick.name,pick.t);
+    return pick;
   }
 
   // ---- إشعارات الهاتف والتطبيق مقفول ----
@@ -184,7 +251,8 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
 <div class="stack">
 <article class="card"><h2>إشعارات والتطبيق مقفول</h2><div id="push-box"><p class="smallnote">بنتحقق من حالة الإشعارات…</p></div></article>
 ${rows}
-<article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. ولو فعّلتي إشعارات الهاتف، التنبيه بيوصل كمان على شاشة التليفون والتطبيق مقفول.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
+<article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. ولو فعّلت إشعارات الهاتف، التنبيه بيوصل كمان على شاشة التليفون والتطبيق مقفول.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
+<article class="card"><h2>قبل الصلاة بخمس دقايق</h2><p>بيوصلك تنبيه «اقتربت صلاة الفجر» ومعاه وقت الأذان، قبل كل صلاة بخمس دقايق، محسوب على القاهرة بطريقة الهيئة المصرية العامة للمساحة. والضغط على التنبيه بيفتح صفحة المواقيت.</p><p class="smallnote">ولو التطبيق مفتوح في وقت الصلاة نفسه، الأذان بيشتغل جوّه التطبيق بالتسجيل اللي اخترته من صفحة المواقيت. الأذان نفسه ما بيشتغلش والتطبيق مقفول.</p></article>
 </div>`);
   }
 
@@ -196,6 +264,8 @@ ${rows}
   function click(b){
     if(b.closest('[data-reminder-close]')||b.hasAttribute('data-reminder-close')){close();return true}
     if(b.dataset.reminderPreview){const r=byId(b.dataset.reminderPreview);if(r)fire(r);return true}
+    if(b.hasAttribute('data-adhan-stop')){stopAdhan();say('تم إيقاف الأذان.');close();return true}
+    if(b.hasAttribute('data-adhan-play')){playAdhan().then(ok=>say(ok?'جارٍ تشغيل الأذان.':'المتصفح منع التشغيل. جرّب من صفحة المواقيت.'));return true}
     if('pushEnable' in b.dataset){
       b.disabled=true;
       Push.enable().then(r=>{if(r.ok){say('اتفعّلت الإشعارات.');render({focus:false})}else{say(r.error==='denied'?'الإشعارات مرفوضة من إعدادات المتصفح.':'ما قدرناش نفعّل الإشعارات.');paintPush()}}).catch(()=>{say('ما قدرناش نفعّل الإشعارات.');paintPush()});
