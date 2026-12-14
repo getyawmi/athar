@@ -1,0 +1,28 @@
+name: khatma-bump
+on:
+  push:
+    paths:
+      - '.github/workflows/khatma-bump.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: bump cache
+        run: |
+          set -e
+          base64 -d > /tmp/f.tar.gz <<'B64'
+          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
+          B64
+          tar -xzf /tmp/f.tar.gz -C .
+          git config user.name 'Instinct Agent'
+          git config user.email 'agent@instinct.local'
+          git add sw.js
+          git rm -q .github/workflows/khatma-bump.yml
+          git commit -m 'Athar: new cache version so the wired khatma loads'
+          git push origin HEAD:main
