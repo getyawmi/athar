@@ -16,3 +16,16 @@
 ```
 DRY=1 VAPID_PRIVATE_KEY=... node push/send.mjs
 ```
+
+## تحويل كود التفعيل لاشتراك
+
+الكود اللي بيطلع من التطبيق (زرار «انسخ الكود») هو base64url لجيسون فيه
+`{endpoint, keys:{p256dh, auth}}`. لفكّه:
+
+```
+node -e "console.log(Buffer.from(process.argv[1],'base64url').toString())" '<code>'
+```
+
+والناتج بيتحفظ زي ما هو في `push/subscription.json` (أو مصفوفة اشتراكات في
+`subscriptions`). من غير المفتاح السري `VAPID_PRIVATE_KEY` الاشتراك ده مش
+نافع لأي حد تاني.
