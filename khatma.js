@@ -1,7 +1,7 @@
 // الختمة: مجموعة واحدة بتتقاسم الـ٣٠ جزء. الاسم والجزء بس، من غير حسابات.
 // الحالة المشتركة على خدمة جوجل (Apps Script) وبتتقرأ بـ JSONP عشان تشتغل
 // على أي شبكة من غير أي إعداد في المتصفح.
-export const KHATMA_API='';
+export const KHATMA_API='https://script.google.com/macros/s/AKfycbz9oYehwpmQbS0dALIBOZloAxGznEuOztcg_MP-ouZlXqCllvURjKhO-xCtnGlIrI1T-A/exec';
 const KEY_API='khatma.api', KEY_NAME='khatma.name', KEY_DEV='khatma.dev', KEY_CACHE='khatma.cache', KEY_LOCAL='khatma.local';
 const cleanName=raw=>String(raw||'').replace(/[<>"'&\\]/g,'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,24);
 let state=null, meta=null, stamp=0, busy=false, err='';
