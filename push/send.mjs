@@ -1,9 +1,8 @@
 // مرسِل تنبيهات أثر اليومية.
 // بيشتغل من GitHub Actions كل ٥ دقايق، وبيبعت التنبيه لما يكون وقت القاهرة
-// داخل نافذة بداية الموعد. المفتاح السري بيتقرأ من أسرار المستودع، والاشتراك
-// من push/subscription.json. الاشتراك لوحده مش كفاية لأي حد يبعت: التوقيع
-// لازم بالمفتاح السري.
-import {readFileSync, existsSync} from 'node:fs';
+// داخل نافذة بداية الموعد. المفتاح السري والاشتراك بيتقروا من أسرار المستودع
+// بس، ومفيش أي حاجة عن جهاز حد بتتكتب في المستودع. الاشتراك لوحده مش كفاية
+// لأي حد يبعت: التوقيع لازم بالمفتاح السري.
 import webpush from 'web-push';
 
 const VAPID_PUBLIC='BPthm2Vxy58x1_3C53KObKRUXDd-lVDkl1HjxlEClXwEvThxy-QOHbgY1kR9zPAZfZCzrl1x9GxUEUMVVNzaYOA';
@@ -29,11 +28,18 @@ function cairoNow(){
   return {date:`${get('year')}-${get('month')}-${get('day')}`,minutes:get('hour')*60+get('minute')};
 }
 
+// الاشتراك بييجي من سرّ المستودع SUBSCRIPTION_JSON بس. مفيش اشتراك في الملفات،
+// ومفيش أي حاجة عن الجهاز بتتكتب في اللوج أو في أي أرتيفاكت. السرّ ممكن يكون
+// جيسون زي ما هو، أو الكود اللي التطبيق بيطلعه (base64url لجيسون).
 function loadSubscriptions(){
-  const raw=process.env.SUBSCRIPTION_JSON||(existsSync('push/subscription.json')?readFileSync('push/subscription.json','utf8'):'');
-  if(!raw||!raw.trim())return [];
+  const raw=(process.env.SUBSCRIPTION_JSON||'').trim();
+  if(!raw)return [];
+  let text=raw;
+  if(!text.startsWith('{')&&!text.startsWith('[')){
+    try{text=Buffer.from(text,'base64url').toString('utf8')}catch{}
+  }
   let data;
-  try{data=JSON.parse(raw)}catch{console.error('subscription.json is not valid JSON');return []}
+  try{data=JSON.parse(text)}catch{console.error('SUBSCRIPTION_JSON is not valid JSON or a valid activation code');return []}
   const list=Array.isArray(data)?data:(Array.isArray(data.subscriptions)?data.subscriptions:[data]);
   return list.filter(s=>s&&s.endpoint&&s.keys&&s.keys.p256dh&&s.keys.auth);
 }
@@ -47,11 +53,11 @@ async function main(){
   const due=forced?SLOTS.filter(s=>s.id===forced):SLOTS.filter(s=>{const start=s.h*60+s.m;return minutes>=start&&minutes<start+WINDOW_MINUTES});
   if(!due.length){console.log(`${date} ${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')} Cairo - nothing due`);return}
   const subs=loadSubscriptions();
-  if(!subs.length){console.log(`${date}: ${due.map(s=>s.id).join(',')} due but no subscription on file`);return}
+  if(!subs.length){console.log(`${date}: ${due.map(s=>s.id).join(',')} due, but no device is activated yet`);return}
   for(const slot of due){
     const payload=JSON.stringify({id:slot.id,title:slot.title,body:slot.body,url:slot.url,tag:`athar-${slot.id}`,at:new Date().toISOString()});
     for(const sub of subs){
-      if(DRY){console.log(`DRY ${slot.id} -> ${sub.endpoint.slice(0,42)}…`);continue}
+      if(DRY){console.log(`${slot.id}: dry run, not sent`);continue}
       try{
         const res=await webpush.sendNotification(sub,payload,{TTL:1800,urgency:'high'});
         console.log(`${slot.id}: sent, status ${res.statusCode}`);
