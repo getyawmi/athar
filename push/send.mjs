@@ -42,7 +42,9 @@ async function main(){
   if(!VAPID_PRIVATE){console.error('VAPID_PRIVATE_KEY is missing');process.exit(1)}
   webpush.setVapidDetails(SUBJECT,VAPID_PUBLIC,VAPID_PRIVATE);
   const {date,minutes}=cairoNow();
-  const due=SLOTS.filter(s=>{const start=s.h*60+s.m;return minutes>=start&&minutes<start+WINDOW_MINUTES});
+  const forced=(process.env.FORCE_SLOT||'').trim();
+  if(forced&&!SLOTS.some(s=>s.id===forced)){console.error(`unknown slot: ${forced}`);process.exit(1)}
+  const due=forced?SLOTS.filter(s=>s.id===forced):SLOTS.filter(s=>{const start=s.h*60+s.m;return minutes>=start&&minutes<start+WINDOW_MINUTES});
   if(!due.length){console.log(`${date} ${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')} Cairo - nothing due`);return}
   const subs=loadSubscriptions();
   if(!subs.length){console.log(`${date}: ${due.map(s=>s.id).join(',')} due but no subscription on file`);return}
