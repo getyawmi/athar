@@ -5,6 +5,7 @@
 import {CONTENT} from './content.js';
 import * as Push from './push.js';
 import {computeTimes,ADHAN,PRAYERS,loadSettings} from './prayer.js';
+import {inApp,syncNative} from './native.js';
 
 export const SCHEDULE=[
   {id:'morning',h:5,m:0,title:'أذكار الصباح',line:'أذكار الصباح جاهزة، ابدأ بيها يومك.',kind:'adhkar',group:'morning',link:'#dhikr/morning',linkLabel:'افتح أذكار الصباح'},
@@ -176,6 +177,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     return prayerCache;
   }
   function adhanChoice(){const id=st.get('adhan',null);return ADHAN.find(a=>a.id===id)||ADHAN[0]}
+  const DUA_ADHAN='اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.';
   function playAdhan(){
     const a=adhanChoice();
     try{
@@ -198,12 +200,14 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   <h2 id="adhan-title">حان الآن وقت صلاة ${esc(name)}</h2>
   <p class="smallnote">${ok?'الأذان شغّال دلوقتي.':'المتصفح منع التشغيل التلقائي. اضغط تشغيل الأذان.'}</p>
   <div class="tools">${ok?'':'<button class="pill primary" type="button" data-adhan-play>تشغيل الأذان</button>'}<button class="pill" type="button" data-adhan-stop>إيقاف الأذان</button><a class="pill" href="#prayer" data-reminder-close>صفحة المواقيت</a></div>
+  <p class="quote">${esc(DUA_ADHAN)}</p><div class="cites"><a href="https://sunnah.com/bukhari:614" target="_blank" rel="noopener noreferrer">صحيح البخاري ٦١٤</a></div>
   <p class="smallnote">الأذان بيشتغل جوّه التطبيق بس. والتطبيق مقفول بيوصلك تنبيه قبل الصلاة بخمس دقايق.</p>
 </section>`;
     layer.hidden=false;
     document.body.classList.add('reminder-open');
   }
   function prayerTick(){
+    if(inApp())return; // جوه التطبيق المثبَّت الأذان بيتشغّل من أندرويد نفسه، مش من الصفحة
     const now=new Date();
     const {times}=prayerToday(now);
     const today=dayKey(now);
@@ -243,13 +247,17 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     try{s=await Push.current()}catch{s={state:'unsupported'}}
     box.innerHTML=pushBody(s);
   }
-  function after(){paintPush()}
+  function after(){if(!inApp())paintPush()}
+  // جوه التطبيق المثبَّت، الإشعارات بتيجي من أندرويد نفسه مش من المتصفح
+  function nativeNote(){
+    return `<p>في التطبيق المثبَّت، التنبيهات دي بتوصل من أندرويد نفسه، فبتفضلي شغالة والتطبيق مقفول، وكمان بعد ما تقفلي الموبايل وتفتحيه تاني.</p><p class="smallnote">المفتاح اللي جنب كل تنبيه بيوقف إشعاره على التليفون كمان. لو الإشعارات مرفوضة من إعدادات أندرويد، اسمحي بيها للتطبيق من إعدادات الموبايل.</p>`;
+  }
 
   function page(){
     const rows=SCHEDULE.map(r=>`<article class="card reminder-row"><div class="row"><div><span class="reminder-time">${icon('star','chev')}${esc(timeLabel(r))}</span><h2>${esc(r.title)}</h2><p class="smallnote">${esc(r.line)}</p></div><label class="switch"><input type="checkbox" data-reminder-toggle="${r.id}" ${isOn(r.id)?'checked':''} aria-label="تشغيل ${esc(r.title)}"><span aria-hidden="true"></span></label></div><div class="tools"><button class="pill" type="button" data-reminder-preview="${r.id}">شوف شكله</button></div></article>`).join('');
     return narrow(`${subhead('star','تنبيهات اليوم','خمس تنبيهات في أوقات محددة، والتطبيق مفتوح أو مقفول.','gold')}
 <div class="stack">
-<article class="card"><h2>إشعارات والتطبيق مقفول</h2><div id="push-box"><p class="smallnote">بنتحقق من حالة الإشعارات…</p></div></article>
+<article class="card"><h2>إشعارات والتطبيق مقفول</h2><div id="push-box">${inApp()?nativeNote():'<p class="smallnote">بنتحقق من حالة الإشعارات…</p>'}</div></article>
 ${rows}
 <article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. ولو فعّلت إشعارات الهاتف، التنبيه بيوصل كمان على شاشة التليفون والتطبيق مقفول.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
 <article class="card"><h2>قبل الصلاة بخمس دقايق</h2><p>بيوصلك تنبيه «اقتربت صلاة الفجر» ومعاه وقت الأذان، قبل كل صلاة بخمس دقايق، محسوب على القاهرة بطريقة الهيئة المصرية العامة للمساحة. والضغط على التنبيه بيفتح صفحة المواقيت.</p><p class="smallnote">ولو التطبيق مفتوح في وقت الصلاة نفسه، الأذان بيشتغل جوّه التطبيق بالتسجيل اللي اخترته من صفحة المواقيت. الأذان نفسه ما بيشتغلش والتطبيق مقفول.</p></article>
@@ -294,7 +302,7 @@ ${rows}
     return false;
   }
 
-  function setOn(id,on){const s=st.get(SETTINGS,{})||{};s[id]=!!on;return st.set(SETTINGS,s)}
+  function setOn(id,on){const s=st.get(SETTINGS,{})||{};s[id]=!!on;const ok=st.set(SETTINGS,s);syncNative(st);return ok}
 
   function codeText(){const t=document.getElementById('push-code');return t?t.value:''}
   function copyCode(){

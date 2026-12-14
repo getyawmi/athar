@@ -71,10 +71,19 @@ export function nextPrayer(now, times){
 export function fmt(t){if(!t)return '—';return new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(t)}
 
 export const ADHAN=[
- {id:'fakhry',name:'أذان بصوت صباح فخري',url:'https://upload.wikimedia.org/wikipedia/commons/2/27/Call_to_prayer_by_Sabah_Fakhry.mp3',credit:'صباح فخري، ملكوم عمومي (Public domain)، ويكيميديا كومنز',page:'https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3'},
- {id:'aqib',name:'أذان بصوت عاقب عزيز',url:'https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',credit:'عاقب عزيز، رخصة CC0، ويكيميديا كومنز',page:'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'},
- {id:'commons',name:'أذان (تسجيل من ويكيميديا)',url:'https://upload.wikimedia.org/wikipedia/commons/d/d2/Islamic_call_to_worship.oga',credit:'تسجيل برخصة CC BY-SA 4.0، ويكيميديا كومنز',page:'https://commons.wikimedia.org/wiki/File:Islamic_call_to_worship.oga'}
+ {id:'cc0',name:'أذان (تسجيل حر)',url:'https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg',who:'Adam-synagda',lic:'CC0',licurl:'https://creativecommons.org/publicdomain/zero/1.0/',page:'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg'},
+ {id:'aqib',name:'أذان بصوت عاقب عزيز',url:'https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',who:'عاقب عزيز',lic:'CC0',licurl:'https://creativecommons.org/publicdomain/zero/1.0/',page:'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3'},
+ {id:'commons',name:'أذان (تسجيل من ويكيميديا)',url:'https://upload.wikimedia.org/wikipedia/commons/d/d2/Islamic_call_to_worship.oga',who:'Mahfoudou',lic:'CC BY-SA 4.0',licurl:'https://creativecommons.org/licenses/by-sa/4.0/',page:'https://commons.wikimedia.org/wiki/File:Islamic_call_to_worship.oga'},
+ {id:'azan',name:'أذان (تسجيل Andrewler)',url:'https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg',who:'Andrewler',lic:'CC BY-SA 4.0',licurl:'https://creativecommons.org/licenses/by-sa/4.0/',page:'https://commons.wikimedia.org/wiki/File:Azan.ogg'},
+ {id:'madinah',name:'أذان من المسجد النبوي',url:'https://upload.wikimedia.org/wikipedia/commons/7/7c/33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',who:'ejaz215',lic:'CC BY 3.0',licurl:'https://creativecommons.org/licenses/by/3.0/',page:'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg'}
 ];
+
+// سطر الحقوق القصير اللي بيتعرض جنب اختيار التسجيل: بس لما الرخصة بتطلب نسب، ومن غير رابط.
+export function adhanCreditLine(a){
+ if(!a)return '';
+ if(!a.who||/^cc0$/i.test(a.lic||'')||/public domain/i.test(a.lic||''))return '';
+ return `تسجيل ${a.who}، رخصة ${a.lic}`;
+}
 
 const DEFAULT={lat:30.0444,lng:31.2357,label:'القاهرة، مصر',method:'egypt'};
 export function loadSettings(st){return Object.assign({},DEFAULT,st.get('prayer',{})||{})}

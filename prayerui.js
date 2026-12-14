@@ -1,7 +1,14 @@
-import {METHODS,PRAYERS,ADHAN,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
+import {METHODS,PRAYERS,ADHAN,adhanCreditLine,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
+import {inApp,syncNative} from './native.js';
 export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
- let settings=loadSettings(st), adhanEl=null, adhanId=(st.get('adhan',null)||ADHAN[0].id);
+ let settings=loadSettings(st), adhanEl=null;
+ const storedAdhan=st.get('adhan',null);
+ let adhanId=(ADHAN.find(a=>a.id===storedAdhan)||ADHAN[0]).id;
+ if(storedAdhan&&storedAdhan!==adhanId){st.set('adhan',adhanId);syncNative(st)} // اختيار قديم اتشال من القائمة
  function tzOffset(){return -new Date().getTimezoneOffset()/60}
+ function canExact(){try{return !inApp()||!window.AtharNative.canExact||window.AtharNative.canExact()}catch(e){return true}}
+ function notifAllowed(){try{return !inApp()||!window.AtharNative.notificationsAllowed||window.AtharNative.notificationsAllowed()}catch(e){return true}}
+ const DUA_ADHAN='اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.'
  function today(){
   const now=new Date();
   const t=computeTimes(now,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});
@@ -59,7 +66,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   </article>
   <article class="card">
    <h2>الأذان</h2>
-   <p>يمكنك تشغيل أذان عند اقتراب وقت الصلاة من هذه الصفحة. الملفات متدفقة من ويكيميديا كومنز، ومصدر كل تسجيل مكتوب تحته.</p>
+   <p>${inApp()?'التسجيلات محفوظة جوه التطبيق، وتشتغل بدون إنترنت.':'يمكنك تشغيل أذان عند اقتراب وقت الصلاة من هذه الصفحة. الملفات متدفقة من ويكيميديا كومنز، ومصدر كل تسجيل مكتوب تحته.'}</p>
    <label class="field"><span>التسجيل</span>
     <select data-prayer="adhan">${ADHAN.map(a=>`<option value="${a.id}" ${a.id===adhanId?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
    </label>
@@ -67,12 +74,21 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
     <button type="button" class="pill primary" data-prayer="adhan-play">تشغيل الأذان</button>
     <button type="button" class="pill" data-prayer="adhan-stop">إيقاف</button>
    </div>
-   <p class="smallnote" id="adhan-credit">${adhanCredit()}</p>
+   ${adhanCredit()?`<p class="smallnote" id="adhan-credit">${esc(adhanCredit())}</p>`:''}
+   <div class="dua-adhan">
+    <b>دعاء بعد الأذان</b>
+    <p class="quote">${esc(DUA_ADHAN)}</p>
+    <div class="cites">${external('https://sunnah.com/bukhari:614','صحيح البخاري ٦١٤')}</div>
+    <p class="smallnote">${inApp()?'النص ده بيظهر في التطبيق بعد الأذان كمان.':'نفس النص بيظهر في التطبيق المثبَّت بعد الأذان.'}</p>
+   </div>
+   ${inApp()?`<p class="smallnote">في التطبيق المثبَّت، الأذان بيتشغّل من التطبيق نفسه في وقته والتطبيق مقفول، بنفس التسجيل المختار هنا. وتنبيهات الأذكار الخمسة بتوصلك كإشعارات من التطبيق.</p>${!canExact()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="exact">اسمحي بالمنبهات الدقيقة</button></div><p class="smallnote">من غير الإذن ده، أندرويد بيأخّر الأذان شوية عشان يوفّر البطارية.</p>`:''}${!notifAllowed()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="notif">فعّلي إشعارات أثر</button></div><p class="smallnote">من غير إذن الإشعارات، تنبيهات الأذكار والخمس دقايق اللي قبل الأذان مش هتوصلك.</p>`:''}
+   <div class="row-btns"><button type="button" class="pill" data-prayer="test">جرّبي الأذان بعد دقيقة</button></div>
+   <p class="smallnote">اضغطي الزرار، واقفلي التطبيق واقفلي الشاشة. الأذان هيشتغل لوحده بعد دقيقة من غير ما تفتحي حاجة، وده نفس اللي بيحصل في ميعاد الصلاة.</p>`:''}
   </article>`);
  }
  function adhanCredit(){
   const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];
-  return `${esc(a.credit)} · ${external(a.page,'صفحة الملف')}`;
+  return adhanCreditLine(a);
  }
  function click(b){
   const act=b.dataset.prayer;
@@ -82,7 +98,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    say('جارٍ تحديد موقعك…');
    navigator.geolocation.getCurrentPosition(pos=>{
     settings=Object.assign({},settings,{lat:pos.coords.latitude,lng:pos.coords.longitude,label:'موقعي الحالي'});
-    saveSettings(st,settings);
+    saveSettings(st,settings);syncNative(st);
     document.getElementById('view').innerHTML=page();
     say('تم تحديث الموقع.');
    },()=>say('لم نتمكن من تحديد الموقع. يمكنك اختيار مدينة من القائمة.'),{timeout:12000,maximumAge:600000});
@@ -90,31 +106,35 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   }
   if(act==='cairo'||act==='makkah-city'){
    const preset=act==='cairo'?{lat:30.0444,lng:31.2357,label:'القاهرة، مصر'}:{lat:21.4225,lng:39.8262,label:'مكة المكرمة'};
-   settings=Object.assign({},settings,preset);saveSettings(st,settings);
+   settings=Object.assign({},settings,preset);saveSettings(st,settings);syncNative(st);
    document.getElementById('view').innerHTML=page();say('تم تغيير المكان.');
    return true;
   }
+  if(act==='test'){try{window.AtharNative.testAdhan(60)}catch(e){}say('تمام. اقفلي التطبيق، والأذان هيشتغل بعد دقيقة.');return true}
+  if(act==='exact'){try{window.AtharNative.openExactSettings()}catch(e){}say('اسمحي لأثر بالمنبهات الدقيقة من الإعدادات.');return true}
+  if(act==='notif'){try{window.AtharNative.openNotificationSettings()}catch(e){}say('فعّلي الإشعارات لأثر من الإعدادات.');return true}
   if(act==='adhan-play'){
+   if(inApp()){try{window.AtharNative.playAdhan(adhanId);say('جارٍ تشغيل الأذان.')}catch(e){say('تعذّر تشغيل الأذان.')}return true}
    const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];
    if(!adhanEl)adhanEl=new Audio();
    adhanEl.src=a.url;
    adhanEl.play().then(()=>say('جارٍ تشغيل الأذان.')).catch(()=>say('تعذّر تشغيل الأذان. تأكد من الاتصال بالإنترنت.'));
    return true;
   }
-  if(act==='adhan-stop'){if(adhanEl){adhanEl.pause();adhanEl.removeAttribute('src')}say('تم إيقاف الأذان.');return true}
+  if(act==='adhan-stop'){if(inApp()){try{window.AtharNative.stopAdhan()}catch(e){}}if(adhanEl){adhanEl.pause();adhanEl.removeAttribute('src')}say('تم إيقاف الأذان.');return true}
   return false;
  }
  function change(e){
   const el=e.target.closest('[data-prayer]');
   if(!el)return false;
   if(el.dataset.prayer==='method'){
-   settings=Object.assign({},settings,{method:el.value});saveSettings(st,settings);
+   settings=Object.assign({},settings,{method:el.value});saveSettings(st,settings);syncNative(st);
    document.getElementById('view').innerHTML=page();say('تم تغيير طريقة الحساب.');
    return true;
   }
   if(el.dataset.prayer==='adhan'){
    adhanId=el.value;
-   if(!st.set('adhan',adhanId))say('لم يتم حفظ اختيار الأذان في هذا المتصفح.');
+   if(!st.set('adhan',adhanId))say('لم يتم حفظ اختيار الأذان في هذا المتصفح.');syncNative(st);
    const c=document.getElementById('adhan-credit');
    if(c)c.innerHTML=adhanCredit();
    return true;

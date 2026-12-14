@@ -53,11 +53,11 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getCat
   <article class="card">
    <h2>الصوت</h2>
    <p>التلاوات والأذان متدفقة من الإنترنت. لو نزّلتيها هنا، تشتغل بدون اتصال.</p>
-   <div class="media-row"><div><b>الأذان (٣ تسجيلات)</b><small data-size="adhan">${m.adhan.length?'محفوظ':'غير محفوظ'}</small></div>
+   <div class="media-row"><div><b>الأذان (٥ تسجيلات)</b><small data-size="adhan">${m.adhan.length?'محفوظ':'غير محفوظ'}</small></div>
     <div class="row-btns"><button type="button" class="pill" data-dl="adhan" ${busy?'disabled':''}>تنزيل</button><button type="button" class="pill" data-rm="adhan">مسح</button></div></div>
    <div class="media-row"><div><b>تلاوة جزء عمّ (العفاسي)</b><small data-size="quran">${m.quran.length?'محفوظ':'غير محفوظ'}</small></div>
     <div class="row-btns"><button type="button" class="pill" data-dl="quran" ${busy?'disabled':''}>تنزيل</button><button type="button" class="pill" data-rm="quran">مسح</button></div></div>
-   <p class="smallnote" id="dl-state">${busy?'جارٍ التنزيل…':'جزء عمّ حجمه حوالي ٢٠ ميجابايت، والأذان حوالي ٥ ميجابايت. التنزيل على واي فاي أسرع.'}</p>
+   <p class="smallnote" id="dl-state">${busy?'جارٍ التنزيل…':'جزء عمّ حجمه حوالي ٢٠ ميجابايت، والأذان حوالي ٨ ميجابايت. التنزيل على واي فاي أسرع.'}</p>
   </article>`);
  }
  async function refreshSizes(){

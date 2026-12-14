@@ -1,0 +1,56 @@
+name: android-apk
+
+# بيبني APK موقّع لأثر ويرفعه كـ artifact، وبيعمل Release لما يتعمل tag.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml', '*.js', 'index.html', 'styles.css', 'assets/**']
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: تحميل أدوات أندرويد
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sdk"
+          cd "$RUNNER_TEMP/sdk"
+          curl -sSLo bt.zip https://dl.google.com/android/repository/build-tools_r34-linux.zip
+          curl -sSLo plat.zip https://dl.google.com/android/repository/platform-34-ext12_r01.zip
+          unzip -q bt.zip
+          unzip -q plat.zip
+          ls -d */
+
+      - name: بناء الـ APK
+        env:
+          ANDROID_SDK_ROOT: ${{ runner.temp }}/sdk
+          BUILD_TOOLS: ${{ runner.temp }}/sdk/android-14
+          PLATFORM_JAR: ${{ runner.temp }}/sdk/android-34-ext12/android.jar
+        run: |
+          chmod +x android/build.sh
+          android/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: athar-apk
+          path: android/build/dist/*.apk
+          if-no-files-found: error
+
+      - name: نشر الـ APK على Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android/build/dist/*.apk
