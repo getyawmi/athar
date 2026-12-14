@@ -1,0 +1,8 @@
+{
+ "endpoint": "https://webhook.site/5a98ebd6-aa26-4828-a3ad-1f0d4a43da20",
+ "keys": {
+  "p256dh": "BFjHSSud_viEEedWB_EBMknydktWG1cGR80UbOLxG-cV_27plKQlBAgF7qb3j5EAo_eLq_xpoF16pxdmxFBEHLs",
+  "auth": "eeCCV8yiDjiQB81G6Tvfzg"
+ },
+ "note": "test endpoint, remove"
+}
