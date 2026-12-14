@@ -19,6 +19,9 @@ const SLOTS = [
 
 const enc = s => new TextEncoder().encode(s);
 
+// للاختبار المحلي بس
+export { SLOTS, dueSlots, cairoNow };
+
 function b64u(bytes) {
   let s = '';
   const a = new Uint8Array(bytes);
@@ -102,8 +105,13 @@ async function vapidAuth(endpoint, env) {
 }
 
 function parseSubs(raw) {
-  const text = (raw || '').trim();
-  if (!text) return [];
+  const raw2 = (raw || '').trim();
+  if (!raw2) return [];
+  let text = raw2;
+  // ممكن يكون جيسون زي ما هو، أو كود التفعيل اللي التطبيق بيطلعه (base64url).
+  if (!text.startsWith('{') && !text.startsWith('[')) {
+    try { text = new TextDecoder().decode(unb64u(text)); } catch { return []; }
+  }
   let data;
   try { data = JSON.parse(text); } catch { return []; }
   const list = Array.isArray(data) ? data : (Array.isArray(data.subscriptions) ? data.subscriptions : [data]);
