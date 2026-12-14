@@ -237,3 +237,5 @@ body.reminder-open{overflow:hidden}
 .cal-legend .cal-dot.is-today{background:transparent;box-shadow:inset 0 0 0 2px #b47332}
 :root[data-theme=dark] .cal-day.fasted{background:#234437;border-color:#3f6f57}
 :root[data-theme=dark] .cal-day.broke{background:#4a3428;border-color:#7a5a44}
+
+.push-code{display:block;width:100%;margin:.5rem 0;padding:.6rem .7rem;border:1px solid var(--line,#d8cfc0);border-radius:.6rem;background:var(--surface,#fffdf7);color:inherit;font:inherit;font-size:.78rem;line-height:1.45;direction:ltr;text-align:left;word-break:break-all;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}

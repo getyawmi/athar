@@ -3,6 +3,7 @@
 // The phone notification is a bonus where the browser allows it; nothing here
 // talks to a server, so a closed app gets no reminder.
 import {CONTENT} from './content.js';
+import * as Push from './push.js';
 
 export const SCHEDULE=[
   {id:'morning',h:5,m:0,title:'أذكار الصباح',line:'أذكار الصباح جاهزة، ابدأ بيها يومك.',kind:'adhkar',group:'morning',link:'#dhikr/morning',linkLabel:'افتح أذكار الصباح'},
@@ -61,7 +62,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   <h2 id="reminder-title">${esc(r.title)}</h2>
   ${inner}
   <div class="tools">${r.link?`<a class="pill primary" href="${r.link}" data-reminder-close>${esc(r.linkLabel)}</a>`:''}<button class="pill" type="button" data-reminder-close>تمام</button></div>
-  <p class="smallnote">تنبيه من أثر، بيظهر والتطبيق مفتوح.</p>
+  <p class="smallnote">تنبيه من أثر.</p>
 </section>`;
   }
 
@@ -157,13 +158,33 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     return '<button class="pill" type="button" data-reminder-permission>اسمح بإشعارات الهاتف</button>';
   }
 
+  // ---- إشعارات الهاتف والتطبيق مقفول ----
+  function pushBody(s){
+    if(s.state==='unsupported')return '<p class="smallnote">المتصفح ده ما بيدعمش إشعارات الهاتف. التنبيهات بتظهر جوّه التطبيق بس.</p>';
+    if(s.state==='denied')return '<p>إشعارات الموقع مرفوضة من إعدادات المتصفح. من كروم: ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات ← اسمحي للموقع، وبعدين ارجعي هنا.</p><div class="row-btns"><button class="pill" type="button" data-push-enable>حاولي تاني</button></div>';
+    if(s.state==='subscribed')return `<p>الإشعارات اتفعّلت على الجهاز ده، والتنبيهات الخمسة بتوصل في مواعيدها حتى لو التطبيق مقفول.</p>
+<p class="smallnote">باقي خطوة واحدة أول مرة: ابعت الكود اللي تحت لأثر على واتساب. لو غيّرت المتصفح أو مسحت بيانات الموقع، الاشتراك بيتغيّر وبيطلع كود جديد.</p>
+<textarea class="push-code" id="push-code" readonly rows="3" aria-label="كود تفعيل الإشعارات">${esc(s.code)}</textarea>
+<div class="row-btns"><button class="pill primary" type="button" data-push-copy>انسخ الكود</button><button class="pill" type="button" data-push-share>ابعته</button><button class="pill" type="button" data-push-test>جرّب إشعار</button></div>`;
+    return `<p>التنبيهات الخمسة توصل على شاشة التليفون في مواعيدها حتى لو التطبيق مقفول. محتاجة إذن الإشعارات من المتصفح مرة واحدة.</p>
+<div class="row-btns"><button class="pill primary" type="button" data-push-enable>شغّل إشعارات الهاتف</button><button class="pill" type="button" data-push-test>جرّب إشعار</button></div>`;
+  }
+  async function paintPush(){
+    const box=document.getElementById('push-box');
+    if(!box)return;
+    let s;
+    try{s=await Push.current()}catch{s={state:'unsupported'}}
+    box.innerHTML=pushBody(s);
+  }
+  function after(){paintPush()}
+
   function page(){
     const rows=SCHEDULE.map(r=>`<article class="card reminder-row"><div class="row"><div><span class="reminder-time">${icon('star','chev')}${esc(timeLabel(r))}</span><h2>${esc(r.title)}</h2><p class="smallnote">${esc(r.line)}</p></div><label class="switch"><input type="checkbox" data-reminder-toggle="${r.id}" ${isOn(r.id)?'checked':''} aria-label="تشغيل ${esc(r.title)}"><span aria-hidden="true"></span></label></div><div class="tools"><button class="pill" type="button" data-reminder-preview="${r.id}">شوف شكله</button></div></article>`).join('');
-    return narrow(`${subhead('star','تنبيهات اليوم','خمس تنبيهات في أوقات محددة، بتظهر والتطبيق مفتوح.','gold')}
+    return narrow(`${subhead('star','تنبيهات اليوم','خمس تنبيهات في أوقات محددة، والتطبيق مفتوح أو مقفول.','gold')}
 <div class="stack">
-<article class="card"><h2>إشعارات الهاتف</h2><p class="smallnote">لو سمحت للمتصفح، التنبيه بيتبعت كمان كإشعار على الهاتف. ولو ما سمحتش، هيظهر جوّه التطبيق زي ما هو.</p>${permissionLine()}</article>
+<article class="card"><h2>إشعارات والتطبيق مقفول</h2><div id="push-box"><p class="smallnote">بنتحقق من حالة الإشعارات…</p></div></article>
 ${rows}
-<article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. التطبيق ما بيبعتش تنبيه وهو مقفول، لأن ده محتاج خدمة خارجية، وده لسه مش متعمل.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
+<article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. ولو فعّلتي إشعارات الهاتف، التنبيه بيوصل كمان على شاشة التليفون والتطبيق مقفول.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
 </div>`);
   }
 
@@ -175,6 +196,14 @@ ${rows}
   function click(b){
     if(b.closest('[data-reminder-close]')||b.hasAttribute('data-reminder-close')){close();return true}
     if(b.dataset.reminderPreview){const r=byId(b.dataset.reminderPreview);if(r)fire(r);return true}
+    if('pushEnable' in b.dataset){
+      b.disabled=true;
+      Push.enable().then(r=>{if(r.ok){say('اتفعّلت الإشعارات.');render({focus:false})}else{say(r.error==='denied'?'الإشعارات مرفوضة من إعدادات المتصفح.':'ما قدرناش نفعّل الإشعارات.');paintPush()}}).catch(()=>{say('ما قدرناش نفعّل الإشعارات.');paintPush()});
+      return true;
+    }
+    if('pushTest' in b.dataset){Push.test().then(r=>say(r.ok?'بعتناه، شوف الشاشة.':'المتصفح ما قدرش يبعت الإشعار.')).catch(()=>say('المتصفح ما قدرش يبعت الإشعار.'));return true}
+    if('pushCopy' in b.dataset){copyCode();return true}
+    if('pushShare' in b.dataset){shareCode();return true}
     if('reminderPermission' in b.dataset){
       try{Notification.requestPermission().then(()=>{say('تم');render({focus:false})}).catch(()=>say('ما قدرناش نطلب الإذن.'))}catch{say('المتصفح ما بيدعمش الإذن ده.')}
       return true;
@@ -191,5 +220,18 @@ ${rows}
 
   function setOn(id,on){const s=st.get(SETTINGS,{})||{};s[id]=!!on;return st.set(SETTINGS,s)}
 
-  return {page,homeCard,init,tick,fire,close,click,change,nextReminder,SCHEDULE};
+  function codeText(){const t=document.getElementById('push-code');return t?t.value:''}
+  function copyCode(){
+    const text=codeText(); if(!text)return;
+    const done=()=>say('اتنسخ. ابعته لأثر على واتساب.');
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(fallback)}else fallback();
+    function fallback(){const t=document.getElementById('push-code');try{t.focus();t.select();t.setSelectionRange(0,text.length);document.execCommand('copy');done()}catch{say('انسخ الكود بيدك من الصندوق.')}}
+  }
+  function shareCode(){
+    const text=codeText(); if(!text)return;
+    if(navigator.share){navigator.share({text:`كود إشعارات أثر:\n${text}`}).catch(()=>{});return}
+    copyCode();
+  }
+
+  return {page,homeCard,init,tick,fire,close,click,change,nextReminder,after,SCHEDULE};
 }
