@@ -239,3 +239,49 @@ body.reminder-open{overflow:hidden}
 :root[data-theme=dark] .cal-day.broke{background:#4a3428;border-color:#7a5a44}
 
 .push-code{display:block;width:100%;margin:.5rem 0;padding:.6rem .7rem;border:1px solid var(--line,#d8cfc0);border-radius:.6rem;background:var(--surface,#fffdf7);color:inherit;font:inherit;font-size:.78rem;line-height:1.45;direction:ltr;text-align:left;word-break:break-all;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* ── الختمة ────────────────────────────────────────────── */
+.khatma-note{background:var(--sand);border-color:#e0cfae;display:grid;gap:4px;margin-bottom:12px}
+.khatma-note b{display:flex;align-items:center;gap:6px;font-size:14px}
+.khatma-note p{font-size:12px;color:var(--muted)}
+.khatma-progress .row{align-items:flex-end}
+.khatma-progress b{font-size:20px;font-weight:800;display:block;line-height:1.4}
+.khatma-progress .smallnote{margin:0}
+.khatma-pct{font-size:13px;font-weight:800;color:var(--green-bright);background:var(--light);border-radius:100px;padding:2px 11px}
+.khatma-bar{height:10px;border-radius:100px;background:var(--light);overflow:hidden;margin:11px 0 4px}
+.khatma-bar span{display:block;height:100%;border-radius:100px;background:linear-gradient(90deg,#2f6658,#5b9a72)}
+.khatma-stats{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:11px 0 0;padding:0}
+.khatma-stats li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center}
+.khatma-stats span{display:block;font-size:10px;color:var(--muted)}
+.khatma-stats b{font-size:16px;font-weight:800}
+.khatma-head{align-items:baseline;margin-bottom:9px}
+.juz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.juz{display:grid;gap:1px;justify-items:start;text-align:start;min-height:76px;padding:8px 9px;border-radius:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.juz-n{font-size:19px;font-weight:800;line-height:1.25}
+.juz-sura{font-size:9px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.juz-who{font-size:11px;font-weight:700;display:flex;align-items:center;gap:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:auto}
+.juz-who .ico{width:13px;height:13px}
+.juz.free{border-style:dashed;color:var(--muted)}
+.juz.free .juz-who{font-weight:500}
+.juz.taken{background:var(--sand);border-color:#dcc49b}
+.juz.mine{background:#dff0e2;border-color:#8fbd9c}
+.juz.done{background:#cfe8d4;border-color:#7fb28f}
+:root[data-theme=dark] .juz.taken{background:#493e31;border-color:#6b573c}
+:root[data-theme=dark] .juz.mine{background:#2c5344;border-color:#4e8a6d}
+:root[data-theme=dark] .juz.done{background:#2f5b45;border-color:#589b76}
+.juz.done .juz-who{color:#2c6b4b}
+:root[data-theme=dark] .juz.done .juz-who{color:#bfe6cd}
+.khatma-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:11px}
+.khatma-foot .smallnote{margin:0}
+.khatma-mine{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--light);border-radius:100px;padding:4px 5px 4px 11px;font-size:12px;font-weight:750}
+.chip .ico{width:14px;height:14px}
+.chip button{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:50%;background:#ffffff70;color:var(--muted);padding:0}
+.khatma-setup summary{font-weight:800;min-height:34px;cursor:pointer}
+.khatma-setup label{display:block;font-size:13px;font-weight:750;margin:9px 0 5px}
+.khatma-setup input{width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px}
+@media(max-width:340px){.juz-grid{gap:5px}.juz{padding:7px;min-height:70px}.juz-n{font-size:17px}}
+.khatma-steps{font-size:12.5px;color:var(--muted);padding-inline-start:18px;display:grid;gap:6px;margin:6px 0 10px}
+.khatma-steps a{color:var(--green-bright);text-underline-offset:3px}
+.khatma-steps code{font-size:11px}
+.khatma-setup .row-btns .pill{white-space:normal}
