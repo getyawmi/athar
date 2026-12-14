@@ -1,15 +1,16 @@
 /**
  * أثر — ختمة رمضان: خادم المجموعة الواحدة.
- * مجموعة واحدة بس، الأعضاء بيتقاسموا الـ٣٠ جزء. مفيش حسابات، الاسم الأول بس.
+ * كل جزء بياخد لغاية ١٠ قرّاء، وكل واحد بيعلّم قراءته لوحده.
+ * مفيش حسابات، الاسم الأول بس.
  *
- * النشر: Deploy ← New deployment ← Web app
- *   Execute as: Me
- *   Who has access: Anyone
- * بعدها انسخ رابط /exec.
+ * النشر: Deploy ← Manage deployments ← تعديل ← Version: New version ← Deploy
+ * (النشر الجديد بيفضل على نفس رابط /exec.)
  *
  * الرد بـ JSONP عشان الصفحة تقراه من أي شبكة من غير مشاكل CORS.
  */
 var KEY = 'khatma_v1';
+var MAX = 10;
+var JUZ = 30;
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -41,22 +42,30 @@ function handle_(p) {
   var dev = String(p.dev || '');
   if (!/^[A-Za-z0-9_-]{8,40}$/.test(dev)) return { ok: false, error: 'device' };
   var juz = parseInt(p.juz, 10);
-  if (!(juz >= 1 && juz <= 30)) return { ok: false, error: 'juz' };
+  if (!(juz >= 1 && juz <= JUZ)) return { ok: false, error: 'juz' };
   var key = String(juz);
-  var cur = st.juz[key];
+  var list = st.juz[key] || [];
+  var at = -1;
+  for (var i = 0; i < list.length; i++) if (list[i].d === dev) at = i;
 
   if (op === 'claim') {
     var name = cleanName_(p.name);
     if (!name) return { ok: false, error: 'name' };
-    if (cur && cur.d && cur.d !== dev) return reply_(st, 'taken');
-    st.juz[key] = { n: name, d: dev, done: false, t: Date.now() };
+    if (at >= 0) {
+      list[at].n = name;
+    } else {
+      if (list.length >= MAX) return reply_(st, 'full');
+      list.push({ n: name, d: dev, done: false, t: Date.now() });
+    }
+    st.juz[key] = list;
   } else if (op === 'done' || op === 'undo') {
-    if (!cur) return reply_(st, 'empty');
-    if (cur.d !== dev) return reply_(st, 'notyours');
-    cur.done = (op === 'done');
-    cur.t = Date.now();
+    if (at < 0) return reply_(st, 'notyours');
+    list[at].done = (op === 'done');
+    list[at].t = Date.now();
+    st.juz[key] = list;
   } else if (op === 'release') {
-    if (cur && cur.d === dev) delete st.juz[key];
+    if (at >= 0) list.splice(at, 1);
+    if (list.length) st.juz[key] = list; else delete st.juz[key];
   } else {
     return { ok: false, error: 'op' };
   }
@@ -71,7 +80,28 @@ function read_(props) {
     try { st = JSON.parse(raw); } catch (e) { st = null; }
   }
   if (!st || typeof st !== 'object' || !st.juz || typeof st.juz !== 'object') st = { juz: {} };
-  return st;
+  var out = { juz: {} };
+  for (var k in st.juz) {
+    if (!st.juz.hasOwnProperty(k)) continue;
+    var v = st.juz[k];
+    var arr;
+    if (Object.prototype.toString.call(v) === '[object Array]') arr = v;
+    else if (v && typeof v === 'object' && v.d) arr = [v];
+    else arr = [];
+    var clean = [];
+    for (var i = 0; i < arr.length && clean.length < MAX; i++) {
+      var m = arr[i];
+      if (!m || typeof m !== 'object' || !m.d) continue;
+      clean.push({
+        n: cleanName_(m.n) || '؟',
+        d: String(m.d).slice(0, 40),
+        done: !!m.done,
+        t: Number(m.t) || Date.now()
+      });
+    }
+    if (clean.length) out.juz[k] = clean;
+  }
+  return out;
 }
 
 function write_(props, st) {

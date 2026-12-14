@@ -30,9 +30,27 @@ android/build.sh
 
 رقم الإصدار بييجي من `AndroidManifest.xml` (`versionCode`/`versionName`)، و`VERSION_CODE`/`VERSION_NAME` بيغطّوه لو اتبعتوا.
 
-المتغيرات الاختيارية: `BUILD_TOOLS`, `PLATFORM_JAR`, `KEYSTORE`, `KS_PASS`, `KS_ALIAS`.
+المتغيرات: `KS_PASS` مطلوب (باسورد المفتاح)، و`KEYSTORE` و`KS_ALIAS` اختياريين، وكمان `BUILD_TOOLS` و`PLATFORM_JAR`.
 
-ملف `keystore.jks` متسجّل في المستودع عشان كل نسخة جديدة توقّع بنفس المفتاح، فتقدر تتثبّت فوق القديمة من غير ما تتمسح. ده مفتاح توقيع ذاتي للتثبيت المباشر (sideload) مش للنشر على Google Play.
+## مفتاح التوقيع
+
+`android/keystore.jks` مش متسجّل في المستودع (الريبو عام). المفتاح محفوظ كـ base64 في GitHub Actions secrets، والـ workflow بيفكّه في مجلد مؤقت وقت البناء ويوقّع بيه، فكل نسخة جديدة بتوقّع بنفس المفتاح وتتثبّت فوق القديمة من غير ما تتمسح.
+
+الأسرار المطلوبة في المستودع:
+
+- `ANDROID_KEYSTORE_B64` — ملف `keystore.jks` بعد `base64 -w0 keystore.jks`.
+- `ANDROID_KEYSTORE_PASS` — باسورد المفتاح.
+- `ANDROID_KEY_ALIAS` — اسم المفتاح جوه الملف (`athar`).
+
+للبناء محليًا:
+
+```bash
+KEYSTORE=/path/to/keystore.jks KS_PASS='...' android/build.sh
+```
+
+ده مفتاح توقيع ذاتي للتثبيت المباشر (sideload) مش للنشر على Google Play.
+
+> ملاحظة: المفتاح كان متسجّل في المستودع في أول كوميت للأندرويد، فهو لسه موجود في تاريخ git. اللي بيمسك الريبو لازم يقرر لو ده مقبول، أو يتعمل تدوير للمفتاح.
 
 ## الملفات
 

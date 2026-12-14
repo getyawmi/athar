@@ -1,2 +1,5 @@
 android/build/
 android/assets/www/
+android/keystore.jks
+*.jks
+*.keystore

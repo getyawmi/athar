@@ -17,8 +17,13 @@ VER_FLAGS=()
 if [ -n "$VERSION_CODE" ]; then VER_FLAGS+=(--version-code "$VERSION_CODE"); fi
 if [ -n "$VERSION_NAME" ]; then VER_FLAGS+=(--version-name "$VERSION_NAME"); fi
 KEYSTORE="${KEYSTORE:-$HERE/keystore.jks}"
-KS_PASS="${KS_PASS:-athar-sideload}"
 KS_ALIAS="${KS_ALIAS:-athar}"
+# الباسورد مش بيتحفظ في الريبو؛ لازم ييجي من البيئة (أو من secrets في GitHub Actions).
+if [ -z "${KS_PASS:-}" ]; then
+  echo "لازم تحدد KS_PASS (باسورد مفتاح التوقيع) قبل البناء." >&2
+  echo "مثال: KS_PASS='...' KEYSTORE=/path/keystore.jks android/build.sh" >&2
+  exit 1
+fi
 
 echo "== 1/7 تحديث أصول الموقع داخل التطبيق"
 SITE="$(cd "$HERE/.." && pwd)"
@@ -64,10 +69,9 @@ cp "$OUT/base.apk" "$OUT/unsigned.apk"
 
 echo "== 7/7 توقيع"
 if [ ! -f "$KEYSTORE" ]; then
-  echo "   إنشاء مفتاح توقيع جديد: $KEYSTORE"
-  keytool -genkeypair -keystore "$KEYSTORE" -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 \
-    -validity 10950 -storepass "$KS_PASS" -keypass "$KS_PASS" \
-    -dname "CN=Athar, O=getyawmi, L=Cairo, C=EG" >/dev/null 2>&1
+  echo "مفيش ملف مفتاح توقيع على المسار: $KEYSTORE" >&2
+  echo "حدّد المسار بـ KEYSTORE، أو حط المفتاح في android/keystore.jks محليًا (الملف ده مش بيتحفظ في الريبو)." >&2
+  exit 1
 fi
 "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" \
   --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \

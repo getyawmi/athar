@@ -34,11 +34,26 @@ jobs:
           unzip -q plat.zip
           ls -d */
 
+      - name: تجهيز مفتاح التوقيع
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "secret ANDROID_KEYSTORE_B64 مش موجود في الريبو." >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/athar-keystore.jks"
+          ls -l "$RUNNER_TEMP/athar-keystore.jks"
+
       - name: بناء الـ APK
         env:
           ANDROID_SDK_ROOT: ${{ runner.temp }}/sdk
           BUILD_TOOLS: ${{ runner.temp }}/sdk/android-14
           PLATFORM_JAR: ${{ runner.temp }}/sdk/android-34-ext12/android.jar
+          KEYSTORE: ${{ runner.temp }}/athar-keystore.jks
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           chmod +x android/build.sh
           android/build.sh
