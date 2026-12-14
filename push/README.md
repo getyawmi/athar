@@ -34,3 +34,11 @@ printf '%s' '<code>' | npx wrangler secret put SUBSCRIPTION
 curl https://athar-push.<account>.workers.dev/health
 curl "https://athar-push.<account>.workers.dev/test?key=<TEST_KEY>&slot=morning"
 ```
+
+## ملاحظة
+
+مفيش اشتراك ولا مفاتيح في أسرار المستودع على جيت هاب، ومفيش أي أثر لإرسال من
+GitHub Actions. لو لقيت سرّ قديم اسمه `SUBSCRIPTION_JSON` أو
+`VAPID_PRIVATE_KEY` في Settings ← Secrets and variables ← Actions، فهو بقايا
+من نسخة قديمة ومالوش لازمة: الإرسال بقى من الـ worker، والاشتراك في سرّ
+الـ worker اسمه `SUBSCRIPTION`. مايتحطش اشتراك جهاز في المستودع.
