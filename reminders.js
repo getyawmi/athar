@@ -265,7 +265,13 @@ ${rows}
     if(b.closest('[data-reminder-close]')||b.hasAttribute('data-reminder-close')){close();return true}
     if(b.dataset.reminderPreview){const r=byId(b.dataset.reminderPreview);if(r)fire(r);return true}
     if(b.hasAttribute('data-adhan-stop')){stopAdhan();say('تم إيقاف الأذان.');close();return true}
-    if(b.hasAttribute('data-adhan-play')){playAdhan().then(ok=>say(ok?'جارٍ تشغيل الأذان.':'المتصفح منع التشغيل. جرّب من صفحة المواقيت.'));return true}
+    if(b.hasAttribute('data-adhan-play')){playAdhan().then(ok=>{
+      if(!ok){say('المتصفح منع التشغيل. جرّب من صفحة المواقيت.');return}
+      const n=document.querySelector('.reminder-card .smallnote');
+      if(n)n.textContent='الأذان شغّال دلوقتي.';
+      if(b.parentNode)b.parentNode.removeChild(b);
+      say('جارٍ تشغيل الأذان.');
+    });return true}
     if('pushEnable' in b.dataset){
       b.disabled=true;
       Push.enable().then(r=>{if(r.ok){say('اتفعّلت الإشعارات.');render({focus:false})}else{say(r.error==='denied'?'الإشعارات مرفوضة من إعدادات المتصفح.':'ما قدرناش نفعّل الإشعارات.');paintPush()}}).catch(()=>{say('ما قدرناش نفعّل الإشعارات.');paintPush()});
