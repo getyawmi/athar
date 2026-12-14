@@ -12,7 +12,7 @@ function juzMeta(){
   const names={};
   for(const s of d.querySelectorAll('suras > sura'))names[s.getAttribute('index')]=s.getAttribute('name');
   const out={};
-  for(const j of d.querySelectorAll('juzs > juz'))out[+j.getAttribute('index')]={sura:names[j.getAttribute('sura')]||'',aya:+j.getAttribute('aya')};
+  for(const j of d.querySelectorAll('juzs > juz'))out[+j.getAttribute('index')]={s:+j.getAttribute('sura'),a:+j.getAttribute('aya'),sura:names[j.getAttribute('sura')]||''};
   if(Object.keys(out).length!==30)throw 0;
   meta=out;return out;
  }).catch(()=>{meta={};return meta});
@@ -70,16 +70,21 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render}){
   try{absorb(await call({op:'state'}))}
   catch(e){err=e.message||'تعذّر الاتصال'}
  }
+ function openJuz(n){
+  const m=meta&&meta[n];
+  if(!m||!m.s){say('تعذّر فتح الجزء دلوقتي. جرّب تاني بعد لحظة.');return}
+  location.hash=`#quran/${m.s}/${m.a}`;
+ }
  function tile(n){
   const s=current().juz[n]||current().juz[String(n)];
   const m=meta&&meta[n];
-  const label=m?`${m.sura} · ${N(m.aya)}`:'';
+  const label=m?`${m.sura} · ${N(m.a)}`:'';
   const cls=s?(s.done?'done':s.d===myDev()?'mine':'taken'):'free';
   const who=s?esc(s.n):'متاح';
-  return `<button type="button" class="juz ${cls}" data-k="juz" data-juz="${n}" aria-label="الجزء ${N(n)}${s?`، ${who}`:'، متاح'}${s&&s.done?'، خلص':''}">
+  return `<button type="button" class="juz ${cls}" data-k="juz" data-juz="${n}" aria-label="الجزء ${N(n)}${s?`، ${who}، افتح القراءة`:'، متاح، احجزه واقرأه'}${s&&s.done?'، خلص':''}">
    <span class="juz-n">${N(n)}</span>
    ${label?`<span class="juz-sura">${esc(label)}</span>`:''}
-   <span class="juz-who">${s&&s.done?icon('check','chev'):''}${who}</span>
+   <span class="juz-foot"><span class="juz-who">${s&&s.done?icon('check','chev'):''}${who}</span>${s?`<span class="juz-read">اقرأ</span>`:''}</span>
   </button>`;
  }
  function progress(){
@@ -101,8 +106,8 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render}){
   const j=current().juz;
   return `<article class="card">
    <h2>أجزائي</h2>
-   <div class="khatma-mine">${list.sort((a,b)=>a-b).map(n=>`<span class="chip">الجزء ${N(n)}${j[n].done?` ${icon('check','chev')}`:''}<button type="button" data-k="release" data-juz="${n}" aria-label="سيب الجزء ${N(n)}">${icon('close','chev')}</button></span>`).join('')}</div>
-   <p class="smallnote">دوس على الجزء اللي معاك في الشبكة تحت لما تخلّصه.</p>
+   <div class="khatma-mine">${list.sort((a,b)=>a-b).map(n=>`<span class="chip${j[n].done?' is-done':''}"><button type="button" class="chip-go" data-k="juz" data-juz="${n}">الجزء ${N(n)}${j[n].done?icon('check','chev'):''}</button><button type="button" class="chip-btn" data-k="done" data-juz="${n}" aria-pressed="${j[n].done?'true':'false'}" aria-label="${j[n].done?'إلغاء تعليم الخلاص':'علّم الجزء خلص'}">${icon('check','chev')}</button><button type="button" class="chip-btn" data-k="release" data-juz="${n}" aria-label="سيب الجزء ${N(n)}">${icon('close','chev')}</button></span>`).join('')}</div>
+   <p class="smallnote">دوس على رقم الجزء تفتحه وتقراه. الصح تعلّم بيه إنك خلّصت، والضربة تسيبه لحد تاني.</p>
   </article>`;
  }
  function setup(){
@@ -144,7 +149,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render}){
      ${upd?`<span class="smallnote">آخر تحديث ${upd}</span>`:''}
     </div>
     ${err?`<p class="form-error">${esc(err)}</p>`:''}
-    <p class="smallnote">دوس على جزء فاضي تحجزه، ودوس عليه تاني لما تخلّصه. الجزء اللي مع حد تاني مش بيتغيّر.</p>
+    <p class="smallnote">دوس على أي جزء يفتحلك المصحف من أول الجزء. الجزء الفاضي بيتحجز باسمك الأول، والجزء اللي مع حد تاني بيتقرا عادي من غير ما يتغيّر.</p>
    </article>
    ${mineCard()}
    ${connected?`<div class="cites">${pill('#info','عن أثر وحفظ البيانات','soft')}</div>`:setup()}`);
@@ -164,6 +169,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render}){
     const juz=extra.juz;
     if(op==='claim'){if(s.juz[juz])return;s.juz[juz]={n:myName(),d:myDev(),done:false,t:Date.now()};saveLocal(s);state=s}
     if(op==='done'){if(s.juz[juz]){s.juz[juz].done=true;saveLocal(s);state=s}}
+    if(op==='undo'){if(s.juz[juz]){s.juz[juz].done=false;saveLocal(s);state=s}}
     if(op==='release'){delete s.juz[juz];saveLocal(s);state=s}
     return;
    }
@@ -217,12 +223,15 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render}){
   if(k==='refresh'){if(!api()){state=local();paint();return true}sync().then(()=>paint());return true}
   if(k==='juz'){
    const s=current().juz[juz];
-   if(!s){act('claim',{juz}).then(()=>{paint();say(`الجزء ${N(juz)} بقى معاك.`)});return true}
-   if(s.d===myDev()){
-    if(!s.done){act('done',{juz}).then(()=>{paint();say(`تمّ الجزء ${N(juz)}.`)});return true}
-    return true;
-   }
-   say(`الجزء ${N(juz)} مع ${s.n}.`);
+   if(!s){act('claim',{juz}).then(()=>{paint();say(`الجزء ${N(juz)} بقى معاك.`);openJuz(juz)});return true}
+   openJuz(juz);
+   return true;
+  }
+  if(k==='done'){
+   const s=current().juz[juz];
+   if(!s||s.d!==myDev()){say('الجزء ده مش معاك.');return true}
+   const back=!!s.done;
+   act(back?'undo':'done',{juz}).then(()=>{paint();say(back?`رجعنا الجزء ${N(juz)} مفتوح.`:`تمّ الجزء ${N(juz)}.`)});
    return true;
   }
   if(k==='release'){act('release',{juz}).then(()=>{paint();say(`سيبت الجزء ${N(juz)}.`)});return true}

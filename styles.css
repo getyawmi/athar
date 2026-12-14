@@ -285,3 +285,14 @@ body.reminder-open{overflow:hidden}
 .khatma-steps a{color:var(--green-bright);text-underline-offset:3px}
 .khatma-steps code{font-size:11px}
 .khatma-setup .row-btns .pill{white-space:normal}
+
+/* الختمة: قراءة الجزء من الشبكة */
+.juz-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;margin-top:auto}
+.juz-who{margin-top:0}
+.juz-read{font-size:9px;font-weight:800;color:var(--green-bright);background:#ffffff85;border-radius:100px;padding:1px 6px;flex:none}
+:root[data-theme=dark] .juz-read{background:#ffffff1f}
+.chip-go{width:auto;height:auto;background:none;border-radius:0;font:inherit;font-weight:750;display:inline-flex;align-items:center;gap:3px;padding:0 2px}
+.chip-btn[aria-pressed=true]{background:#bfe3c8;color:#2c6b4b}
+:root[data-theme=dark] .chip-btn[aria-pressed=true]{background:#3f7a5c;color:#e4f5e8}
+.chip.is-done{background:#d6ebda}
+:root[data-theme=dark] .chip.is-done{background:#2c5344}
