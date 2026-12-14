@@ -37,7 +37,7 @@ const A=audioUI({icon,esc,N,st,say});
 const T=tasbihUI({icon,subhead,narrow,esc,N,st,say});
 const L=libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say});
 const F=fastingUI({icon,subhead,narrow,pill,esc,N,st,say});
-const K=khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render});
+const K=khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getCatalog});
 const Q=qiblaUI({icon,subhead,narrow,pill,esc,N,st,say,external});
 const O=offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getCatalog});
 let pendingSura=null;
@@ -85,7 +85,7 @@ async function render({focus=false}={}){if(location.hash==='#main-content')retur
  if(route==='library')html=L.page(location.hash.slice(1).split('/').slice(1).join('/'));
  if(route==='more')html=more();
  if(route==='fasting')html=F.page();
- if(route==='khatma')html=K.page();
+ if(route==='khatma')html=await K.page(v);
  if(route==='qibla')html=Q.page();
  if(route==='offline')html=O.page();
  if(route==='info')html=info();

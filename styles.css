@@ -296,3 +296,20 @@ body.reminder-open{overflow:hidden}
 :root[data-theme=dark] .chip-btn[aria-pressed=true]{background:#3f7a5c;color:#e4f5e8}
 .chip.is-done{background:#d6ebda}
 :root[data-theme=dark] .chip.is-done{background:#2c5344}
+.juz-top{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
+.juz-badge{font-size:9px;font-weight:800;background:var(--light);color:var(--green-bright);border-radius:100px;padding:1px 6px;flex:none}
+.juz-badge.is-full{background:#cfe8d4;color:#2c6b4b}
+:root[data-theme=dark] .juz-badge.is-full{background:#3f7a5c;color:#e4f5e8}
+.juz.full{background:#e8f3ea;border-color:#a9cdb4}
+:root[data-theme=dark] .juz.full{background:#2b4d3c;border-color:#5d9376}
+.juz.full .juz-who{color:#3d6b4c}
+:root[data-theme=dark] .juz.full .juz-who{color:#bfe6cd}
+.juz-claim{margin-bottom:12px}
+.juz-claim .row{align-items:center;margin-bottom:6px}
+.juz-claim .pill{margin-top:6px}
+.juz-tools{margin-bottom:12px;justify-content:space-between;gap:6px}
+.juz-reader{padding:14px 16px}
+.juz-sura-block+.juz-sura-block{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.juz-sura-title{font-size:15px;font-weight:800;text-align:center;margin-bottom:8px;color:var(--green-bright)}
+.juz-reader .verse{margin:0 0 8px;font-size:calc(var(--read-size) - 4px);line-height:2.1}
+.juz-basmala{text-align:center;color:var(--muted)}
