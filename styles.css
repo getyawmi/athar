@@ -338,3 +338,10 @@ body.reminder-open{overflow:hidden}
 .after-adhan b{display:block;font-size:11px;color:var(--green);margin-bottom:4px}
 .after-adhan .quote{font-size:calc(var(--read-size) - 3px);line-height:2}
 .after-adhan .cites{margin-top:6px}
+/* كارت الذكر اللي بيظهر كل نص ساعة */
+.dhikr-toast{position:fixed;inset:auto 12px calc(84px + env(safe-area-inset-bottom)) 12px;z-index:9;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #1d2a2222;padding:14px 40px 14px 14px;transform:translateY(14px);opacity:0;transition:opacity .25s ease,transform .25s ease;max-width:520px;margin-inline:auto}
+.dhikr-toast.is-on{opacity:1;transform:none}
+.dhikr-toast .dhikr-text{font-family:'Amiri Quran','Noto Sans Arabic',serif;font-size:21px;line-height:1.9;margin:0}
+.dhikr-toast small{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
+.dhikr-x{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.dhikr-x .ico{width:15px;height:15px}

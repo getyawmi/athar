@@ -1,0 +1,197 @@
+// التنبيهات الصوتية والذكر على الشاشة: بتشتغل والتطبيق مفتوح بس،
+// وبتبطّل نفسها لما التاب يتخفي، عشان متاكلش بطارية.
+import {computeTimes,loadSettings,PRAYERS} from './prayer.js';
+
+const KEY='voice';
+const DEFAULTS={dua:true,salawat:true,prayer:true,morning:true,evening:true,screen:true,unlocked:false};
+const SALAWAT='اللهم صل وسلم على نبينا محمد';
+const ADHAN_DUA='اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدا الوسيلة والفضيلة، وابعثه مقاما محمودا الذي وعدته';
+const SCREEN=[
+ {t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',s:'صحيح البخاري ٦٦٨٢'},
+ {t:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',s:'صحيح البخاري ٣٢٩٣'},
+ {t:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',s:'صحيح البخاري ٦٣٠٧'},
+ {t:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',s:'الصلاة على النبي ﷺ'},
+ {t:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',s:'صحيح البخاري ٦٣٨٤'},
+ {t:'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ',s:'صحيح مسلم ٢١٣٧'},
+ {t:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',s:'سورة البقرة ٢٠١'},
+ {t:'اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',s:'سيّد الاستغفار · صحيح البخاري ٦٣٠٦'}
+];
+
+export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external}){
+ let cfg=Object.assign({},DEFAULTS,st.get(KEY,{})||{});
+ const save=()=>st.set(KEY,cfg);
+ const supported=typeof window!=='undefined'&&'speechSynthesis' in window;
+ let voices=[], timers={}, running=false, lastScreen=0, adhanSpoken=0, observer=null;
+
+ function loadVoices(){
+  try{voices=window.speechSynthesis.getVoices()||[]}catch{voices=[]}
+  return voices;
+ }
+ function arVoice(){
+  loadVoices();
+  const ar=voices.filter(v=>/^ar/i.test(v.lang||''));
+  if(!ar.length)return null;
+  return ar.find(v=>/ar[-_]?(eg|sa|ae|egp)/i.test(v.lang))||ar[0];
+ }
+ function speak(text){
+  if(!supported||!text)return false;
+  try{
+   const u=new SpeechSynthesisUtterance(text);
+   const v=arVoice();
+   u.lang=v?v.lang:'ar-EG';
+   if(v)u.voice=v;
+   u.rate=0.92; u.pitch=1;
+   window.speechSynthesis.cancel();
+   window.speechSynthesis.speak(u);
+   return true;
+  }catch{return false}
+ }
+
+ function nowTimes(){
+  try{
+   const s=loadSettings(st);
+   const tz=Number.isFinite(s.tz)?s.tz:-new Date().getTimezoneOffset()/60;
+   const {times}=computeTimes(new Date(),Object.assign({},s,{tz}));
+   return times;
+  }catch{return {}}
+ }
+ function atToday(d){return d&&!isNaN(d.getTime())?d:null}
+ function nextDaily(target,offsetMin){
+  const now=new Date();
+  const d=new Date(target.getTime()+offsetMin*60000);
+  if(d.getTime()<=now.getTime())d.setDate(d.getDate()+1);
+  return d;
+ }
+ function schedule(key,when,fn){
+  clearTimeout(timers[key]);
+  const ms=Math.max(1000,when.getTime()-Date.now());
+  if(ms>6*3600*1000){timers[key]=setTimeout(()=>schedule(key,when,fn),6*3600*1000);return}
+  timers[key]=setTimeout(()=>{if(!document.hidden)fn()},ms);
+ }
+
+ function planPrayer(){
+  clearTimeout(timers.prayer);
+  if(!cfg.prayer)return;
+  const times=nowTimes();
+  const now=Date.now();
+  let best=null;
+  for(const [k,name] of PRAYERS){
+   if(k==='sunrise')continue;
+   const t=atToday(times[k]);
+   if(!t)continue;
+   const at=new Date(t.getTime()-10*60000);
+   if(at.getTime()>now&&(!best||at<best.at))best={at,name};
+  }
+  if(!best){
+   const fajr=atToday(times.fajr);
+   if(!fajr)return;
+   const t=new Date(fajr.getTime()-10*60000); t.setDate(t.getDate()+1);
+   best={at:t,name:'الفجر'};
+  }
+  schedule('prayer',best.at,()=>{speak(`اقتربت صلاة ${best.name}`);planPrayer()});
+ }
+ function planAdhkar(){
+  clearTimeout(timers.morning);clearTimeout(timers.evening);
+  const times=nowTimes();
+  if(cfg.morning&&times.fajr){const t=nextDaily(times.fajr,45);schedule('morning',t,()=>{speak('حان موعد أذكار الصباح');planAdhkar()})}
+  if(cfg.evening&&times.asr){const t=nextDaily(times.asr,30);schedule('evening',t,()=>{speak('حان موعد أذكار المساء');planAdhkar()})}
+ }
+ function planSalawat(){
+  clearTimeout(timers.salawat);
+  if(!cfg.salawat)return;
+  timers.salawat=setTimeout(()=>{if(!document.hidden)speak(SALAWAT);planSalawat()},3*3600*1000);
+ }
+ function planScreen(){
+  clearTimeout(timers.screen);
+  if(!cfg.screen)return;
+  const wait=Math.max(60000,lastScreen+30*60000-Date.now());
+  timers.screen=setTimeout(()=>{if(!document.hidden)showCard();planScreen()},wait);
+ }
+ function showCard(){
+  if(document.hidden)return;
+  const item=SCREEN[Math.floor(Math.random()*SCREEN.length)];
+  lastScreen=Date.now();
+  let el=document.getElementById('dhikr-toast');
+  if(!el){el=document.createElement('div');el.id='dhikr-toast';el.className='dhikr-toast';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.innerHTML=`<button class="dhikr-x" type="button" aria-label="إغلاق">${icon('close')}</button><p class="dhikr-text">${esc(item.t)}</p><small>${esc(item.s)}</small>`;
+  el.hidden=false;
+  el.classList.add('is-on');
+  clearTimeout(timers.hide);
+  timers.hide=setTimeout(()=>{el.classList.remove('is-on');el.hidden=true},20000);
+ }
+
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('.dhikr-x'))return;
+  const el=document.getElementById('dhikr-toast');
+  if(el){el.classList.remove('is-on');el.hidden=true}
+ });
+ function start(){
+  if(running||!supported)return;
+  running=true;
+  try{window.speechSynthesis.onvoiceschanged=loadVoices}catch{}
+  loadVoices();
+  planPrayer();planAdhkar();planSalawat();planScreen();
+  if(!observer&&'MutationObserver' in window){
+   observer=new MutationObserver(()=>{
+    const box=document.getElementById('after-adhan');
+    if(!box||box.hidden)return;
+    const stamp=Date.now();
+    if(stamp-adhanSpoken<120000)return;
+    adhanSpoken=stamp;
+    if(cfg.dua)speak(ADHAN_DUA);
+   });
+   observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});
+  }
+ }
+ function stop(){
+  running=false;
+  for(const k of Object.keys(timers)){clearTimeout(timers[k]);delete timers[k]}
+  try{window.speechSynthesis.cancel()}catch{}
+  if(observer){observer.disconnect();observer=null}
+ }
+ function sync(){cfg.unlocked?start():stop()}
+
+ const ROWS=[
+  ['dua','الدعاء بعد الأذان','يتقال بصوت بعد ما الأذان يخلص.'],
+  ['salawat','الصلاة على النبي ﷺ كل ٣ ساعات','«اللهم صل وسلم على نبينا محمد».'],
+  ['prayer','اقتربت صلاة …','قبل كل صلاة بعشر دقايق، وينطق اسم الصلاة.'],
+  ['morning','أذكار الصباح','بعد الفجر بـ٤٥ دقيقة.'],
+  ['evening','أذكار المساء','بعد العصر بنص ساعة.'],
+  ['screen','ذكر على الشاشة كل نص ساعة','كارت صغير يختفي لوحده بعد ٢٠ ثانية.']
+ ];
+ function page(){
+  const v=arVoice();
+  return narrow(`${subhead('info','التنبيهات الصوتية','صوت عربي للتنبيهات، وذكر بيظهر على الشاشة، كله بيشتغل والتطبيق مفتوح.','gold')}
+  <article class="card">
+   ${supported?`<p class="smallnote">${cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لوحدها.'}</p>
+   <div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">${cfg.unlocked?'جرّب الصوت':'فعّلي الصوت وجرّبيه'}</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>
+   <p class="smallnote">${v?`الصوت المستخدم: ${esc(v.name)} (${esc(v.lang)}).`:'المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).'}</p>`:'<p>المتصفح ده ما بيدعمش النطق الصوتي. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>'}
+  </article>
+  <article class="card"><h2>التنبيهات</h2>
+   <div class="stack">${ROWS.map(([k,t,d])=>`<label class="salawat"><input type="checkbox" data-voice="${k}" ${cfg[k]?'checked':''}><span><b>${esc(t)}</b><small class="smallnote">${esc(d)}</small></span></label>`).join('')}</div>
+  </article>
+  <p class="smallnote">كل ده بيشتغل والتطبيق مفتوح بس، وبيقف لوحده أول ما تقفلي التاب أو الشاشة، عشان ميسحبش بطارية.</p>`);
+ }
+ function click(b){
+  if(b.dataset.voice==='unlock'){
+   cfg.unlocked=true;save();
+   const ok=speak('بسم الله الرحمن الرحيم. التنبيهات الصوتية اشتغلت');
+   say(ok?'اتفعّل الصوت.':'المتصفح ما قدرش يشغّل الصوت.');
+   start();render();
+   return true;
+  }
+  if(b.dataset.voice==='stop'){try{window.speechSynthesis.cancel()}catch{}say('تم إيقاف الصوت.');return true}
+  if(b.closest('.dhikr-x')){const el=document.getElementById('dhikr-toast');if(el){el.classList.remove('is-on');el.hidden=true}return true}
+  return false;
+ }
+ function change(el){
+  const k=el.dataset.voice;
+  if(!k||!Object.hasOwn(DEFAULTS,k))return false;
+  cfg[k]=!!el.checked;save();
+  if(k==='unlocked'){}
+  if(cfg.unlocked)start();
+  planPrayer();planAdhkar();planSalawat();planScreen();
+  return true;
+ }
+ return {page,click,change,start,stop,sync,showCard,supported,arVoice};
+}
