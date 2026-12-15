@@ -3,7 +3,7 @@ import {inApp,syncNative} from './native.js';
 // الأجزاء التقيلة بتتحمّل عند أول استخدام ليها، مش مع أول فتح للتطبيق.
 const lazy={};
 const load=name=>lazy[name]||(lazy[name]=import(`./${name}.js`));
-let CONTENT,STORIES,SUNNAH,FRIDAY,RUQYAH,WIRD_BAQARA,J,X,R,P,A,T,L,F,K,Q,O,ADHAN;
+let CONTENT,STORIES,SUNNAH,DUAS,FRIDAY,RUQYAH,WIRD_BAQARA,J,X,R,P,A,T,L,F,K,Q,O,ADHAN;
 const $=s=>document.querySelector(s), V=$('#view');
 const N=n=>new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(n);
 const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -42,6 +42,7 @@ async function need(...names){
   if(n==='content'&&!CONTENT)CONTENT=(await load('content')).CONTENT;
   if(n==='stories'&&!STORIES)STORIES=(await load('stories')).STORIES;
   if(n==='sunnah'&&!SUNNAH)SUNNAH=(await load('sunnah-content')).SUNNAH;
+  if(n==='duas'&&!DUAS)DUAS=(await load('duas-content')).DUAS;
   if(n==='friday'&&!FRIDAY)FRIDAY=(await load('friday-content')).FRIDAY;
   if(n==='ruqyah'&&!RUQYAH)RUQYAH=(await load('ruqyah-content')).RUQYAH;
   if(n==='baqarah'&&!WIRD_BAQARA)WIRD_BAQARA=(await load('wird-content')).WIRD_BAQARA;
@@ -110,6 +111,12 @@ function quran(c,v,ayah){
  if(!ok)return quranIndex(c);
  return quranSura(c,s,Number(ayah));
 }
+function duasPage(src,cat){
+ const pills=`<div class="row-btns modes">${[['','الكل'],...DUAS.map(c=>[c.id,c.title])].map(([k,t])=>`<a class="pill ${cat===k?'primary':''}" href="#duas${k?'/'+k:''}">${esc(t)}</a>`).join('')}</div>`;
+ const show=cat?DUAS.filter(c=>c.id===cat):DUAS;
+ if(!show.length)return duasPage(src,'');
+ const body=show.map(c=>`<section><h2 class="sec-title">${esc(c.title)}</h2><div class="stack">${c.items.map(r=>religious(r,src,'dua-'+c.id)).join('')}</div></section>`).join('');
+ return narrow(`${subhead('hands','الأدعية','أدعية من القرآن والسنة لأحوال مختلفة، ومع كل دعاء مصدره ورقمه.','rose')}${pills}${body}`)}
 function sunnahPage(src){
  const items=SUNNAH.map(r=>({id:r.id,title:r.title,text:r.text,note:r.who,sources:r.source?[r.source]:[],ex:r.ex}));
  return narrow(`${subhead('star','السنة والحديث','أحاديث مختارة في الأخلاق والمعاملات، وكل حديث معاه شرح مبسط.','blue')}<div class="stack">${items.map(r=>religious(r,src,'sunnah')).join('')}</div><p class="smallnote">نص كل حديث منقول بلفظه من مصدره، والشرح المبسط صياغة توضّح المعنى بلغة سهلة.</p>`)}
@@ -194,7 +201,7 @@ async function render({focus=false}={}){
   if(route==='kids'){await need('stories');const idx=v===undefined?null:Number(v);html=await kids(idx!==null&&Number.isInteger(idx)&&idx>=0&&idx<STORIES.length?idx:null)}
   if(route==='sunnah'){await need('sunnah');const src=await getVerses();html=sunnahPage(src)}
   if(route==='dhikr'){await need('content');const src=await getVerses();const g=Object.hasOwn(CONTENT.dhikr,v)?v:'morning';html=narrow(`${subhead('beads','الأذكار','مختارات للصباح والمساء وقبل النوم، مع عدّاد للمتابعة.','gold')}<div class="tabs" aria-label="وقت الذكر">${[['morning','الصباح'],['evening','المساء'],['sleep','النوم']].map(([key,label])=>`<a class="pill tab" href="#dhikr/${key}" ${key===g?'aria-current="page"':''}>${label}</a>`).join('')}</div><div class="stack">${CONTENT.dhikr[g].map(r=>religious(r,src,g)).join('')}</div>`)}
-  if(route==='duas'){await need('content');const src=await getVerses();html=narrow(`${subhead('hands','الأدعية','أدعية من القرآن والسنة، مع مصدر كل نص.','rose')}<div class="stack">${CONTENT.duas.map(r=>religious(r,src)).join('')}</div>`)}
+  if(route==='duas'){await need('duas');const src=await getVerses();html=duasPage(src,v)}
   if(route==='friday'){await need('content');const src=await getVerses();html=await fridayPage(src)}
   if(route==='ruqyah'){await need('ruqyah');const src=await getVerses();html=ruqyahPage(src)}
   if(route==='baqarah'){await need('baqarah');html=baqarahPage()}
