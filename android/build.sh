@@ -78,10 +78,16 @@ fi
   --out "$OUT/dist/$APK_NAME" "$OUT/aligned.apk"
 FP="$("$BUILD_TOOLS/apksigner" verify --print-certs "$OUT/dist/$APK_NAME" | grep 'SHA-256 digest' | head -1 | sed 's/.*: //')"
 echo "   بصمة الشهادة SHA-256: $FP"
-case "$FP" in
-  "${EXPECT_CERT_SHA256}"*) echo "   البصمة مطابقة للمتوقع." ;;
-  *) echo "   خطأ: البصمة مش مطابقة للمتوقع (${EXPECT_CERT_SHA256}…). التوقيع بمفتاح غلط، والملف اتمسح."
-     rm -f "$OUT/dist/$APK_NAME" "$OUT/dist/$APK_NAME.idsig"; exit 1 ;;
-esac
+# المقارنة بتتجاهل النقطتين وحالة الحروف، وبتقبل بادئة زي BF:A7:FA
+FP_NORM="$(printf '%s' "$FP" | tr -d ':' | tr 'a-f' 'A-F')"
+EXP_NORM="$(printf '%s' "${EXPECT_CERT_SHA256:-}" | tr -d ':' | tr 'a-f' 'A-F')"
+if [ -z "$EXP_NORM" ]; then
+  echo "   تحذير: مفيش بصمة متوقعة (EXPECT_CERT_SHA256)، اتخطّت المطابقة."
+elif [ "${FP_NORM#"$EXP_NORM"}" != "$FP_NORM" ]; then
+  echo "   البصمة مطابقة للمتوقع ($EXPECT_CERT_SHA256…)."
+else
+  echo "   خطأ: البصمة مش مطابقة للمتوقع (${EXPECT_CERT_SHA256}…). التوقيع بمفتاح غلط، والملف اتمسح."
+  rm -f "$OUT/dist/$APK_NAME" "$OUT/dist/$APK_NAME.idsig"; exit 1
+fi
 ls -la "$OUT/dist/$APK_NAME"
 echo "تم: $OUT/dist/$APK_NAME"
