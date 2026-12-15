@@ -68,8 +68,12 @@ jobs:
           fi
           echo "الملف: $APK"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
-          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | grep -i 'SHA-256 digest' | grep -qi 'BF:A7:FA' \
-            || { echo "بصمة الشهادة مش BF:A7:FA. التوقيع بمفتاح غلط."; exit 1; }
+          FP="$("$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | grep -i 'SHA-256 digest' | head -1 | sed 's/.*: //' | tr -d ':' | tr 'a-f' 'A-F')"
+          echo "بصمة الشهادة: $FP"
+          case "$FP" in
+            BFA7FA*) echo "البصمة صح (مفتاح 2027)." ;;
+            *) echo "بصمة الشهادة مش BF:A7:FA. التوقيع بمفتاح غلط."; exit 1 ;;
+          esac
           rm -f android/build/dist/*-unsigned.apk
 
       - uses: actions/upload-artifact@v4
