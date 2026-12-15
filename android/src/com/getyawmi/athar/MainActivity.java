@@ -64,13 +64,24 @@ public class MainActivity extends Activity {
         AdhanScheduler.rescheduleIfStale(this);
         askNotifications();
         handleRoute(getIntent());
+        if (isSettingsShortcut(getIntent())) startActivity(new Intent(this, SettingsActivity.class));
+        voiceHintOnce();
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (isSettingsShortcut(intent)) {
+            startActivity(new Intent(this, SettingsActivity.class));
+            return;
+        }
         handleRoute(intent);
+    }
+
+    // اختصار الضغطة الطويلة على الأيقونة بييجي هنا
+    private boolean isSettingsShortcut(Intent i) {
+        return i != null && i.getData() != null && "voice-settings".equals(i.getData().getHost());
     }
 
     private void handleRoute(Intent intent) {
@@ -93,6 +104,23 @@ public class MainActivity extends Activity {
             b.append(c);
         }
         return b.append('\'').toString();
+    }
+
+    // أول مرة بعد التحديث: نعرّفها إن فيه تنبيهات صوتية جديدة وفين مفاتيحها
+    private void voiceHintOnce() {
+        final android.content.SharedPreferences p = AdhanScheduler.prefs(this);
+        if (p.getBoolean("voice_hint_shown", false)) return;
+        p.edit().putBoolean("voice_hint_shown", true).apply();
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("تنبيهات صوتية جديدة")
+                .setMessage("الدعاء بعد الأذان، والصلاة على النبي كل ٣ ساعات، و«اقتربت صلاة …» قبل كل صلاة، وأذكار الصباح والمساء: كلها بقت بتتقال بصوت عربي والتطبيق مقفول.\n\nمفاتيحها في «التنبيهات الصوتية»: اضغطي مطوّل على أيقونة أثر واختاريها، أو من هنا.")
+                .setPositiveButton("الإعدادات", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+                    }
+                })
+                .setNegativeButton("تمام", null)
+                .show();
     }
 
     private void askNotifications() {

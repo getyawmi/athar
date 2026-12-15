@@ -16,14 +16,11 @@ APK_NAME="athar-${VERSION_NAME:-$MANIFEST_VERSION_NAME}.apk"
 VER_FLAGS=()
 if [ -n "$VERSION_CODE" ]; then VER_FLAGS+=(--version-code "$VERSION_CODE"); fi
 if [ -n "$VERSION_NAME" ]; then VER_FLAGS+=(--version-name "$VERSION_NAME"); fi
-KEYSTORE="${KEYSTORE:-$HERE/keystore.jks}"
+KEYSTORE="${KEYSTORE:-}"
+KS_PASS="${KS_PASS:-}"
 KS_ALIAS="${KS_ALIAS:-athar}"
-# الباسورد مش بيتحفظ في الريبو؛ لازم ييجي من البيئة (أو من secrets في GitHub Actions).
-if [ -z "${KS_PASS:-}" ]; then
-  echo "لازم تحدد KS_PASS (باسورد مفتاح التوقيع) قبل البناء." >&2
-  echo "مثال: KS_PASS='...' KEYSTORE=/path/keystore.jks android/build.sh" >&2
-  exit 1
-fi
+# بصمة الشهادة المتوقعة (بداية SHA-256). مفتاح 2027 بيبدأ بـ BF:A7:FA
+EXPECT_CERT_SHA256="${EXPECT_CERT_SHA256:-BF:A7:FA}"
 
 echo "== 1/7 تحديث أصول الموقع داخل التطبيق"
 SITE="$(cd "$HERE/.." && pwd)"
@@ -68,15 +65,23 @@ cp "$OUT/base.apk" "$OUT/unsigned.apk"
 "$BUILD_TOOLS/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
 echo "== 7/7 توقيع"
-if [ ! -f "$KEYSTORE" ]; then
-  echo "مفيش ملف مفتاح توقيع على المسار: $KEYSTORE" >&2
-  echo "حدّد المسار بـ KEYSTORE، أو حط المفتاح في android/keystore.jks محليًا (الملف ده مش بيتحفظ في الريبو)." >&2
-  exit 1
+if [ -z "$KEYSTORE" ] || [ ! -f "$KEYSTORE" ]; then
+  echo "   مفيش مفتاح توقيع (KEYSTORE مش متحدد أو الملف مش موجود)."
+  echo "   النسخة دي غير موقّعة، للفحص بس، ومش تتبعت لحد."
+  cp "$OUT/aligned.apk" "$OUT/dist/${APK_NAME%.apk}-unsigned.apk"
+  ls -la "$OUT/dist/${APK_NAME%.apk}-unsigned.apk"
+  echo "تم (بدون توقيع): $OUT/dist/${APK_NAME%.apk}-unsigned.apk"
+  exit 0
 fi
 "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" \
   --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
   --out "$OUT/dist/$APK_NAME" "$OUT/aligned.apk"
-"$BUILD_TOOLS/apksigner" verify --print-certs "$OUT/dist/$APK_NAME"
-
+FP="$("$BUILD_TOOLS/apksigner" verify --print-certs "$OUT/dist/$APK_NAME" | grep 'SHA-256 digest' | head -1 | sed 's/.*: //')"
+echo "   بصمة الشهادة SHA-256: $FP"
+case "$FP" in
+  "${EXPECT_CERT_SHA256}"*) echo "   البصمة مطابقة للمتوقع." ;;
+  *) echo "   خطأ: البصمة مش مطابقة للمتوقع (${EXPECT_CERT_SHA256}…). التوقيع بمفتاح غلط، والملف اتمسح."
+     rm -f "$OUT/dist/$APK_NAME" "$OUT/dist/$APK_NAME.idsig"; exit 1 ;;
+esac
 ls -la "$OUT/dist/$APK_NAME"
 echo "تم: $OUT/dist/$APK_NAME"

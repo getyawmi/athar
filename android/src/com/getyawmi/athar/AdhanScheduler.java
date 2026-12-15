@@ -23,6 +23,8 @@ public final class AdhanScheduler {
 
     // مواعيد الأذكار الخمسة زي ما هي في الموقع
     static final int[] ADHKAR_HOURS = {5, 13, 14, 16, 17};
+    // الصلاة على النبي كل ٣ ساعات في ساعات الصحيان
+    static final int[] SALAWAT_HOURS = {6, 9, 12, 15, 18, 21};
     static final String[] ADHKAR_IDS = {"morning", "dhikr", "salawat", "verse", "evening"};
 
     private AdhanScheduler() { }
@@ -67,6 +69,10 @@ public final class AdhanScheduler {
             o.put("adhan", normalizeAdhan(p.getString("adhan", "cc0")));
             o.put("exact", canExact(c));
             o.put("scheduled_at", p.getLong("scheduled_at", 0));
+            o.put("voice_dua", p.getBoolean(Speech.KEY_DUA, true));
+            o.put("voice_salawat", p.getBoolean(Speech.KEY_SALAWAT, true));
+            o.put("voice_warn", p.getBoolean(Speech.KEY_WARN, true));
+            o.put("voice_adhkar", p.getBoolean(Speech.KEY_ADHKAR, true));
             o.put("synced_at", p.getLong("synced_at", 0));
         } catch (Exception ignored) { }
         return o.toString();
@@ -120,7 +126,7 @@ public final class AdhanScheduler {
         } catch (Exception ignored) { }
 
         for (int d = 0; d < DAYS; d++) {
-            for (int k = 0; k < 30; k++) cancel(c, d * 100 + k);
+            for (int k = 0; k < 40; k++) cancel(c, d * 100 + k);
         }
 
         long now = System.currentTimeMillis();
@@ -143,6 +149,12 @@ public final class AdhanScheduler {
                 if (at > now) set(c, am, exact, d * 100 + i, at, AlarmReceiver.KIND_ADHAN, i, adhan, "");
                 long warn = at - WARN_MINUTES * 60L * 1000L;
                 if (warn > now) set(c, am, exact, d * 100 + 10 + i, warn, AlarmReceiver.KIND_WARN, i, adhan, "");
+            }
+            for (int i = 0; i < SALAWAT_HOURS.length; i++) {
+                Calendar t = (Calendar) day.clone();
+                t.set(Calendar.HOUR_OF_DAY, SALAWAT_HOURS[i]);
+                long at = t.getTimeInMillis();
+                if (at > now) set(c, am, exact, d * 100 + 30 + i, at, AlarmReceiver.KIND_SALAWAT, i, adhan, "");
             }
             for (int i = 0; i < ADHKAR_HOURS.length; i++) {
                 String id = ADHKAR_IDS[i];

@@ -20,6 +20,10 @@ public final class Notify {
     public static final String CH_FALLBACK = "adhan_fallback";
     public static final String CH_WARN = "prayer_warn";
     public static final String CH_ADHKAR = "adhkar";
+    public static final String CH_VOICE = "voice_play";
+    public static final String CH_ANNOUNCE = "announce";
+    public static final String CH_WARN_SILENT = "prayer_warn_silent";
+    public static final String CH_ADHKAR_SILENT = "adhkar_silent";
 
     // نفس عناوين تنبيهات اليوم اللي في الموقع
     static final String[][] ADHKAR = {
@@ -55,6 +59,27 @@ public final class Notify {
         adhkar.enableVibration(true);
         m.createNotificationChannel(adhkar);
 
+        NotificationChannel voice = new NotificationChannel(CH_VOICE, "تنبيه صوتي شغّال", NotificationManager.IMPORTANCE_LOW);
+        voice.setShowBadge(false);
+        voice.setSound(null, null);
+        m.createNotificationChannel(voice);
+
+        // نسخ صامتة بتتستخدم لما الصوت نفسه بينطق التنبيه، عشان مفيش صوتين ورا بعض
+        NotificationChannel ws = new NotificationChannel(CH_WARN_SILENT, "اقتربت صلاة (صوت)", NotificationManager.IMPORTANCE_DEFAULT);
+        ws.setSound(null, null);
+        ws.enableVibration(false);
+        m.createNotificationChannel(ws);
+
+        NotificationChannel as = new NotificationChannel(CH_ADHKAR_SILENT, "أذكار اليوم (صوت)", NotificationManager.IMPORTANCE_DEFAULT);
+        as.setSound(null, null);
+        as.enableVibration(false);
+        m.createNotificationChannel(as);
+
+        NotificationChannel ann = new NotificationChannel(CH_ANNOUNCE, "تنبيهات صوتية", NotificationManager.IMPORTANCE_HIGH);
+        ann.setDescription("بتستخدم لو الجهاز مفيهوش صوت عربي");
+        ann.enableVibration(true);
+        m.createNotificationChannel(ann);
+
         NotificationChannel fb = new NotificationChannel(CH_FALLBACK, "أذان (بديل)", NotificationManager.IMPORTANCE_HIGH);
         fb.setDescription("يستخدم لو النظام منع تشغيل الأذان في الخلفية");
         fb.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.adhan_cc0),
@@ -72,6 +97,43 @@ public final class Notify {
         int code = 1000 + (route == null ? 0 : Math.abs(route.hashCode() % 1000));
         return PendingIntent.getActivity(c, code, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static PendingIntent stopVoice(Context c) {
+        Intent i = new Intent(c, VoiceService.class);
+        i.setAction(VoiceService.ACTION_STOP);
+        return PendingIntent.getService(c, 98, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    // إشعار هادي بيبان طول ما التنبيه بيتقال، وفيه النص مكتوب كمان
+    static Notification voicePlaying(Context c, String title, String text) {
+        return new Notification.Builder(c, CH_VOICE)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setOngoing(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentIntent(open(c, "prayer"))
+                .addAction(new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_stat), "إيقاف", stopVoice(c)).build())
+                .build();
+    }
+
+    // لو مفيش صوت عربي على الجهاز: إشعار بالنص بدل ما التنبيه يضيع
+    static void voiceFallback(Context c, String title, String text, String route) {
+        NotificationManager m = nm(c);
+        if (m == null) return;
+        Notification n = new Notification.Builder(c, CH_ANNOUNCE)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentIntent(open(c, route))
+                .build();
+        m.notify(30, n);
     }
 
     static PendingIntent stopAdhan(Context c) {
@@ -95,12 +157,12 @@ public final class Notify {
                 .build();
     }
 
-    static void warn(Context c, int slot, long at) {
+    static void warn(Context c, int slot, long at, boolean silent) {
         NotificationManager m = nm(c);
         if (m == null) return;
         String name = PrayerTimes.NAMES[Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, slot))];
         String time = DateFormat.getTimeFormat(c).format(new Date(at));
-        Notification n = new Notification.Builder(c, CH_WARN)
+        Notification n = new Notification.Builder(c, silent ? CH_WARN_SILENT : CH_WARN)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("اقتربت صلاة " + name)
                 .setContentText("باقي خمس دقائق على الأذان · " + time)
@@ -111,14 +173,14 @@ public final class Notify {
         m.notify(2 + slot, n);
     }
 
-    static void adhkar(Context c, String id, int slot) {
+    static void adhkar(Context c, String id, int slot, boolean silent) {
         NotificationManager m = nm(c);
         if (m == null) return;
         String[] row = ADHKAR[Math.max(0, Math.min(ADHKAR.length - 1, slot))];
         if (id != null) {
             for (String[] r : ADHKAR) if (r[0].equals(id)) { row = r; break; }
         }
-        Notification n = new Notification.Builder(c, CH_ADHKAR)
+        Notification n = new Notification.Builder(c, silent ? CH_ADHKAR_SILENT : CH_ADHKAR)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(row[1])
                 .setContentText(row[2])

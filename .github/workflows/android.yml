@@ -34,29 +34,43 @@ jobs:
           unzip -q plat.zip
           ls -d */
 
-      - name: تجهيز مفتاح التوقيع
+      - name: مفتاح التوقيع من أسرار الريبو
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           set -euo pipefail
-          if [ -z "${KEYSTORE_B64:-}" ]; then
-            echo "secret ANDROID_KEYSTORE_B64 مش موجود في الريبو." >&2
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/athar-keystore.jks"
-          ls -l "$RUNNER_TEMP/athar-keystore.jks"
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/athar.jks"
+          ls -la "$RUNNER_TEMP/athar.jks"
 
       - name: بناء الـ APK
         env:
           ANDROID_SDK_ROOT: ${{ runner.temp }}/sdk
           BUILD_TOOLS: ${{ runner.temp }}/sdk/android-14
           PLATFORM_JAR: ${{ runner.temp }}/sdk/android-34-ext12/android.jar
-          KEYSTORE: ${{ runner.temp }}/athar-keystore.jks
+          KEYSTORE: ${{ runner.temp }}/athar.jks
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          EXPECT_CERT_SHA256: "BF:A7:FA"
         run: |
           chmod +x android/build.sh
           android/build.sh
+
+      - name: التأكد إن الملف موقّع بالمفتاح الصح
+        env:
+          BUILD_TOOLS: ${{ runner.temp }}/sdk/android-14
+        run: |
+          set -euo pipefail
+          APK="$(ls android/build/dist/athar-*.apk 2>/dev/null | grep -v -- '-unsigned' | head -1 || true)"
+          if [ -z "$APK" ]; then
+            echo "مفيش APK موقّع. اتأكد إن ANDROID_KEYSTORE_B64 و ANDROID_KEYSTORE_PASS متظبطين في الأسرار."
+            ls -la android/build/dist || true
+            exit 1
+          fi
+          echo "الملف: $APK"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | grep -i 'SHA-256 digest' | grep -qi 'BF:A7:FA' \
+            || { echo "بصمة الشهادة مش BF:A7:FA. التوقيع بمفتاح غلط."; exit 1; }
+          rm -f android/build/dist/*-unsigned.apk
 
       - uses: actions/upload-artifact@v4
         with:

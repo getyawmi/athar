@@ -73,7 +73,12 @@ public class AdhanService extends Service {
             lock.acquire(15L * 60L * 1000L);
         }
         player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-            @Override public void onCompletion(MediaPlayer mp) { finish(); }
+            @Override public void onCompletion(MediaPlayer mp) {
+                if (Speech.enabled(AdhanService.this, Speech.KEY_DUA)) {
+                    Speech.say(AdhanService.this, Speech.DUA, "دعاء بعد الأذان", "prayer");
+                }
+                finish();
+            }
         });
         player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             @Override public boolean onError(MediaPlayer mp, int what, int extra) { finish(); return true; }

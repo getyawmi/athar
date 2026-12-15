@@ -11,6 +11,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     public static final String KIND_ADHAN = "adhan";
     public static final String KIND_WARN = "warn";
     public static final String KIND_ADHKAR = "adhkar";
+    public static final String KIND_SALAWAT = "salawat";
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
@@ -32,9 +33,24 @@ public class AlarmReceiver extends BroadcastReceiver {
                 Notify.adhanFallback(ctx, slot, intent.getStringExtra("adhan"));
             }
         } else if (KIND_WARN.equals(kind)) {
-            Notify.warn(ctx, slot, at);
+            boolean voiceWarn = Speech.enabled(ctx, Speech.KEY_WARN);
+            Notify.warn(ctx, slot, at, voiceWarn);
+            if (voiceWarn) {
+                Speech.say(ctx, Speech.warnLine(slot), "اقتربت صلاة", "prayer");
+            }
         } else if (KIND_ADHKAR.equals(kind)) {
-            Notify.adhkar(ctx, intent.getStringExtra("reminder"), slot);
+            String id = intent.getStringExtra("reminder");
+            String line = Speech.adhkarLine(id);
+            boolean voiceAdhkar = line.length() > 0 && Speech.enabled(ctx, Speech.KEY_ADHKAR);
+            Notify.adhkar(ctx, id, slot, voiceAdhkar);
+            if (voiceAdhkar) {
+                Speech.say(ctx, line, "morning".equals(id) ? "أذكار الصباح" : "أذكار المساء",
+                        "morning".equals(id) ? "dhikr/morning" : "dhikr/evening");
+            }
+        } else if (KIND_SALAWAT.equals(kind)) {
+            if (Speech.enabled(ctx, Speech.KEY_SALAWAT)) {
+                Speech.say(ctx, Speech.SALAWAT, "الصلاة على النبي", "daily");
+            }
         }
 
         AdhanScheduler.rescheduleIfStale(ctx);
