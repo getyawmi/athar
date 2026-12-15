@@ -8,6 +8,7 @@ const KEY_API='khatma.api', KEY_NAME='khatma.name', KEY_DEV='khatma.dev', KEY_CA
 const MAX=10, JUZ=30;
 const cleanName=raw=>String(raw||'').replace(/[<>"'&\\]/g,'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,24);
 let state=null, meta=null, stamp=0, busy=false, err='';
+let relJuz=0, relUntil=0;
 function juzMeta(){
  if(meta)return Promise.resolve(meta);
  return fetch('./assets/tanzil-metadata.xml').then(r=>{if(!r.ok)throw 0;return r.text()}).then(xml=>{
@@ -319,7 +320,17 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
    act(back?'undo':'done',{juz}).then(()=>{repaintBar(juz);say(back?`رجعنا الجزء ${N(juz)} مفتوح.`:`تمّت قراءة الجزء ${N(juz)}.`)});
    return true;
   }
-  if(k==='release'){act('release',{juz}).then(()=>{repaintBar(juz);say(`سيبت الجزء ${N(juz)}.`)});return true}
+  if(k==='release'){
+   const now=Date.now();
+   if(!(relJuz===juz&&now<relUntil)){
+    relJuz=juz;relUntil=now+6000;
+    say(`متأكد إنك عايز تسيب الجزء ${N(juz)}؟ اضغط تاني في ٦ ثواني.`);
+    return true;
+   }
+   relJuz=0;relUntil=0;
+   act('release',{juz}).then(()=>{repaintBar(juz);say(`سيبت الجزء ${N(juz)}.`)});
+   return true;
+  }
   return false;
  }
  return {page,after,click};
