@@ -1,19 +1,9 @@
-import {CONTENT} from './content.js';
-import {journeyUI} from './journey.js';
-import {extrasUI} from './extras.js';
-import {remindersUI} from './reminders.js';
-import {STORIES} from './stories.js';
 import {dateBar,startClock} from './clock.js';
-import {prayerUI} from './prayerui.js';
-import {audioUI} from './audio.js';
-import {tasbihUI} from './tasbih.js';
-import {libraryUI} from './library.js';
-import {fastingUI} from './fasting.js';
-import {khatmaUI} from './khatma.js';
-import {ADHAN} from './prayer.js';
-import {qiblaUI} from './qibla.js';
-import {offlineUI} from './offline.js';
 import {inApp,syncNative} from './native.js';
+// الأجزاء التقيلة بتتحمّل عند أول استخدام ليها، مش مع أول فتح للتطبيق.
+const lazy={};
+const load=name=>lazy[name]||(lazy[name]=import(`./${name}.js`));
+let CONTENT,STORIES,SUNNAH,FRIDAY,RUQYAH,WIRD_BAQARA,J,X,R,P,A,T,L,F,K,Q,O,ADHAN;
 const $=s=>document.querySelector(s), V=$('#view');
 const N=n=>new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(n);
 const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -34,27 +24,119 @@ const external=(url,name)=>esc(name);
 const say=txt=>{$('#announcement').textContent=txt};
 function applyTheme(){const theme=st.get('theme','light');document.documentElement.dataset.theme=theme;const b=$('#theme');b.innerHTML=icon(theme==='dark'?'sun':'moon');b.setAttribute('aria-label',theme==='dark'?'تفعيل الوضع النهاري':'تفعيل الوضع الليلي');document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#132822':'#f8f3e8'}
 $('#theme').addEventListener('click',()=>{if(st.set('theme',document.documentElement.dataset.theme==='dark'?'light':'dark'))applyTheme();else say('لم يتم حفظ التفضيل في هذا المتصفح.')});
-const X=extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getCatalog});
-const J=journeyUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,say,render,getCatalog,dailyCta:X.dailyCta});
-const R=remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,getCatalog,say,render});
-const P=prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say});
-const A=audioUI({icon,esc,N,st,say});
-const T=tasbihUI({icon,subhead,narrow,esc,N,st,say});
-const L=libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say});
-const F=fastingUI({icon,subhead,narrow,pill,esc,N,st,say});
-const K=khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getCatalog});
-const Q=qiblaUI({icon,subhead,narrow,pill,esc,N,st,say,external});
-const O=offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getCatalog});
+const deps=()=>({icon,swatch,pill,subhead,narrow,esc,N,st,say,render,getCatalog,external});
+async function need(...names){
+ if(names.includes('journey')&&!X)await need('extras');
+ for(const n of names){
+  if(n==='extras'&&!X)X=(await load('extras')).extrasUI(deps());
+  if(n==='journey'&&!J)J=(await load('journey')).journeyUI({...deps(),dailyCta:X.dailyCta});
+  if(n==='reminders'&&!R)R=(await load('reminders')).remindersUI(deps());
+  if(n==='prayerui'&&!P)P=(await load('prayerui')).prayerUI(deps());
+  if(n==='audio'&&!A)A=(await load('audio')).audioUI(deps());
+  if(n==='tasbih'&&!T)T=(await load('tasbih')).tasbihUI(deps());
+  if(n==='library'&&!L)L=(await load('library')).libraryUI(deps());
+  if(n==='fasting'&&!F)F=(await load('fasting')).fastingUI(deps());
+  if(n==='khatma'&&!K)K=(await load('khatma')).khatmaUI(deps());
+  if(n==='qibla'&&!Q)Q=(await load('qibla')).qiblaUI(deps());
+  if(n==='offline'&&!O)O=(await load('offline')).offlineUI(deps());
+  if(n==='content'&&!CONTENT)CONTENT=(await load('content')).CONTENT;
+  if(n==='stories'&&!STORIES)STORIES=(await load('stories')).STORIES;
+  if(n==='sunnah'&&!SUNNAH)SUNNAH=(await load('sunnah-content')).SUNNAH;
+  if(n==='friday'&&!FRIDAY)FRIDAY=(await load('friday-content')).FRIDAY;
+  if(n==='ruqyah'&&!RUQYAH)RUQYAH=(await load('ruqyah-content')).RUQYAH;
+  if(n==='baqarah'&&!WIRD_BAQARA)WIRD_BAQARA=(await load('wird-content')).WIRD_BAQARA;
+ }
+}
 let pendingSura=null;
-function initHome(){return `<section class="hero art"><div class="hero-bg" aria-hidden="true"></div><div class="hero-text"><div class="eyebrow">${icon('star','chev')} رحلة رمضان · ٣٠ يوم</div><h1 tabindex="-1">أثر</h1><p>مش مهم عملت إيه.. المهم سبت إيه وراك</p>${pill('#journey',`ابدأ رحلة رمضان ${icon('arrow','chev')}`)}</div></section><div class="home-top">${dateBar()}${P.homeCard()}</div><section aria-labelledby="explore"><div class="section-head"><h2 id="explore">رفيقك في رمضان</h2><p>اختر ما تحب تبدأ بيه</p></div><div class="home-sections"><div class="tiles">${[['quran','القرآن','book','المصحف كاملًا',''],['dhikr','الأذكار','beads','صباح ومساء ونوم','gold'],['prayer','المواقيت','moon','مواقيت الصلاة والأذان','blue'],['khatma','الختمة','mark','٣٠ جزء بينا كلنا','gold'],['library','المكتبة','book','تفسير وحديث وسيرة','lilac'],['tasbih','السبحة','beads','عدّاد الذكر','green'],['fasting','الصيام','star','سجلّ الصيام والقضاء','gold'],['qibla','القبلة','moon','اتجاه الكعبة','blue'],['duas','الأدعية','hands','من القرآن والسنة','rose'],['sunnah','السنة','star','أحاديث مختارة','blue'],['kids','للأطفال','lamp','حكايات وقصص الصحابة','lilac']].map(([key,title,i,detail,c])=>`<a href="#${key}" class="tile">${swatch(i,c)}<span><b>${title}</b><small>${detail}</small></span><span class="arrow">${icon('arrow','chev')}</span></a>`).join('')}</div><a href="#kids" class="home-feature">${swatch('lamp','gold')}<div><b>حكايات للصغار</b><span>${N(STORIES.length)} حكاية · صور من الطبيعة</span></div>${icon('arrow','chev')}</a></div></section><div class="home-extras">${J.impactCta()}${X.dailyCta()}${X.prophetsCta()}${R.homeCard()}</div>${bookmark?`<div class="tools home-bookmark">${pill(`#quran/${bookmark.s}/${bookmark.a}`,`تابع القراءة ${icon('mark','chev')}`)}</div>`:''}`}
-function getCatalog(){if(catalog)return catalog;catalog=Promise.all(['./assets/tanzil-uthmani.txt','./assets/tanzil-metadata.xml'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Quran data');return r.text()})).then(([raw,xml])=>{const d=new DOMParser().parseFromString(xml,'application/xml');const suras=Array.from(d.querySelectorAll('suras > sura'),s=>({n:+s.getAttribute('index'),name:s.getAttribute('name'),length:+s.getAttribute('ayas'),v:[]}));if(suras.length!==114)throw new Error('Quran metadata');let num=0;for(const l of raw.split(/\r?\n/)){const m=/^(\d+)\|(\d+)\|(.+)$/u.exec(l);if(!m)continue;const s=suras[+m[1]-1];if(!s||s.v.length+1!==+m[2])throw new Error('Quran sequence');s.v.push(m[3]);num++}if(num!==6236||suras.some(s=>s.v.length!==s.length))throw new Error('Quran count');return suras}).catch(e=>{catalog=null;throw e});return catalog}
-function refText(ref,suras){const chapter=suras[ref[0]-1];return ref[1]?chapter.v[ref[1]-1]:chapter.v.join(' ')}
+function initHome(){return `<section class="hero art"><div class="hero-bg" aria-hidden="true"></div><div class="hero-text"><div class="eyebrow">${icon('star','chev')} رحلة رمضان · ٣٠ يوم</div><h1 tabindex="-1">أثر</h1><p>مش مهم عملت إيه.. المهم سبت إيه وراك</p>${pill('#journey',`ابدأ رحلة رمضان ${icon('arrow','chev')}`)}</div></section><div class="home-top">${dateBar()}${P.homeCard()}</div><section aria-labelledby="explore"><div class="section-head"><h2 id="explore">رفيقك في رمضان</h2><p>اختر ما تحب تبدأ بيه</p></div><div class="home-sections"><div class="tiles">${[['quran','القرآن','book','المصحف كاملًا',''],['dhikr','الأذكار','beads','صباح ومساء ونوم','gold'],['prayer','المواقيت','moon','مواقيت الصلاة والأذان','blue'],['khatma','الختمة','mark','٣٠ جزء بينا كلنا','gold'],['library','المكتبة','book','تفسير وحديث وسيرة','lilac'],['tasbih','السبحة','beads','عدّاد الذكر','green'],['fasting','الصيام','star','سجلّ الصيام والقضاء','gold'],['qibla','القبلة','moon','اتجاه الكعبة','blue'],['duas','الأدعية','hands','من القرآن والسنة','rose'],['sunnah','السنة','star','أحاديث مختارة','blue'],['kids','للأطفال','lamp','حكايات وقصص الصحابة','lilac']].map(([key,title,i,detail,c])=>`<a href="#${key}" class="tile">${swatch(i,c)}<span><b>${title}</b><small>${detail}</small></span><span class="arrow">${icon('arrow','chev')}</span></a>`).join('')}</div><a href="#kids" class="home-feature">${swatch('lamp','gold')}<div><b>حكايات للصغار</b><span>${STORIES?N(STORIES.length)+' حكاية':'حكايات وصور'} · صور من الطبيعة</span></div>${icon('arrow','chev')}</a></div></section><div class="home-extras">${J.impactCta()}${X.dailyCta()}${X.prophetsCta()}${R.homeCard()}</div>${bookmark?`<div class="tools home-bookmark">${pill(markHref(),`تابع القراءة ${icon('mark','chev')}`)}</div>`:''}`}
+function getCatalog(){if(catalog)return catalog;catalog=Promise.all(['./assets/tanzil-uthmani.txt','./assets/tanzil-metadata.xml'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Quran data');return r.text()})).then(([raw,xml])=>{const d=new DOMParser().parseFromString(xml,'application/xml');const suras=Array.from(d.querySelectorAll('suras > sura'),s=>({n:+s.getAttribute('index'),name:s.getAttribute('name'),length:+s.getAttribute('ayas'),v:[]}));if(suras.length!==114)throw new Error('Quran metadata');let num=0;for(const l of raw.split(/\r?\n/)){const m=/^(\d+)\|(\d+)\|(.+)$/u.exec(l);if(!m)continue;const s=suras[+m[1]-1];if(!s||s.v.length+1!==+m[2])throw new Error('Quran sequence');s.v.push(m[3]);num++}if(num!==6236||suras.some(s=>s.v.length!==s.length))throw new Error('Quran count');suras.pages=Array.from(d.querySelectorAll('pages > page'),p=>({n:+p.getAttribute('index'),s:+p.getAttribute('sura'),a:+p.getAttribute('aya')}));if(suras.pages.length!==604)throw new Error('Quran pages');return suras}).catch(e=>{catalog=null;throw e});return catalog}
+function refText(ref,src){if(!src)return '';return ref[1]?(src.v[`${ref[0]}:${ref[1]}`]||''):(src.full[ref[0]]||'')}
 function counter(k,total){const current=counts[k]??0;return `<div class="counter" data-counter="${k}"><span aria-live="polite">${N(current)} من ${N(total)}</span><div><button type="button" class="reset" data-count="${k}" data-reset="true" aria-label="إعادة العدّ">إعادة</button><button type="button" class="pill primary" data-count="${k}" data-limit="${total}" ${current>=total?'disabled':''}>${current>=total?'تمّ':'+ مرّة'}</button></div></div>`}
-function religious(r,suras=[],group=''){const sid=r.refs?.[0]?.[0];return `<article class="card"><h2>${esc(r.title)}</h2>${r.note?`<p class="smallnote">${esc(r.note)}</p>`:''}<div class="quote">${r.text?`<p>${esc(r.text)}</p>`:`<ul>${r.refs.map(ref=>`<li>${esc(refText(ref,suras))}</li>`).join('')}</ul>`}</div><div class="cites">${r.sources.map(s=>external(s.url,s.label)).join('')}${r.refs?r.refs.map(ref=>`<a href="#quran/${ref[0]}${ref[1]?`/${ref[1]}`:''}">${esc(suras[ref[0]-1].name)}${ref[1]?` ${N(ref[1])}`:''}</a>`).join('')+external(tanzilUrl,'النص: مشروع تنزيل'):''}</div>${r.count?counter(`${group}-${r.id}`,r.count):''}</article>`}
+function religious(r,src=null,group=''){return `<article class="card"><h2>${esc(r.title)}</h2>${r.note?`<p class="smallnote">${esc(r.note)}</p>`:''}<div class="quote">${r.text?`<p>${esc(r.text)}</p>`:`<ul>${(r.refs||[]).map(ref=>`<li>${esc(refText(ref,src))}</li>`).join('')}</ul>`}</div>${r.ex?`<div class="explain"><b>شرح مبسط</b><p>${esc(r.ex)}</p></div>`:''}<div class="cites">${(r.sources||[]).map(s=>external(s.url,s.label)).join('')}${r.refs&&src?r.refs.map(ref=>`<a href="#quran/${ref[0]}${ref[1]?`/${ref[1]}`:''}">${esc(src.names[ref[0]]||'')}${ref[1]?` ${N(ref[1])}`:''}</a>`).join('')+external(tanzilUrl,'النص: مشروع تنزيل'):''}</div>${r.count?counter(`${group}-${r.id}`,r.count):''}</article>`}
 const norm=s=>s.normalize('NFKD').replace(/\p{M}|ـ/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replaceAll('ة','ه').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim().replace(/^سوره\s+/,'');
 function suraList(c){return c.map(s=>`<a href="#quran/${s.n}" class="sura"><span class="badge">${N(s.n)}</span>${esc(s.name)}<small>${N(s.length)} آية</small>${icon('arrow','chev')}</a>`).join('')||'<p class="msg">لا توجد سورة بهذا الاسم أو الرقم.</p>'}
-function quran(c,s,a){if(!s)return `${subhead('book','القرآن الكريم','المصحف كاملًا بالرسم العثماني، مع علامة للعودة إلى موضع القراءة.')}<div class="reader-tools">${bookmark?pill(`#quran/${bookmark.s}/${bookmark.a}`,`${icon('mark','chev')} تابع من ${esc(c[bookmark.s-1]?.name??'')} · ${N(bookmark.a)}`,'soft'):''}</div><label class="searchbar">${icon('search')}<input id="surasearch" type="search" aria-label="ابحث عن سورة بالاسم أو الرقم" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"></label><div class="suras" id="suras">${suraList(c)}</div><div class="cites">${external(tanzilUrl,'النص: مشروع تنزيل')}${external(metaUrl,'بيانات السور والأجزاء')}</div>`;
-const S=c[s-1];return narrow(`${subhead('book',`سورة ${esc(S.name)}`,`${N(S.length)} آية · النص العثماني من مشروع تنزيل`)}${A.bar(S)}<div class="reader-tools">${pill('#quran',`${icon('right','chev')} فهرس السور`)}<button class="pill" type="button" data-font="2" aria-label="تكبير نص القرآن">+ تكبير</button><button class="pill" type="button" data-font="-2" aria-label="تصغير نص القرآن">− تصغير</button></div><div class="card reader">${S.v.map((raw,i)=>{const basmala=raw.split(' ',4).join(' ');const opener=c[0].v[0];const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separated=i===0&&s!==1&&s!==9&&bare(basmala)===bare(opener)&&raw.length>basmala.length+1;const n=i+1;return `${separated?`<p class="verse">${esc(basmala)}</p>`:''}<div class="verse-row" id="ayah-${n}"><p class="verse">${esc(separated?raw.slice(basmala.length+1):raw)} <span class="verse-index" aria-label="آية ${N(n)}">${N(n)}</span></p><button class="mark" type="button" data-mark="${s}:${n}" aria-label="علامة عند الآية ${N(n)}" aria-pressed="${bookmark?.s===s&&bookmark?.a===n}">${icon('mark','chev')}</button></div>`}).join('')}</div><div class="pagination">${s>1?pill(`#quran/${s-1}`,`${icon('right','chev')} السورة السابقة`):'<span></span>'}${s<114?pill(`#quran/${s+1}`,`السورة التالية ${icon('arrow','chev')}`):''}</div><div class="cites">${external(tanzilUrl,'مصدر النص والرخصة: مشروع تنزيل')}</div>`)}
+const markHref=()=>bookmark?(bookmark.m==='page'&&bookmark.p?`#quran/p/${bookmark.p}`:`#quran/${bookmark.s}/${bookmark.a}`):'#quran';
+let verses=null;
+function getVerses(){if(verses)return verses;verses=fetch('./assets/verses-used.json').then(r=>{if(!r.ok)throw new Error('verses');return r.json()}).catch(e=>{verses=null;throw e});return verses}
+function pageOf(c,s,a){const pages=c.pages;let lo=0,hi=pages.length-1,ans=1;while(lo<=hi){const m=(lo+hi)>>1;const p=pages[m];if(p.s<s||(p.s===s&&p.a<=a)){ans=p.n;lo=m+1}else hi=m-1}return ans}
+function ayahsOf(c,p){const pages=c.pages,cur=pages[p-1],next=pages[p];const out=[];let s=cur.s,a=cur.a;
+ while(s<=114){const sura=c[s-1];if(!sura)break;
+  for(let i=a;i<=sura.length;i++){if(next&&s===next.s&&i>=next.a)return out;out.push({s,a:i,text:sura.v[i-1]})}
+  s++;a=1;if(next&&s>next.s)break}
+ return out}
+function modePills(s,p){return `<div class="row-btns modes"><a class="pill ${s?'':'primary'}" href="#quran/${s||''}">آية آية</a><a class="pill ${s?'primary':''}" href="#quran/p/${p}">صفحة المصحف</a></div>`}
+function quranIndex(c){
+ const p=bookmark?(bookmark.m==='page'&&bookmark.p?bookmark.p:pageOf(c,bookmark.s,bookmark.a)):1;
+ return `${subhead('book','القرآن الكريم','المصحف كاملًا بالرسم العثماني، مع علامة للعودة إلى موضع القراءة.')}
+ <a class="card cat-card khatma-entry" href="#khatma">${swatch('mark','gold')}<div><b>الختمة</b><small>٣٠ جزء بينا كلنا · احجز جزءك واقراه</small></div>${icon('arrow','chev')}</a>
+ <div class="reader-tools">${bookmark?pill(markHref(),`${icon('mark','chev')} تابع ${bookmark.m==='page'?'من صفحة '+N(bookmark.p):'من '+esc(c[bookmark.s-1]?.name??'')+' · '+N(bookmark.a)}`,'soft'):''}</div>
+ ${modePills('',p)}
+ <label class="searchbar">${icon('search')}<input id="surasearch" type="search" aria-label="ابحث عن سورة بالاسم أو الرقم" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"></label>
+ <div class="suras" id="suras">${suraList(c)}</div>
+ <div class="cites">${external(tanzilUrl,'النص: مشروع تنزيل')}${external(metaUrl,'بيانات السور والأجزاء')}</div>`}
+function quranSura(c,s,a){
+ const S=c[s-1];
+ return narrow(`${subhead('book',`سورة ${esc(S.name)}`,`${N(S.length)} آية · النص العثماني من مشروع تنزيل`)}${A.bar(S)}
+ <div class="reader-tools">${pill('#quran',`${icon('right','chev')} فهرس السور`)}<button class="pill" type="button" data-font="2" aria-label="تكبير نص القرآن">+ تكبير</button><button class="pill" type="button" data-font="-2" aria-label="تصغير نص القرآن">− تصغير</button></div>
+ ${modePills(s,pageOf(c,s,a||1))}
+ <div class="card reader">${S.v.map((raw,i)=>{const basmala=raw.split(' ',4).join(' ');const opener=c[0].v[0];const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separated=i===0&&s!==1&&s!==9&&bare(basmala)===bare(opener)&&raw.length>basmala.length+1;const n=i+1;return `${separated?`<p class="verse">${esc(basmala)}</p>`:''}<div class="verse-row" id="ayah-${n}"><p class="verse">${esc(separated?raw.slice(basmala.length+1):raw)} <span class="verse-index" aria-label="آية ${N(n)}">${N(n)}</span></p><button class="mark" type="button" data-mark="${s}:${n}" aria-label="علامة عند الآية ${N(n)}" aria-pressed="${bookmark?.s===s&&bookmark?.a===n&&bookmark?.m!=='page'}">${icon('mark','chev')}</button></div>`}).join('')}</div>
+ <div class="pagination">${s>1?pill(`#quran/${s-1}`,`${icon('right','chev')} السورة السابقة`):'<span></span>'}${s<114?pill(`#quran/${s+1}`,`السورة التالية ${icon('arrow','chev')}`):''}</div>
+ <div class="cites">${external(tanzilUrl,'مصدر النص والرخصة: مشروع تنزيل')}</div>`)}
+function quranPageView(c,p){
+ const pages=c.pages,cur=pages[p-1],ay=ayahsOf(c,p);
+ const opener=c[0].v[0],bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');
+ let html='',last=0;
+ for(const x of ay){
+  if(x.s!==last){
+   last=x.s;
+   html+=`<h3 class="mushaf-sura">سورة ${esc(c[x.s-1].name)}</h3>`;
+   if(x.s!==1&&x.s!==9&&x.a===1){const b=c[x.s-1].v[0].split(' ',4).join(' ');if(bare(b)===bare(opener))html+=`<p class="mushaf-basmala">${esc(b)}</p>`}
+  }
+  let t=x.text;
+  if(x.a===1&&x.s!==1&&x.s!==9){const b=t.split(' ',4).join(' ');if(bare(b)===bare(opener)&&t.length>b.length+1)t=t.slice(b.length+1)}
+  html+=`<span class="mushaf-ayah">${esc(t)}<span class="verse-index">${N(x.a)}</span></span> `;
+ }
+ const saved=bookmark&&bookmark.m==='page'&&bookmark.p===p;
+ return narrow(`${subhead('book',`صفحة ${N(p)}`,`${esc(c[cur.s-1].name)} · صفحة ${N(p)} من ٦٠٤ · الرسم العثماني من مشروع تنزيل`)}
+ <div class="reader-tools">${pill('#quran',`${icon('right','chev')} فهرس السور`)}<button class="pill ${saved?'primary':''}" type="button" data-savemark="${cur.s}:${cur.a}:${p}" aria-pressed="${saved?'true':'false'}">${icon('mark','chev')} احفظ موضعي هنا</button><button class="pill" type="button" data-font="2" aria-label="تكبير نص القرآن">+ تكبير</button><button class="pill" type="button" data-font="-2" aria-label="تصغير نص القرآن">− تصغير</button></div>
+ ${modePills(cur.s,p)}
+ <div class="card reader mushaf" id="mushaf-page">${html}</div>
+ <div class="pagination">${p>1?pill(`#quran/p/${p-1}`,`${icon('right','chev')} الصفحة السابقة`):'<span></span>'}${p<604?pill(`#quran/p/${p+1}`,`الصفحة التالية ${icon('arrow','chev')}`):''}</div>
+ <p class="smallnote">الزر بيحفظ مكانك بالصفحة، وترجع له من فهرس السور في أي وقت.</p>
+ <div class="cites">${external(tanzilUrl,'مصدر النص والرخصة: مشروع تنزيل')}</div>`)}
+function quran(c,v,ayah){
+ if(v==='p')return quranPageView(c,Math.max(1,Math.min(604,Number(ayah)||1)));
+ const s=Number(v);const ok=Number.isInteger(s)&&s>=1&&s<=114;
+ if(!ok)return quranIndex(c);
+ return quranSura(c,s,Number(ayah));
+}
+function sunnahPage(src){
+ const items=SUNNAH.map(r=>({id:r.id,title:r.title,text:r.text,note:r.who,sources:r.source?[r.source]:[],ex:r.ex}));
+ return narrow(`${subhead('star','السنة والحديث','أحاديث مختارة في الأخلاق والمعاملات، وكل حديث معاه شرح مبسط.','blue')}<div class="stack">${items.map(r=>religious(r,src,'sunnah')).join('')}</div><p class="smallnote">نص كل حديث منقول بلفظه من مصدره، والشرح المبسط صياغة توضّح المعنى بلغة سهلة.</p>`)}
+async function fridayPage(src){
+ await need('friday');
+ const f=FRIDAY;
+ const salawat=f.salawat.map(x=>`<article class="card"><h2>${esc(x.title)}</h2><div class="quote"><p>${esc(x.text)}</p></div><div class="cites">${x.source?external(x.source.url,x.source.label):''}${x.note?`<span class="smallnote">${esc(x.note)}</span>`:''}</div>${x.count?counter('salawat-'+x.id,x.count):''}</article>`).join('');
+ return narrow(`${subhead('star','يوم الجمعة','فضل اليوم، وصيغ الصلاة على النبي ﷺ، وأدعية، وسورة الكهف.','gold')}
+ <div class="stack">${f.virtues.map(r=>religious(r,src,'friday')).join('')}</div>
+ <h2 class="sec-title">الصلاة على النبي ﷺ</h2>
+ <div class="stack">${salawat}</div>
+ <h2 class="sec-title">أدعية</h2>
+ <div class="stack">${f.duas.map(r=>religious(r,src,'friday-dua')).join('')}</div>
+ <a class="card cat-card" href="#quran/18">${swatch('book','blue')}<div><b>سورة الكهف</b><small>${esc(f.kahf.note)}</small></div>${icon('arrow','chev')}</a>
+ <div class="cites">${external(f.kahf.source.url,f.kahf.source.label)}</div>`)}
+function ruqyahPage(src){
+ const items=RUQYAH.items.map(r=>({id:r.id,title:r.title,text:r.text,refs:r.refs,note:r.note,sources:r.source?[r.source]:[]}));
+ return narrow(`${subhead('hands','الرقية الشرعية','آيات من القرآن وأدعية ثابتة عن النبي ﷺ، والشفاء من الله.','blue')}<p class="smallnote">${esc(RUQYAH.intro)}</p><div class="stack">${items.map(r=>religious(r,src,'ruqyah')).join('')}</div>`)}
+function baqarahPage(){
+ const W=WIRD_BAQARA;const done=st.get('wird.baqara',[]);
+ const rows=W.parts.map(p=>{const isDone=done.includes(p.n);return `<div class="wird-row${isDone?' is-done':''}"><a href="#quran/2/${p.from}"><b>${esc(p.label)}</b><small>آية ${N(p.from)} إلى ${N(p.to)}</small></a><button type="button" class="pill${isDone?' primary':''}" data-wird="${p.n}" aria-pressed="${isDone?'true':'false'}">${isDone?'خلصت':'علّم كمقروء'}</button></div>`}).join('');
+ const pct=Math.round(done.length/W.parts.length*100);
+ return narrow(`${subhead('book','ورد سورة البقرة','البقرة ٢٨٦ آية، ٨ أوراد، وكل ورد في حدود ٣٦ آية.','green')}
+ <p class="smallnote">${esc(W.intro)}</p>
+ <article class="card"><div class="row"><b>${N(done.length)} من ${N(W.parts.length)}</b><span class="khatma-pct">${N(pct)}٪</span></div><div class="khatma-bar" role="img" aria-label="${N(done.length)} من ${N(W.parts.length)} ورد مقروء"><span style="width:${pct}%"></span></div></article>
+ <article class="card"><h2>الأوراد</h2><div class="wird-list">${rows}</div></article>
+ <div class="stack">${W.virtues.map(r=>religious(r,null,'wird'))}</div>`)}
 async function kids(idx){const stories=STORIES;const top=`${subhead('lamp','حكايات للصغار','حكايات أطول للقراءة معًا، وصور من الطبيعة، وفكرة بسيطة نجربها.','lilac')}${pill('#prophets','قصص الأنبياء','soft')}`;
  if(idx===null)return narrow(`${top}<div class="story-grid">${stories.map((s,i)=>`<a class="card story-tile" href="#kids/${i}"><figure class="tile-photo"><img src="./assets/nature/${s.hero.img.src}" alt="${esc(s.hero.img.alt)}" width="1000" height="667" loading="lazy"></figure><div class="tile-body"><b>${esc(s.title)}</b><small>${esc(s.kind)} · ${N(s.minutes)} دقائق قراءة</small><p class="story-intro">${esc(s.intro)}</p><span class="more-link">كمّل قراية ${icon('arrow','chev')}</span></div></a>`).join('')}</div>`);
  const r=stories[idx];let verses='';
@@ -78,45 +160,67 @@ const fig=im=>{const cl=creditLine(im.credit);return `<figure class="story-photo
  ${verses}
  <div class="pagination">${idx>0?pill(`#kids/${idx-1}`,`${icon('right','chev')} الحكاية السابقة`):'<span></span>'}${idx<stories.length-1?pill(`#kids/${idx+1}`,`الحكاية التالية ${icon('arrow','chev')}`):pill('#kids','كل الحكايات')}</div>
  </article>`)}
-function more(){const items=[['khatma','الختمة','mark','٣٠ جزء بينا كلنا','gold'],['fasting','الصيام','star','سجلّ الصيام والقضاء','gold'],['qibla','القبلة','moon','اتجاه الكعبة من مكانك','blue'],['offline','التنزيل ودون إنترنت','info','تثبيت التطبيق وتنزيل الصوت','green'],['journey','رحلة رمضان','star','٣٠ يوم من الخير',''],['prayer','المواقيت','moon','مواقيت الصلاة والأذان','blue'],['library','المكتبة','book','تفسير وحديث وسيرة وعقيدة','lilac'],['tasbih','السبحة','beads','عدّاد الذكر','green'],['duas','الأدعية','hands','من القرآن والسنة','rose'],['sunnah','السنة','star','أحاديث مختارة','blue'],['kids','للأطفال','lamp','حكايات وقصص الصحابة','lilac'],['reminders','التنبيهات','info','تنبيهات اليوم','gold'],['info','عن أثر','info','المصادر وحفظ البيانات','']];return narrow(`${subhead('info','المزيد','كل أقسام أثر في مكان واحد.')}<div class="stack">${items.map(([k,t,i,d,c])=>`<a class="card cat-card" href="#${k}">${swatch(i,c)}<div><b>${t}</b><small>${d}</small></div>${icon('arrow','chev')}</a>`).join('')}</div>`)}
+function more(){const items=[['khatma','الختمة','mark','٣٠ جزء بينا كلنا','gold'],['fasting','الصيام','star','سجلّ الصيام والقضاء','gold'],['qibla','القبلة','moon','اتجاه الكعبة من مكانك','blue'],['offline','التنزيل ودون إنترنت','info','تثبيت التطبيق وتنزيل الصوت','green'],['journey','رحلة رمضان','star','٣٠ يوم من الخير',''],['prayer','المواقيت','moon','مواقيت الصلاة والأذان','blue'],['library','المكتبة','book','تفسير وحديث وسيرة وعقيدة','lilac'],['tasbih','السبحة','beads','عدّاد الذكر','green'],['duas','الأدعية','hands','من القرآن والسنة','rose'],['friday','يوم الجمعة','star','الصلاة على النبي والكهف','gold'],['ruqyah','الرقية الشرعية','hands','آيات وأدعية الشفاء','blue'],['baqarah','ورد البقرة','book','٨ أوراد على ٨ أيام','green'],['sunnah','السنة','star','أحاديث مختارة','blue'],['kids','للأطفال','lamp','حكايات وقصص الصحابة','lilac'],['reminders','التنبيهات','info','تنبيهات اليوم','gold'],['info','عن أثر','info','المصادر وحفظ البيانات','']];return narrow(`${subhead('info','المزيد','كل أقسام أثر في مكان واحد.')}<div class="stack">${items.map(([k,t,i,d,c])=>`<a class="card cat-card" href="#${k}">${swatch(i,c)}<div><b>${t}</b><small>${d}</small></div>${icon('arrow','chev')}</a>`).join('')}</div>`)}
 function allCredits(){const seen=new Map();for(const st of STORIES){for(const im of [st.hero&&st.hero.img,...st.body.filter(x=>x.img).map(x=>x.img)]){if(im&&im.credit&&!seen.has(im.src))seen.set(im.src,im.credit)}}return [...seen.values()]}
-function info(){const external=srcLink;return narrow(`${subhead('info','عن أثر','عن المصادر وحفظ البيانات والعمل دون إنترنت.') }<div class="stack sources"><article class="card"><h2>دون إنترنت</h2><p id="off-status">${offlineCopy()}</p><p>افتح التطبيق مرة وأنت متصل وانتظر اكتمال الحفظ. بعدها تعمل أقسام التطبيق داخله دون إنترنت، ما دامت بيانات الموقع محفوظة في المتصفح. التلاوات والأذان والمكتبة تحتاج اتصالًا لأنها متدفقة من مصادرها.</p></article><article class="card"><h2>المصادر</h2><p>نص القرآن بالرسم العثماني وبيانات السور من ${external(tanzilUrl,'مشروع تنزيل')}. ${external('./assets/tanzil-uthmani.txt','النص الأصلي وإشعار حقوق النشر')} · ${external(metaUrl,'بيانات القرآن')}.</p><p>الأذكار من «حصن المسلم» للأستاذ سعيد بن علي بن وهف القحطاني، ورقم كل ذكر هو رقمه في الكتاب على ${external('https://sunnah.com/hisn','سنّة.كوم')}، ويظهر رابط المصدر تحت كل ذكر.</p><p>الأحاديث والأدعية من صحيح البخاري وصحيح مسلم وسنن أبي داود وسنن ابن ماجه، برقم المرجع ورابطه.</p><p>المواقيت محسوبة داخل التطبيق فلكيًا من مواضع الشمس، والطريقة والمكان معروضان في صفحة المواقيت حتى تراجعها. التلاوات متدفقة من ${external('https://everyayah.com/','everyayah.com')}.</p><p>تسجيلات الأذان كلها من ويكيميديا كومنز، وكل واحد منها برخصته:</p><ul class="credits">${ADHAN.map(a=>`<li>${esc(a.name)} — تسجيل ${external(a.page,a.who)} · ${external(a.licurl,a.lic)}</li>`).join('')}</ul><p>كتب المكتبة نصوصها كاملة داخل التطبيق، وكل كتاب مكتوب في أوله مصدره وطبعته: الأصول الثلاثة والعقيدة الواسطية ومختصر سيرة الرسول ﷺ من ويكي مصدر، وتفسير البغوي من quran.com، والأربعون النووية من سنّة.كوم. كل هذه الكتب لمؤلفين ماتوا قبل قرون، ونصوصها في الملك العام.</p><p>قصص الصحابة صياغة مبسطة مبنية على الأحاديث المذكورة معها، ونص الحديث منقول بلفظه. الحكايات الخيالية مميّزة بوضوح ولا تُنسب للدين. قصص الأنبياء مشاهد من آيات القرآن، ومصدر كل مشهد بجانبه.</p></article><article class="card"><h2>علامة القراءة والتفضيلات</h2><p>لا يتطلب التطبيق حسابًا. تُحفظ علامة القراءة وحجم خط المصحف والوضع الليلي وتقدّم الرحلة وسجلّ الأثر وعدّاد السبحة والقارئ المختار في متصفحك، ولا يرسلها التطبيق إلى أي خادم.</p><p>للإضافة إلى شاشة الهاتف، افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية» إذا كان الخيار متاحًا.</p><p>تنبيهات اليوم بتتحفظ على الجهاز برضه، وتقدر تقفل أي واحد منها أو تفتحه من صفحة التنبيهات.</p><p>${pill('#reminders','تنبيهات اليوم')}</p></article><article class="card"><h2>الصور</h2><p>كل صور الحكايات من ويكيميديا كومنز، واسم صاحب كل صورة ورخصتها مكتوبين تحتها وفي القائمة دي. لا تُصوّر الصور نبيًّا ولا صحابيًّا ولا أي شخصية، بل طبيعة وأماكن وأشياء. الرسمة الكبيرة أول التطبيق اتعملت مخصوص لأثر.</p><ul class="credits">${allCredits().map(c=>`<li>${external(c.page,c.who)} · ${external(c.licurl,c.license)}</li>`).join('')}</ul></article></div>`)}
+function info(){const external=srcLink;return narrow(`${subhead('info','عن أثر','عن المصادر وحفظ البيانات والعمل دون إنترنت.') }<div class="stack sources"><article class="card"><h2>دون إنترنت</h2><p id="off-status">${offlineCopy()}</p><p>افتح التطبيق مرة وأنت متصل وانتظر اكتمال الحفظ. بعدها تعمل أقسام التطبيق داخله دون إنترنت، ما دامت بيانات الموقع محفوظة في المتصفح. التلاوات والأذان والمكتبة تحتاج اتصالًا لأنها متدفقة من مصادرها.</p></article><article class="card"><h2>المصادر</h2><p>نص القرآن بالرسم العثماني وبيانات السور من ${external(tanzilUrl,'مشروع تنزيل')}. ${external('./assets/tanzil-uthmani.txt','النص الأصلي وإشعار حقوق النشر')} · ${external(metaUrl,'بيانات القرآن')}.</p><p>الأذكار من «حصن المسلم» للأستاذ سعيد بن علي بن وهف القحطاني، ورقم كل ذكر هو رقمه في الكتاب على ${external('https://sunnah.com/hisn','سنّة.كوم')}، ويظهر رابط المصدر تحت كل ذكر.</p><p>الأحاديث والأدعية من صحيح البخاري وصحيح مسلم وسنن أبي داود وسنن الترمذي وسنن ابن ماجه، برقم المرجع ورابطه. ونص كل حديث منقول بلفظه، والشرح المبسط الموجود تحته صياغة توضّح معناه بلغة سهلة وليس نصًّا منقولًا.</p><p>أذكار النوم من «حصن المسلم» بأرقامها (٩٩ إلى ١٠٨)، وفضل سورة الملك من سنن الترمذي ٢٨٩١. الرقية الشرعية آيات قرآنية وأحاديث بأرقامها (البخاري ٥٠١٧ و٥٦٧٥، مسلم ٢١٨٦، الترمذي ٢٠٨٣). صفحة يوم الجمعة فيها فضل اليوم (مسلم ٨٥٤، البخاري ٩٣٥، أبو داود ١٠٤٧) وصيغ الصلاة على النبي ﷺ (البخاري ٣٣٧٠ و٣٣٦٩، مسلم ٤٠٦)، وفضل سورة الكهف رواه الحاكم (٣٣٩٢) والبيهقي (٦٢٠٩) وصححه الألباني.</p><p>المواقيت محسوبة داخل التطبيق فلكيًا من مواضع الشمس، والطريقة والمكان معروضان في صفحة المواقيت حتى تراجعها. التلاوات متدفقة من ${external('https://everyayah.com/','everyayah.com')}.</p><p>تسجيلات الأذان كلها من ويكيميديا كومنز، وكل واحد منها برخصته:</p><ul class="credits">${ADHAN.map(a=>`<li>${esc(a.name)} — تسجيل ${external(a.page,a.who)} · ${external(a.licurl,a.lic)}</li>`).join('')}</ul><p>كتب المكتبة نصوصها كاملة داخل التطبيق، وكل كتاب مكتوب في أوله مصدره وطبعته: الأصول الثلاثة والعقيدة الواسطية ومختصر سيرة الرسول ﷺ من ويكي مصدر، وتفسير البغوي من quran.com، والأربعون النووية من سنّة.كوم. كل هذه الكتب لمؤلفين ماتوا قبل قرون، ونصوصها في الملك العام.</p><p>قصص الصحابة صياغة مبسطة مبنية على الأحاديث المذكورة معها، ونص الحديث منقول بلفظه. الحكايات الخيالية مميّزة بوضوح ولا تُنسب للدين. قصص الأنبياء مشاهد من آيات القرآن، ومصدر كل مشهد بجانبه.</p></article><article class="card"><h2>علامة القراءة والتفضيلات</h2><p>لا يتطلب التطبيق حسابًا. تُحفظ علامة القراءة وحجم خط المصحف والوضع الليلي وتقدّم الرحلة وسجلّ الأثر وعدّاد السبحة والقارئ المختار في متصفحك، ولا يرسلها التطبيق إلى أي خادم.</p><p>للإضافة إلى شاشة الهاتف، افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية» إذا كان الخيار متاحًا.</p><p>تنبيهات اليوم بتتحفظ على الجهاز برضه، وتقدر تقفل أي واحد منها أو تفتحه من صفحة التنبيهات.</p><p>${pill('#reminders','تنبيهات اليوم')}</p></article><article class="card"><h2>الصور</h2><p>كل صور الحكايات من ويكيميديا كومنز، واسم صاحب كل صورة ورخصتها مكتوبين تحتها وفي القائمة دي. لا تُصوّر الصور نبيًّا ولا صحابيًّا ولا أي شخصية، بل طبيعة وأماكن وأشياء. الرسمة الكبيرة أول التطبيق اتعملت مخصوص لأثر.</p><ul class="credits">${allCredits().map(c=>`<li>${external(c.page,c.who)} · ${external(c.licurl,c.license)}</li>`).join('')}</ul></article></div>`)}
 function offlineCopy(){return offline==='ready'?'تم الحفظ على هذا الجهاز. يمكنك الآن القراءة دون إنترنت.':offline==='failed'?'لم يكتمل الحفظ دون إنترنت. أعد فتح الصفحة وأنت متصل أو جرّب متصفحًا يدعم هذه الميزة.':'جارٍ تجهيز المحتوى للقراءة دون إنترنت…'}
 function updateOffline(s){offline=s;if($('#off-status'))$('#off-status').textContent=offlineCopy()}
 function renderNav(route){$('#nav').innerHTML=parts.map(([id,title,i])=>`<a class="navlink" href="#${id}" ${id===route?'aria-current="page"':''}>${icon(i)}<span>${title}</span></a>`).join('')}
-async function render({focus=false}={}){if(location.hash==='#main-content')return;const k=++renderId;let [route,v,ayah]=(location.hash.slice(1)||'home').split('/');if(![...parts.map(q=>q[0]),'info','impact','daily','prophets','reminders','prayer','library','tasbih','duas','sunnah','kids','fasting','qibla','offline','journey','khatma'].includes(route))route='home';renderNav(['impact','daily','journey'].includes(route)?'home':['prophets','kids'].includes(route)?'kids':['prayer','library','tasbih','duas','sunnah','reminders','info','qibla','offline'].includes(route)?'more':['khatma'].includes(route)?'quran':route);document.documentElement.style.setProperty('--read-size',`${size}px`);try{let html,c;
- if(route==='home')html=initHome();
- if(route==='reminders')html=R.page();
- if(route==='prayer')html=P.page();
- if(route==='tasbih')html=T.page();
- if(route==='library')html=L.page(location.hash.slice(1).split('/').slice(1).join('/'));
- if(route==='more')html=more();
- if(route==='fasting')html=F.page();
- if(route==='khatma')html=await K.page(v);
- if(route==='qibla')html=Q.page();
- if(route==='offline')html=O.page();
- if(route==='info')html=info();
- if(route==='journey')html=await J.journey(v);
- if(route==='impact')html=J.impact(v);
- if(route==='daily')html=await X.daily(v);
- if(route==='prophets')html=await X.prophets(v);
- if(route==='kids'){const idx=v===undefined?null:Number(v);html=await kids(idx!==null&&Number.isInteger(idx)&&idx>=0&&idx<STORIES.length?idx:null)}
- if(route==='sunnah')html=narrow(`${subhead('star','السنة والحديث','أحاديث مختارة عن الصيام والخلق الحسن.','blue')}<div class="stack">${CONTENT.sunnah.map(r=>religious(r)).join('')}</div>`);
- if(['quran','dhikr','duas'].includes(route)){if(!catalog)V.innerHTML='<p class="msg" role="status">جارٍ فتح المحتوى…</p>'; c=await getCatalog();if(k!==renderId)return}
- if(route==='quran'){const s=Number(v);const ok=Number.isInteger(s)&&s>=1&&s<=114;html=quran(c,ok?s:null,Number(ayah));pendingSura=ok?s:null;}
- if(route==='duas')html=narrow(`${subhead('hands','الأدعية','أدعية من القرآن والسنة، مع مصدر كل نص.','rose')}<div class="stack">${CONTENT.duas.map(r=>religious(r,c)).join('')}</div>`);
- if(route==='dhikr'){const g=Object.hasOwn(CONTENT.dhikr,v)?v:'morning';html=narrow(`${subhead('beads','الأذكار','مختارات للصباح والمساء وقبل النوم، مع عدّاد للمتابعة.','gold')}<div class="tabs" aria-label="وقت الذكر">${[['morning','الصباح'],['evening','المساء'],['sleep','قبل النوم']].map(([key,label])=>`<a class="pill tab" href="#dhikr/${key}" ${key===g?'aria-current="page"':''}>${label}</a>`).join('')}</div><div class="stack">${CONTENT.dhikr[g].map(r=>religious(r,c,g)).join('')}</div>`)}
- if(k!==renderId)return;V.innerHTML=html;if(route!=='quran')A.stop();if(route!=='qibla')Q.stop();if(pendingSura){A.bind(c[pendingSura-1]);pendingSura=null}startClock();if(route==='offline')O.after();if(route==='khatma')K.after();if(route==='reminders')R.after();const h=V.querySelector('h1');document.title=route==='home'?'أثر':`${h?.textContent??''} | أثر`;
- if(route==='quran'&&$('#surasearch'))$('#surasearch').addEventListener('input',e=>{const query=norm(e.target.value);$('#suras').innerHTML=suraList(c.filter(s=>norm(s.name).includes(query)||String(s.n)===query))});
- if(route==='quran'&&/^\d{1,3}$/.test(ayah??'')&&document.getElementById(`ayah-${+ayah}`)){const a=document.getElementById(`ayah-${+ayah}`);a.setAttribute('tabindex','-1');a.focus({preventScroll:true});a.scrollIntoView({block:'start'})}else if(focus){window.scrollTo(0,0);h?.focus({preventScroll:true});}
- }catch(e){if(k===renderId)V.innerHTML='<div class="card error"><h1 tabindex="-1">تعذّر فتح المحتوى الآن</h1><p>إذا كانت هذه زيارتك الأولى، اتصل بالإنترنت وحاول مرة أخرى.</p><button type="button" class="pill" data-retry>المحاولة مرة أخرى</button></div>';}
+async function render({focus=false}={}){
+ if(location.hash==='#main-content')return;
+ const k=++renderId;
+ let [route,v,ayah]=(location.hash.slice(1)||'home').split('/');
+ const routes=[...parts.map(q=>q[0]),'info','impact','daily','prophets','reminders','prayer','library','tasbih','duas','sunnah','kids','fasting','qibla','offline','journey','khatma','friday','ruqyah','baqarah'];
+ if(!routes.includes(route))route='home';
+ renderNav(['impact','daily','journey'].includes(route)?'home':['prophets','kids'].includes(route)?'kids':['prayer','library','tasbih','duas','sunnah','reminders','info','qibla','offline','friday','ruqyah','baqarah'].includes(route)?'more':route==='khatma'?'quran':route);
+ document.documentElement.style.setProperty('--read-size',`${size}px`);
+ try{
+  let html,c;
+  if(route==='home'){await need('prayerui','extras','journey','reminders');html=initHome()}
+  if(route==='reminders'){await need('reminders');html=R.page()}
+  if(route==='prayer'){await need('prayerui');html=P.page()}
+  if(route==='tasbih'){await need('tasbih');html=T.page()}
+  if(route==='library'){await need('library');html=L.page(location.hash.slice(1).split('/').slice(1).join('/'))}
+  if(route==='more')html=more();
+  if(route==='fasting'){await need('fasting');html=F.page()}
+  if(route==='khatma'){await need('khatma');html=await K.page(v)}
+  if(route==='qibla'){await need('qibla');html=Q.page()}
+  if(route==='offline'){await need('offline');html=O.page()}
+  if(route==='info'){await need('stories');ADHAN=(await load('prayer')).ADHAN;html=info()}
+  if(route==='journey'){await need('journey');html=await J.journey(v)}
+  if(route==='impact'){await need('journey');html=J.impact(v)}
+  if(route==='daily'){await need('extras');html=await X.daily(v)}
+  if(route==='prophets'){await need('extras');html=await X.prophets(v)}
+  if(route==='kids'){await need('stories');const idx=v===undefined?null:Number(v);html=await kids(idx!==null&&Number.isInteger(idx)&&idx>=0&&idx<STORIES.length?idx:null)}
+  if(route==='sunnah'){await need('sunnah');const src=await getVerses();html=sunnahPage(src)}
+  if(route==='dhikr'){await need('content');const src=await getVerses();const g=Object.hasOwn(CONTENT.dhikr,v)?v:'morning';html=narrow(`${subhead('beads','الأذكار','مختارات للصباح والمساء وقبل النوم، مع عدّاد للمتابعة.','gold')}<div class="tabs" aria-label="وقت الذكر">${[['morning','الصباح'],['evening','المساء'],['sleep','النوم']].map(([key,label])=>`<a class="pill tab" href="#dhikr/${key}" ${key===g?'aria-current="page"':''}>${label}</a>`).join('')}</div><div class="stack">${CONTENT.dhikr[g].map(r=>religious(r,src,g)).join('')}</div>`)}
+  if(route==='duas'){await need('content');const src=await getVerses();html=narrow(`${subhead('hands','الأدعية','أدعية من القرآن والسنة، مع مصدر كل نص.','rose')}<div class="stack">${CONTENT.duas.map(r=>religious(r,src)).join('')}</div>`)}
+  if(route==='friday'){await need('content');const src=await getVerses();html=await fridayPage(src)}
+  if(route==='ruqyah'){await need('ruqyah');const src=await getVerses();html=ruqyahPage(src)}
+  if(route==='baqarah'){await need('baqarah');html=baqarahPage()}
+  if(route==='quran'){if(!catalog)V.innerHTML='<p class="msg" role="status">جارٍ فتح المحتوى…</p>';await need('audio');c=await getCatalog();if(k!==renderId)return;html=quran(c,v,ayah);pendingSura=(v!=='p'&&Number(v)>=1&&Number(v)<=114)?Number(v):null}
+  if(k!==renderId)return;
+  V.innerHTML=html;
+  if(route!=='quran'&&A)A.stop();
+  if(route!=='qibla'&&Q)Q.stop();
+  if(pendingSura&&A){A.bind(c[pendingSura-1]);pendingSura=null}
+  startClock();
+  if(route==='offline')O.after();
+  if(route==='khatma')K.after();
+  if(route==='reminders')R.after();
+  const h=V.querySelector('h1');
+  document.title=route==='home'?'أثر':`${h?.textContent??''} | أثر`;
+  if(route==='quran'&&$('#surasearch'))$('#surasearch').addEventListener('input',e=>{const query=norm(e.target.value);$('#suras').innerHTML=suraList(c.filter(s=>norm(s.name).includes(query)||String(s.n)===query))});
+  if(route==='quran'&&v!=='p'&&/^\d{1,3}$/.test(ayah??'')&&document.getElementById(`ayah-${+ayah}`)){const a=document.getElementById(`ayah-${+ayah}`);a.setAttribute('tabindex','-1');a.focus({preventScroll:true});a.scrollIntoView({block:'start'})}
+  else if(focus){window.scrollTo(0,0);h?.focus({preventScroll:true})}
+ }catch(e){if(k===renderId)V.innerHTML='<div class="card error"><h1 tabindex="-1">تعذّر فتح المحتوى الآن</h1><p>إذا كانت هذه زيارتك الأولى، اتصل بالإنترنت وحاول مرة أخرى.</p><p class="smallnote" data-err></p><button type="button" class="pill" data-retry>المحاولة مرة أخرى</button></div>';if(k===renderId){const de=V.querySelector('[data-err]');if(de)de.textContent=String((e&&e.message)||e)}}
 }
-V.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(K.click(b))return;if(J.click(b))return;if(R.click(b))return;if(P.click(b))return;if(A.click(b))return;if(T.click(b))return;if(F.click(b))return;if(Q.click(b))return;if(O.click(b))return;if('retry' in b.dataset){render();return}if(b.dataset.count){const k=b.dataset.count;const parent=b.closest('.counter');const limit=+(parent.querySelector('[data-limit]').dataset.limit);counts[k]=b.dataset.reset?0:Math.min(limit,(counts[k]??0)+1);parent.outerHTML=counter(k,limit);const n=V.querySelector(`[data-counter="${k}"]`);(b.dataset.reset?n.querySelector('.reset'):n.querySelector('[data-limit]:not(:disabled)')??n.querySelector('.reset')).focus({preventScroll:true});return}if(b.dataset.mark){const [s,a]=b.dataset.mark.split(':').map(Number);const same=bookmark?.s===s&&bookmark?.a===a;const next=same?null:{s,a};if(!st.set('mark',next)){say('لم يتم حفظ العلامة في هذا المتصفح.');return}bookmark=next;for(const el of V.querySelectorAll('[data-mark]'))el.setAttribute('aria-pressed',String(!same&&el===b));say(same?'أزيلت علامة القراءة.':'تم حفظ علامة القراءة.');return}if(b.dataset.font){size=Math.max(23,Math.min(43,size+Number(b.dataset.font)));st.set('font',size);document.documentElement.style.setProperty('--read-size',`${size}px`);say(`حجم الخط ${N(size)}`)}});
-V.addEventListener('submit',J.submit);
+V.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(K&&K.click(b))return;if(J&&J.click(b))return;if(R&&R.click(b))return;if(P&&P.click(b))return;if(A&&A.click(b))return;if(T&&T.click(b))return;if(F&&F.click(b))return;if(Q&&Q.click(b))return;if(O&&O.click(b))return;if('retry' in b.dataset){render();return}if(b.dataset.savemark){const [s,a,p]=b.dataset.savemark.split(':').map(Number);const next={s,a,p,m:'page'};if(!st.set('mark',next)){say('لم يتم حفظ العلامة في هذا المتصفح.');return}bookmark=next;for(const el of V.querySelectorAll('[data-savemark]')){el.classList.toggle('primary',el===b);el.setAttribute('aria-pressed',String(el===b))}say(`تم حفظ موضعك في صفحة ${N(p)}.`);return}if(b.dataset.wird){const n=Number(b.dataset.wird);const list=st.get('wird.baqara',[]);const has=list.includes(n);const next=has?list.filter(x=>x!==n):[...list,n].sort((a,b)=>a-b);if(!st.set('wird.baqara',next)){say('لم يتم الحفظ في هذا المتصفح.');return}render();return}if(b.dataset.count){const k=b.dataset.count;const parent=b.closest('.counter');const limit=+(parent.querySelector('[data-limit]').dataset.limit);counts[k]=b.dataset.reset?0:Math.min(limit,(counts[k]??0)+1);parent.outerHTML=counter(k,limit);const n=V.querySelector(`[data-counter="${k}"]`);(b.dataset.reset?n.querySelector('.reset'):n.querySelector('[data-limit]:not(:disabled)')??n.querySelector('.reset')).focus({preventScroll:true});return}if(b.dataset.mark){const [s,a]=b.dataset.mark.split(':').map(Number);const same=bookmark?.s===s&&bookmark?.a===a;const next=same?null:{s,a,m:'ayah'};if(!st.set('mark',next)){say('لم يتم حفظ العلامة في هذا المتصفح.');return}bookmark=next;for(const el of V.querySelectorAll('[data-mark]'))el.setAttribute('aria-pressed',String(!same&&el===b));say(same?'أزيلت علامة القراءة.':'تم حفظ علامة القراءة.');return}if(b.dataset.font){size=Math.max(23,Math.min(43,size+Number(b.dataset.font)));st.set('font',size);document.documentElement.style.setProperty('--read-size',`${size}px`);say(`حجم الخط ${N(size)}`)}});
+V.addEventListener('submit',e=>{if(J)J.submit(e)});
 V.addEventListener('change',e=>{if(R.change(e))return;if(P.change(e))return;if(A.change(e))return;X.change(e)});
 const layer=$('#reminder-layer');
 layer.addEventListener('click',e=>{const t=e.target.closest('[data-reminder-close],[data-reminder-preview]');if(!t)return;if(t.hasAttribute('data-reminder-close'))R.close();else R.click(t)});
 layer.addEventListener('change',e=>R.change(e));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')R.close()});
-window.addEventListener('hashchange',()=>render({focus:true}));applyTheme();render();R.init();startClock();
-if('serviceWorker' in navigator&&!window.AtharNative){const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!window.__swReloaded){window.__swReloaded=1;location.reload()}});navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(!navigator.serviceWorker.controller){await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error('SW control')),15000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);res()},{once:true});if(navigator.serviceWorker.controller){clearTimeout(timer);res()}})}const hit=await caches.match(new URL('./assets/tanzil-uthmani.txt',location.href));updateOffline(hit?'ready':'failed')}).catch(()=>updateOffline('failed'))}else updateOffline(window.AtharNative?'ready':'failed');
+window.addEventListener('hashchange',()=>render({focus:true}));applyTheme();render();startClock();need('reminders').then(()=>R.init()).catch(()=>{});
+if('serviceWorker' in navigator&&!window.AtharNative){const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!window.__swReloaded){window.__swReloaded=1;location.reload()}});navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(!navigator.serviceWorker.controller){await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error('SW control')),15000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);res()},{once:true});if(navigator.serviceWorker.controller){clearTimeout(timer);res()}})}const hit=await caches.match(new URL('./index.html',location.href));updateOffline(hit?'ready':'failed')}).catch(()=>updateOffline('failed'))}else updateOffline(window.AtharNative?'ready':'failed');

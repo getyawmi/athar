@@ -4,13 +4,16 @@
 // القراءة مفتوحة للكل، والحجز هو اللي بيحفظ الجزء. القارئ بيعرض الجزء لوحده
 // من أول آية لآخر آية، ومش بيكمّل على باقي القرآن.
 export const KHATMA_API='https://script.google.com/macros/s/AKfycbz9oYehwpmQbS0dALIBOZloAxGznEuOztcg_MP-ouZlXqCllvURjKhO-xCtnGlIrI1T-A/exec';
-const KEY_API='khatma.api', KEY_NAME='khatma.name', KEY_DEV='khatma.dev', KEY_CACHE='khatma.cache', KEY_LOCAL='khatma.local';
+const KEY_API='khatma.api', KEY_NAME='khatma.name', KEY_DEV='khatma.dev', KEY_CACHE='khatma.cache', KEY_LOCAL='khatma.local', KEY_META='khatma.meta';
 const MAX=10, JUZ=30;
 const cleanName=raw=>String(raw||'').replace(/[<>"'&\\]/g,'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,24);
 let state=null, meta=null, stamp=0, busy=false, err='';
 let relJuz=0, relUntil=0;
 function juzMeta(){
  if(meta)return Promise.resolve(meta);
+ let cached=null;
+ try{cached=JSON.parse(localStorage.getItem('layali.'+KEY_META))}catch{}
+ if(cached&&Object.keys(cached).length===JUZ){meta=cached;return Promise.resolve(meta)}
  return fetch('./assets/tanzil-metadata.xml').then(r=>{if(!r.ok)throw 0;return r.text()}).then(xml=>{
   const d=new DOMParser().parseFromString(xml,'application/xml');
   const names={};
@@ -18,7 +21,7 @@ function juzMeta(){
   const out={};
   for(const j of d.querySelectorAll('juzs > juz'))out[+j.getAttribute('index')]={s:+j.getAttribute('sura'),a:+j.getAttribute('aya'),sura:names[j.getAttribute('sura')]||''};
   if(Object.keys(out).length!==JUZ)throw 0;
-  meta=out;return out;
+  meta=out;try{localStorage.setItem('layali.'+KEY_META,JSON.stringify(out))}catch{};return out;
  }).catch(()=>{meta={};return meta});
 }
 export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getCatalog}){
@@ -190,6 +193,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   </div>`;
  }
  async function juzPage(n){
+  await juzMeta();
   const m=meta&&meta[n];
   const head=subhead('book',`الجزء ${N(n)}`,m?`من ${esc(m.sura)} · آية ${N(m.a)} — الجزء لوحده من أوله لآخره.`:'الجزء لوحده من أوله لآخره.');
   const tools=`<div class="row-btns juz-tools">${pill('#khatma',`${icon('right','chev')} كل الأجزاء`)}${n>1?pill(`#khatma/${n-1}`,`${icon('right','chev')} الجزء ${N(n-1)}`,'soft'):''}${n<JUZ?pill(`#khatma/${n+1}`,`الجزء ${N(n+1)} ${icon('arrow','chev')}`,'soft'):''}</div>`;
@@ -223,7 +227,6 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
    <div class="cites"><a href="https://tanzil.net/download/" target="_blank" rel="noopener noreferrer">النص: مشروع تنزيل</a></div>`);
  }
  async function page(sub){
-  await Promise.all([juzMeta(),sync()]);
   const n=Number(sub);
   if(Number.isInteger(n)&&n>=1&&n<=JUZ)return juzPage(n);
   return grid();

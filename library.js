@@ -22,7 +22,7 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
    return bookPage(b);
   }
   const c=LIBRARY.find(x=>x.id===arg);
-  if(c)return narrow(`${subhead(c.icon,c.title,c.desc,c.color)}${pill('#library','كل الأقسام')}<div class="stack">${c.books.map(bookCard).join('')}</div><p class="smallnote">الكتب المنشورة هنا نصوصها كاملة داخل التطبيق، ولا تحتاج اتصالًا بعد أول فتح.</p>`);
+  if(c)return narrow(`${subhead(c.icon,c.title,c.desc,c.color)}${pill('#library','كل الأقسام')}<div class="stack">${c.books.map(bookCard).join('')}</div><p class="smallnote">الكتب المنشورة هنا نصوصها كاملة داخل التطبيق، ولا تحتاج اتصالًا بعد أول فتح.${c.id==='hadith'?' وفي الأربعين النووية شرح مبسط لكل حديث.':''}</p>`);
   return narrow(`${subhead('book','المكتبة','كتب تُقرأ داخل أثر: تفسير وحديث وسيرة وعقيدة، مع مصدر كل كتاب وطبعته.','blue')}
   <div class="stack">${LIBRARY.map(c=>`<a class="card cat-card" href="#library/${c.id}">${swatch(c.icon,c.color)}<div><b>${esc(c.title)}</b><small>${esc(c.desc)}</small><span class="smallnote">${N(c.books.length)} كتب</span></div>${icon('arrow','chev')}</a>`).join('')}</div>
   <p class="smallnote">كل كتاب هنا نصّه الكامل داخل التطبيق، ومصدره وطبعته مذكوران في أول الكتاب. لا روابط تُخرجك من أثر.</p>`);
@@ -42,6 +42,7 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
   return narrow(`<div class="reader-bar"><a class="pill" href="#library/book/${b.id}">${icon('right','chev')} الفهرس</a><span class="smallnote">${esc(b.title)} · ${N(idx+1)} من ${N(b.sections.length)}</span></div>
   <article class="card book-reader"><h1 tabindex="-1">${esc(s.h||('فصل '+N(idx+1)))}</h1>
    ${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}
+   ${s.ex?`<div class="explain"><b>شرح مبسط</b><p>${esc(s.ex)}</p></div>`:''}
    <div class="cites">${external(b.source.url,'المصدر: '+b.source.label)}<span class="smallnote">${esc(b.edition)}</span></div>
   </article>
   <div class="pagination">${idx>0?pill(`#library/book/${b.id}/${idx-1}`,`${icon('right','chev')} الفصل السابق`):'<span></span>'}${idx<b.sections.length-1?pill(`#library/book/${b.id}/${idx+1}`,`الفصل التالي ${icon('arrow','chev')}`):pill('#library/book/'+b.id,'الفهرس')}</div>`);
