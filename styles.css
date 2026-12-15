@@ -334,3 +334,7 @@ body.reminder-open{overflow:hidden}
 .wird-row small{font-size:11px;color:var(--muted)}
 .wird-row.is-done{background:var(--light);border-color:var(--green-bright)}
 .wird-row .pill{flex:none;font-size:12px;padding-inline:11px}
+.after-adhan{margin-top:10px;padding:10px 12px;border-radius:13px;background:var(--light)}
+.after-adhan b{display:block;font-size:11px;color:var(--green);margin-bottom:4px}
+.after-adhan .quote{font-size:calc(var(--read-size) - 3px);line-height:2}
+.after-adhan .cites{margin-top:6px}

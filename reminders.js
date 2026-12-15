@@ -177,16 +177,24 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     return prayerCache;
   }
   function adhanChoice(){const id=st.get('adhan',null);return ADHAN.find(a=>a.id===id)||ADHAN[0]}
-  const DUA_ADHAN='اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.';
+  const DUA_ADHAN='اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ';
+  const SALAWAT_ADHAN='اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ';
+  function revealAfterAdhan(){
+    const el=document.getElementById('after-adhan');
+    if(el)el.hidden=false;
+    const h=document.getElementById('after-adhan-hint');
+    if(h)h.hidden=true;
+  }
   function playAdhan(){
     const a=adhanChoice();
     try{
       if(!adhanEl)adhanEl=new Audio();
       adhanEl.src=a.url;
+      adhanEl.onended=revealAfterAdhan;
       return adhanEl.play().then(()=>true).catch(()=>false);
     }catch{return Promise.resolve(false)}
   }
-  function stopAdhan(){try{if(adhanEl){adhanEl.pause();adhanEl.removeAttribute('src')}}catch{}}
+  function stopAdhan(){try{if(adhanEl){adhanEl.pause();adhanEl.removeAttribute('src')}}catch{}revealAfterAdhan()}
   function clockLabel(d){
     try{return new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}).format(d)}catch{return ''}
   }
@@ -200,7 +208,14 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   <h2 id="adhan-title">حان الآن وقت صلاة ${esc(name)}</h2>
   <p class="smallnote">${ok?'الأذان شغّال دلوقتي.':'المتصفح منع التشغيل التلقائي. اضغط تشغيل الأذان.'}</p>
   <div class="tools">${ok?'':'<button class="pill primary" type="button" data-adhan-play>تشغيل الأذان</button>'}<button class="pill" type="button" data-adhan-stop>إيقاف الأذان</button><a class="pill" href="#prayer" data-reminder-close>صفحة المواقيت</a></div>
-  <p class="quote">${esc(DUA_ADHAN)}</p><div class="cites"><a href="https://sunnah.com/bukhari:614" target="_blank" rel="noopener noreferrer">صحيح البخاري ٦١٤</a></div>
+  <p class="smallnote" id="after-adhan-hint" ${ok?'':'hidden'}>لما الأذان يخلص، الصلاة على النبي ﷺ وبعدها الدعاء.</p>
+  <div class="after-adhan" id="after-adhan" ${ok?'hidden':''}>
+   <b>بعد الأذان</b>
+   <p class="quote">${esc(SALAWAT_ADHAN)}</p>
+   <p class="quote">${esc(DUA_ADHAN)}</p>
+   <div class="cites"><a href="https://sunnah.com/bukhari:3370" target="_blank" rel="noopener noreferrer">الصلاة: صحيح البخاري ٣٣٧٠</a><a href="https://sunnah.com/bukhari:614" target="_blank" rel="noopener noreferrer">الدعاء: صحيح البخاري ٦١٤</a></div>
+   <p class="smallnote">من قالها حين يسمع النداء حلت له شفاعة النبي ﷺ يوم القيامة.</p>
+  </div>
   <p class="smallnote">الأذان بيشتغل جوّه التطبيق بس. والتطبيق مقفول بيوصلك تنبيه قبل الصلاة بخمس دقايق.</p>
 </section>`;
     layer.hidden=false;

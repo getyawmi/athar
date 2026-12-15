@@ -8,7 +8,8 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
  function tzOffset(){return -new Date().getTimezoneOffset()/60}
  function canExact(){try{return !inApp()||!window.AtharNative.canExact||window.AtharNative.canExact()}catch(e){return true}}
  function notifAllowed(){try{return !inApp()||!window.AtharNative.notificationsAllowed||window.AtharNative.notificationsAllowed()}catch(e){return true}}
- const DUA_ADHAN='اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.'
+ const DUA_ADHAN='اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ';
+ const SALAWAT_ADHAN='اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ';
  function today(){
   const now=new Date();
   const t=computeTimes(now,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});
@@ -76,9 +77,10 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    </div>
    ${adhanCredit()?`<p class="smallnote" id="adhan-credit">${esc(adhanCredit())}</p>`:''}
    <div class="dua-adhan">
-    <b>دعاء بعد الأذان</b>
+    <b>بعد الأذان: الصلاة على النبي ﷺ ثم الدعاء</b>
+    <p class="quote">${esc(SALAWAT_ADHAN)}</p>
     <p class="quote">${esc(DUA_ADHAN)}</p>
-    <div class="cites">${external('https://sunnah.com/bukhari:614','صحيح البخاري ٦١٤')}</div>
+    <div class="cites">${external('https://sunnah.com/bukhari:3370','الصلاة: صحيح البخاري ٣٣٧٠')}${external('https://sunnah.com/bukhari:614','الدعاء: صحيح البخاري ٦١٤')}</div>
     <p class="smallnote">${inApp()?'النص ده بيظهر في التطبيق بعد الأذان كمان.':'نفس النص بيظهر في التطبيق المثبَّت بعد الأذان.'}</p>
    </div>
    ${inApp()?`<p class="smallnote">في التطبيق المثبَّت، الأذان بيتشغّل من التطبيق نفسه في وقته والتطبيق مقفول، بنفس التسجيل المختار هنا. وتنبيهات الأذكار الخمسة بتوصلك كإشعارات من التطبيق.</p>${!canExact()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="exact">اسمحي بالمنبهات الدقيقة</button></div><p class="smallnote">من غير الإذن ده، أندرويد بيأخّر الأذان شوية عشان يوفّر البطارية.</p>`:''}${!notifAllowed()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="notif">فعّلي إشعارات أثر</button></div><p class="smallnote">من غير إذن الإشعارات، تنبيهات الأذكار والخمس دقايق اللي قبل الأذان مش هتوصلك.</p>`:''}
