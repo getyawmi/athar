@@ -126,6 +126,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external})
   if(el){el.classList.remove('is-on');el.hidden=true}
  });
  function start(){
+  if(window.AtharNative)return; // جوه التطبيق المثبَّت النظام هو اللي بينطق، مش الصفحة
   if(running||!supported)return;
   running=true;
   try{window.speechSynthesis.onvoiceschanged=loadVoices}catch{}
@@ -149,7 +150,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external})
   try{window.speechSynthesis.cancel()}catch{}
   if(observer){observer.disconnect();observer=null}
  }
- function sync(){cfg.unlocked?start():stop()}
+ function sync(){if(window.AtharNative){stop();return}cfg.unlocked?start():stop()}
 
  const ROWS=[
   ['dua','الدعاء بعد الأذان','يتقال بصوت بعد ما الأذان يخلص.'],
@@ -163,7 +164,8 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external})
   const v=arVoice();
   return narrow(`${subhead('info','التنبيهات الصوتية','صوت عربي للتنبيهات، وذكر بيظهر على الشاشة، كله بيشتغل والتطبيق مفتوح.','gold')}
   <article class="card">
-   ${supported?`<p class="smallnote">${cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لوحدها.'}</p>
+   ${window.AtharNative?`<p class="smallnote">جوه التطبيق المثبَّت، الصوت بينطق من النظام (أندرويد) في نفس المواعيد دي، فمفيش صوت تاني من الصفحة.</p>`:''}
+   ${supported?`<p class="smallnote">${cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لحالها.'}</p>
    <div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">${cfg.unlocked?'جرّب الصوت':'فعّلي الصوت وجرّبيه'}</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>
    <p class="smallnote">${v?`الصوت المستخدم: ${esc(v.name)} (${esc(v.lang)}).`:'المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).'}</p>`:'<p>المتصفح ده ما بيدعمش النطق الصوتي. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>'}
   </article>
