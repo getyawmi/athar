@@ -65,16 +65,17 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
   showCard();
   return false;
  }
+ // بترجع Promise<boolean>: true لو الملف اشتغل، false لو اتسددنا فجرّبنا البديل
  function play(key,text){
-  if(!AUDIO_OK)return fallback(text);
+  if(!AUDIO_OK)return Promise.resolve(fallback(text));
   const a=clip(key);
-  if(!a)return fallback(text);
+  if(!a)return Promise.resolve(fallback(text));
   try{
    try{a.currentTime=0}catch{}
    const pr=a.play();
-   if(pr&&typeof pr.catch==='function')pr.catch(()=>fallback(text));
-   return true;
-  }catch{return fallback(text)}
+   if(pr&&typeof pr.then==='function')return pr.then(()=>true,()=>fallback(text));
+   return Promise.resolve(true);
+  }catch{return Promise.resolve(fallback(text))}
  }
  // الدعاء بعد الأذان بصوت الشيخ سليمان الشويهي (ملف واحد بس، ومش بيتنزّل غير لما يحتاجه)
  const DUA_AUDIO='./assets/audio/dua-after-adhan-shuwaish.mp3';
@@ -217,10 +218,12 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
  }
  function click(b){
   if(b.dataset.voice==='unlock'){
-   cfg.unlocked=true;save();
-   const ok=play('salawat',SALAWAT);
-   say(ok?'اتفعّل الصوت.':'المتصفح ما قدرش يشغّل الصوت.');
-   start();render();
+   play('salawat',SALAWAT).then(ok=>{
+    cfg.unlocked=!!ok;save();
+    say(ok?'اتفعّل الصوت.':'المتصفح منع التشغيل. دوسي على الزرار تاني.');
+    if(ok)start();else stop();
+    try{render()}catch{}
+   });
    return true;
   }
   if(b.dataset.voice==='stop'){
