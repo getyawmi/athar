@@ -55,9 +55,11 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
  function arVoice(){
   const list=arVoices();
   if(!list.length)return null;
+  const males=list.filter(isMale);
   if(cfg.voiceURI){
    const pick=list.find(v=>(v.voiceURI||v.name)===cfg.voiceURI);
-   if(pick)return pick;
+   // لو المحفوظ صوت أنثوي وفيه صوت مذكر متاح، نستخدم المذكر
+   if(pick&&(isMale(pick)||!males.length))return pick;
   }
   return defaultVoice(list);
  }
@@ -206,14 +208,16 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
   const appNote=window.AtharNative?'<p class="smallnote">الصوت بيتظبط من إعدادات التطبيق نفسه، مش من هنا.</p>':'';
   const used=v?('<p class="smallnote">الصوت المستخدم: '+esc(v.name)+' ('+esc(v.lang)+').</p>')
    :'<p class="smallnote">المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).</p>';
-  const picker=(window.AtharNative||list.length<2)?'':('<div class="voice-pick"><label for="voice-pick">اختاري الصوت</label><select id="voice-pick" data-voice-pick aria-label="اختيار صوت التنبيهات">'
-   +list.map(x=>'<option value="'+esc(x.voiceURI||x.name)+'"'+(v&&(x.voiceURI||x.name)===(v.voiceURI||v.name)?' selected':'')+'>'+esc(x.name)+' — '+esc(x.lang)+(isMale(x)?' · صوت رجل':'')+'</option>').join('')
+  const males=list.filter(isMale);
+  const noMale=(list.length&&!males.length)?'<p class="smallnote">مفيش صوت مذكر عربي على الجهاز ده، فالتنبيهات هتشتغل بالصوت العربي المتاح.</p>':'';
+  const picker=(window.AtharNative||males.length<2)?'':('<div class="voice-pick"><label for="voice-pick">اختاري الصوت</label><select id="voice-pick" data-voice-pick aria-label="اختيار صوت التنبيهات">'
+   +males.map(x=>'<option value="'+esc(x.voiceURI||x.name)+'"'+(v&&(x.voiceURI||x.name)===(v.voiceURI||v.name)?' selected':'')+'>'+esc(x.name)+' — '+esc(x.lang)+'</option>').join('')
    +'</select></div>');
   const testBtn=window.AtharNative?'':'<div class="row-btns"><button type="button" class="pill" data-voice="test">جرّبي الصوت</button></div>';
   const sound=supported
    ?('<p class="smallnote">'+(cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لحالها.')+'</p>'
      +'<div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">'+(cfg.unlocked?'جرّب الصوت':'فعّلي الصوت وجرّبيه')+'</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>'
-     +used+appNote+picker+testBtn)
+     +used+noMale+appNote+picker+testBtn)
    :'<p>المتصفح ده ما بيدعمش النطق الصوتي. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>';
   return narrow(`${subhead('info','التنبيهات الصوتية','صوت عربي للتنبيهات، وذكر بيظهر على الشاشة، كله بيشتغل والتطبيق مفتوح.','gold')}
   <article class="card">${nativeNote}${sound}</article>

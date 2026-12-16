@@ -125,14 +125,14 @@ async function fridayPage(src){
  await need('friday');
  const f=FRIDAY;
  const salawat=f.salawat.map(x=>`<article class="card"><h2>${esc(x.title)}</h2><div class="quote"><p>${esc(x.text)}</p></div><div class="cites">${x.source?external(x.source.url,x.source.label):''}${x.note?`<span class="smallnote">${esc(x.note)}</span>`:''}</div>${x.count?counter('salawat-'+x.id,x.count):''}</article>`).join('');
- return narrow(`${subhead('star','يوم الجمعة','فضل اليوم، وصيغ الصلاة على النبي ﷺ، وأدعية، وسورة الكهف.','gold')}
+ return narrow(`${subhead('star','يوم الجمعة','سورة الكهف، وفضل اليوم، وصيغ الصلاة على النبي ﷺ، وأدعية.','gold')}
+ <a class="card cat-card" href="#quran/18">${swatch('book','blue')}<div><b>سورة الكهف</b><small>${esc(f.kahf.note)}</small></div>${icon('arrow','chev')}</a>
+ <div class="cites">${external(f.kahf.source.url,f.kahf.source.label)}</div>
  <div class="stack">${f.virtues.map(r=>religious(r,src,'friday')).join('')}</div>
  <h2 class="sec-title">الصلاة على النبي ﷺ</h2>
  <div class="stack">${salawat}</div>
  <h2 class="sec-title">أدعية</h2>
- <div class="stack">${f.duas.map(r=>religious(r,src,'friday-dua')).join('')}</div>
- <a class="card cat-card" href="#quran/18">${swatch('book','blue')}<div><b>سورة الكهف</b><small>${esc(f.kahf.note)}</small></div>${icon('arrow','chev')}</a>
- <div class="cites">${external(f.kahf.source.url,f.kahf.source.label)}</div>`)}
+ <div class="stack">${f.duas.map(r=>religious(r,src,'friday-dua')).join('')}</div>`)}
 function ruqyahPage(src){
  const items=RUQYAH.items.map(r=>({id:r.id,title:r.title,text:r.text,refs:r.refs,note:r.note,sources:r.source?[r.source]:[]}));
  return narrow(`${subhead('hands','الرقية الشرعية','آيات من القرآن وأدعية ثابتة عن النبي ﷺ، والشفاء من الله.','blue')}<p class="smallnote">${esc(RUQYAH.intro)}</p><div class="stack">${items.map(r=>religious(r,src,'ruqyah')).join('')}</div>`)}
