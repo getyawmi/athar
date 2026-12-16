@@ -4,13 +4,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
-// التنبيهات الصوتية: النصوص اللي بتتقال، ومفاتيح تشغيلها، وطريقة تشغيلها من غير ما التطبيق يكون مفتوح.
+// التنبيهات الصوتية: تسجيلات جاهزة بصوت واحد لكل تنبيه، ومفاتيح تشغيلها،
+// وطريقة تشغيلها من غير ما التطبيق يكون مفتوح. لو التسجيل ما اشتغلش، بيرجع للنطق الآلي.
 public final class Speech {
 
     public static final String EXTRA_TEXT = "speak_text";
     public static final String EXTRA_TITLE = "speak_title";
     public static final String EXTRA_ROUTE = "speak_route";
     public static final String EXTRA_RAW = "speak_raw";
+    public static final String EXTRA_VOICE = "speak_voice";
 
     // مفاتيح الإعدادات (الافتراضي شغال)
     public static final String KEY_DUA = "voice_dua";
@@ -39,27 +41,68 @@ public final class Speech {
         return "";
     }
 
-    // الدعاء بعد الأذان: تسجيل الشيخ سليمان الشويهي جوه التطبيق، ولو التشغيل فشل بيرجع للنطق الآلي.
-    public static void sayDua(Context c) {
-        Intent i = new Intent(c, VoiceService.class);
-        i.setAction(VoiceService.ACTION_SPEAK);
-        i.putExtra(EXTRA_TEXT, DUA);
-        i.putExtra(EXTRA_TITLE, "دعاء بعد الأذان");
-        i.putExtra(EXTRA_ROUTE, "prayer");
-        i.putExtra(EXTRA_RAW, R.raw.dua_shuwaish);
-        try {
-            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
-            else c.startService(i);
-        } catch (Exception ignored) { }
+    // مقطع «اقتربت صلاة …» حسب الصلاة
+    public static int warnClip(int slot) {
+        switch (slot) {
+            case 0: return R.raw.warn_fajr;
+            case 1: return R.raw.warn_dhuhr;
+            case 2: return R.raw.warn_asr;
+            case 3: return R.raw.warn_maghrib;
+            case 4: return R.raw.warn_isha;
+            default: return 0;
+        }
     }
 
+    public static void sayWarn(Context c, int slot) {
+        play(c, warnClip(slot), warnLine(slot), "اقتربت صلاة", "prayer");
+    }
+
+    public static void saySalawat(Context c) {
+        play(c, R.raw.salawat, SALAWAT, "الصلاة على النبي", "daily");
+    }
+
+    public static void sayAdhkar(Context c, String id) {
+        String line = adhkarLine(id);
+        if (line.length() == 0) return;
+        boolean morning = "morning".equals(id);
+        play(c, morning ? R.raw.adhkar_sabah : R.raw.adhkar_masa, line,
+                morning ? "أذكار الصباح" : "أذكار المساء",
+                morning ? "dhikr/morning" : "dhikr/evening");
+    }
+
+    // الدعاء بعد الأذان: تسجيل الشيخ سليمان الشويهي
+    public static void sayDua(Context c) {
+        play(c, R.raw.dua_shuwaish, DUA, "دعاء بعد الأذان", "prayer");
+    }
+
+    // النطق الآلي — بيتستخدم بس لو التسجيل ما اشتغلش
     public static void say(Context c, String text, String title, String route) {
+        say(c, text, title, route, null);
+    }
+
+    public static void say(Context c, String text, String title, String route, String voiceName) {
         if (text == null || text.length() == 0) return;
         Intent i = new Intent(c, VoiceService.class);
         i.setAction(VoiceService.ACTION_SPEAK);
         i.putExtra(EXTRA_TEXT, text);
         i.putExtra(EXTRA_TITLE, title == null ? "تنبيه من أثر" : title);
         i.putExtra(EXTRA_ROUTE, route == null ? "prayer" : route);
+        if (voiceName != null) i.putExtra(EXTRA_VOICE, voiceName);
+        start(c, i);
+    }
+
+    // بيشغّل تسجيل جاهز، ومعاه النص اللي يتقال لو التشغيل فشل
+    private static void play(Context c, int rawId, String fallbackText, String title, String route) {
+        Intent i = new Intent(c, VoiceService.class);
+        i.setAction(VoiceService.ACTION_SPEAK);
+        i.putExtra(EXTRA_TEXT, fallbackText == null ? "" : fallbackText);
+        i.putExtra(EXTRA_TITLE, title == null ? "تنبيه من أثر" : title);
+        i.putExtra(EXTRA_ROUTE, route == null ? "prayer" : route);
+        if (rawId != 0) i.putExtra(EXTRA_RAW, rawId);
+        start(c, i);
+    }
+
+    private static void start(Context c, Intent i) {
         try {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);

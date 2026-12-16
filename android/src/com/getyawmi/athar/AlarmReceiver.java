@@ -36,7 +36,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             boolean voiceWarn = Speech.enabled(ctx, Speech.KEY_WARN);
             Notify.warn(ctx, slot, at, voiceWarn);
             if (voiceWarn) {
-                Speech.say(ctx, Speech.warnLine(slot), "اقتربت صلاة", "prayer");
+                Speech.sayWarn(ctx, slot);
             }
         } else if (KIND_ADHKAR.equals(kind)) {
             String id = intent.getStringExtra("reminder");
@@ -44,12 +44,11 @@ public class AlarmReceiver extends BroadcastReceiver {
             boolean voiceAdhkar = line.length() > 0 && Speech.enabled(ctx, Speech.KEY_ADHKAR);
             Notify.adhkar(ctx, id, slot, voiceAdhkar);
             if (voiceAdhkar) {
-                Speech.say(ctx, line, "morning".equals(id) ? "أذكار الصباح" : "أذكار المساء",
-                        "morning".equals(id) ? "dhikr/morning" : "dhikr/evening");
+                Speech.sayAdhkar(ctx, id);
             }
         } else if (KIND_SALAWAT.equals(kind)) {
             if (Speech.enabled(ctx, Speech.KEY_SALAWAT)) {
-                Speech.say(ctx, Speech.SALAWAT, "الصلاة على النبي", "daily");
+                Speech.saySalawat(ctx);
             }
         }
 
