@@ -248,10 +248,12 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   function pushBody(s){
     if(s.state==='unsupported')return '<p class="smallnote">المتصفح ده ما بيدعمش إشعارات الهاتف. التنبيهات بتظهر جوّه التطبيق بس.</p>';
     if(s.state==='denied')return '<p>إشعارات الموقع مرفوضة من إعدادات المتصفح. من كروم: ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات ← اسمحي للموقع، وبعدين ارجعي هنا.</p><div class="row-btns"><button class="pill" type="button" data-push-enable>حاولي تاني</button></div>';
-    if(s.state==='subscribed')return `<p>الإشعارات اتفعّلت على الجهاز ده، والتنبيهات الخمسة بتوصل في مواعيدها حتى لو التطبيق مقفول.</p>
-<p class="smallnote">باقي خطوة واحدة أول مرة: ابعت الكود اللي تحت لأثر على واتساب. لو غيّرت المتصفح أو مسحت بيانات الموقع، الاشتراك بيتغيّر وبيطلع كود جديد.</p>
-<textarea class="push-code" id="push-code" readonly rows="3" aria-label="كود تفعيل الإشعارات">${esc(s.code)}</textarea>
-<div class="row-btns"><button class="pill primary" type="button" data-push-copy>انسخ الكود</button><button class="pill" type="button" data-push-share>ابعته</button><button class="pill" type="button" data-push-test>جرّب إشعار</button></div>`;
+    if(s.state==='subscribed')return `<p>الإشعارات مفعّلة على الجهاز ده، والتنبيهات الخمسة بتوصل في مواعيدها حتى لو التطبيق مقفول.</p>
+<div class="row-btns"><button class="pill" type="button" data-push-test>جرّب إشعار</button></div>
+<details class="push-need"><summary>محتاجة الكود تاني؟</summary>
+<div id="push-need-body"><p class="smallnote">الكود بيتبعت لأثر على واتساب مرة واحدة بس. لو غيّرت المتصفح أو مسحت بيانات الموقع، الاشتراك بيتغيّر وبيطلع كود جديد.</p>
+<div class="row-btns"><button class="pill soft" type="button" data-push-reveal>اعرض الكود</button></div></div>
+</details>`;
     return `<p>التنبيهات الخمسة توصل على شاشة التليفون في مواعيدها حتى لو التطبيق مقفول. محتاجة إذن الإشعارات من المتصفح مرة واحدة.</p>
 <div class="row-btns"><button class="pill primary" type="button" data-push-enable>شغّل إشعارات الهاتف</button><button class="pill" type="button" data-push-test>جرّب إشعار</button></div>`;
   }
@@ -301,6 +303,7 @@ ${rows}
       return true;
     }
     if('pushTest' in b.dataset){Push.test().then(r=>say(r.ok?'بعتناه، شوف الشاشة.':'المتصفح ما قدرش يبعت الإشعار.')).catch(()=>say('المتصفح ما قدرش يبعت الإشعار.'));return true}
+    if('pushReveal' in b.dataset){revealCode();return true}
     if('pushCopy' in b.dataset){copyCode();return true}
     if('pushShare' in b.dataset){shareCode();return true}
     if('reminderPermission' in b.dataset){
@@ -320,14 +323,58 @@ ${rows}
   function setOn(id,on){const s=st.get(SETTINGS,{})||{};s[id]=!!on;const ok=st.set(SETTINGS,s);syncNative(st);return ok}
 
   function codeText(){const t=document.getElementById('push-code');return t?t.value:''}
-  function copyCode(){
-    const text=codeText(); if(!text)return;
-    const done=()=>say('اتنسخ. ابعته لأثر على واتساب.');
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(fallback)}else fallback();
-    function fallback(){const t=document.getElementById('push-code');try{t.focus();t.select();t.setSelectionRange(0,text.length);document.execCommand('copy');done()}catch{say('انسخ الكود بيدك من الصندوق.')}}
+  // الكود لازم يكون اشتراك واحد صالح: لو اتكرر ورا بعضه بنرجّعه نسخة واحدة.
+  function oneCopy(raw){
+    const t=String(raw||'').trim();
+    if(!t)return '';
+    for(let n=2;n<=6;n++){
+      if(t.length%n===0){
+        const part=t.slice(0,t.length/n);
+        if(part&&part.repeat(n)===t)return part;
+      }
+    }
+    return t;
   }
-  function shareCode(){
-    const text=codeText(); if(!text)return;
+  function looksLikeCode(t){
+    try{
+      const b=atob(t.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-t.length%4)%4));
+      const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+      return !!(j&&j.endpoint&&j.keys&&j.keys.p256dh&&j.keys.auth);
+    }catch{return false}
+  }
+  async function codeValue(){
+    let raw='';
+    try{const s=await Push.current();if(s&&s.state==='subscribed'&&s.code)raw=s.code}catch{}
+    if(!raw)raw=codeText();
+    const t=oneCopy(raw);
+    return looksLikeCode(t)?t:'';
+  }
+  async function revealCode(){
+    const box=document.getElementById('push-need-body');
+    if(!box)return;
+    const code=await codeValue();
+    if(!code){say('مفيش كود متاح دلوقتي. جرّبي تفعيل الإشعارات تاني.');return}
+    box.innerHTML=`<textarea class="push-code" id="push-code" readonly rows="3" aria-label="كود تفعيل الإشعارات">${esc(code)}</textarea>
+<div class="row-btns"><button class="pill primary" type="button" data-push-copy>انسخ الكود</button><button class="pill" type="button" data-push-share>ابعته</button></div>`;
+  }
+  let copying=false;
+  async function copyCode(){
+    if(copying)return;
+    copying=true;
+    try{
+      const text=await codeValue();
+      if(!text){say('مفيش كود متاح دلوقتي. اضغطي «اعرض الكود» تاني.');return}
+      const done=()=>say('اتنسخ. ابعته لأثر على واتساب.');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        try{await navigator.clipboard.writeText(text);done();return}catch{}
+      }
+      const t=document.getElementById('push-code');
+      if(t){try{t.focus();t.select();t.setSelectionRange(0,text.length);document.execCommand('copy');done();return}catch{}}
+      say('انسخ الكود بيدك من الصندوق.');
+    } finally { copying=false }
+  }
+  async function shareCode(){
+    const text=await codeValue(); if(!text)return;
     if(navigator.share){navigator.share({text:`كود إشعارات أثر:\n${text}`}).catch(()=>{});return}
     copyCode();
   }
