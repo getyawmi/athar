@@ -18,6 +18,12 @@ public final class Voices {
     // اسم الصوت المختار زي ما المحرّك بيسميه. فاضي = تلقائي (أفضل صوت عربي متاح).
     public static final String KEY_VOICE = "tts_voice";
 
+    // أسماء شائعة عند محرّكات النطق بتدل على النوع. المؤنث بيتفحص الأول لأن female فيها male.
+    private static final String FEMALE_WORDS =
+            "female|woman|girl|أنثى|امرأة|hoda|salma|layla|laila|zeina|amira|fatima|sana|hana|maryam|noura|zariyah|sara|nour";
+    private static final String MALE_WORDS =
+            "male|man|رجل|ذكر|maged|majed|tariq|hazem|naayf|shakir|hamza|ahmad|ahmed|ali|omar|khalid|fahad|yousef|yusuf|youssef|mohamed|muhammad|mohammad|bassel|adel|amr|shuwaish";
+
     private Voices() { }
 
     public static String chosen(Context c) {
@@ -53,6 +59,15 @@ public final class Voices {
         return out;
     }
 
+    // الأصوات المذكرة بس — دي اللي بتتعرض في الإعدادات.
+    public static List<Voice> males(TextToSpeech tts) {
+        List<Voice> out = new ArrayList<Voice>();
+        for (Voice v : arabic(tts)) {
+            if (isMale(v)) out.add(v);
+        }
+        return out;
+    }
+
     public static Voice find(TextToSpeech tts, String name) {
         if (name == null || name.length() == 0) return null;
         for (Voice v : arabic(tts)) {
@@ -61,11 +76,15 @@ public final class Voices {
         return null;
     }
 
-    // الصوت اللي هنستخدمه فعلًا: المختار لو موجود، وإلا أول صوت في الترتيب (مذكر محلي الأول).
+    // الصوت اللي هنستخدمه فعلًا: مذكر دايمًا لو الجهاز فيه صوت مذكر، وإلا المتاح بدل ما نسكت.
     public static Voice best(TextToSpeech tts, Context c) {
         List<Voice> ar = arabic(tts);
         if (ar.isEmpty()) return null;
         Voice want = find(tts, chosen(c));
+        if (want != null && isMale(want)) return want;
+        List<Voice> males = males(tts);
+        if (!males.isEmpty()) return males.get(0);
+        // مفيش صوت مذكر متسطّب خالص: بنشتغل بالصوت العربي المتاح
         if (want != null) return want;
         return ar.get(0);
     }
@@ -99,15 +118,39 @@ public final class Voices {
                 if (f.indexOf("male") >= 0 || f.indexOf("ذكر") >= 0 || f.indexOf("gender=m") >= 0) return 1;
             }
         }
-        if (name.indexOf("female") >= 0 || name.indexOf("أنثى") >= 0) return -1;
-        if (name.indexOf("male") >= 0 || name.indexOf("ذكر") >= 0) return 1;
-        // بعض المحرّكات بتحط الجنس كجزء لوحده في الاسم، زي ...-m-... أو ..._f_...
+        if (hasWord(name, FEMALE_WORDS)) return -1;
+        if (hasWord(name, MALE_WORDS)) return 1;
+        // بعض المحرّكات بتحط الجنس كجزء لوحده في الاسم، زي ...-m-... أو ..._f_... أو ...-egm-...
         String[] parts = name.split("[-_.]");
-        for (String part : parts) {
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i];
             if ("m".equals(part) || "man".equals(part)) return 1;
             if ("f".equals(part) || "woman".equals(part)) return -1;
+            if (part.length() == 3) {
+                if (part.endsWith("m")) return 1;
+                if (part.endsWith("f")) return -1;
+            }
         }
         return 0;
+    }
+
+    // مطابقة كلمة كاملة جوه الاسم، عشان ali ما تتطابقش مع talia
+    private static boolean hasWord(String haystack, String words) {
+        String[] list = words.split("\\|");
+        for (int i = 0; i < list.length; i++) {
+            String w = list[i];
+            int at = 0;
+            while (true) {
+                int idx = haystack.indexOf(w, at);
+                if (idx < 0) break;
+                int end = idx + w.length();
+                boolean leftOk = idx == 0 || !Character.isLetter(haystack.charAt(idx - 1));
+                boolean rightOk = end >= haystack.length() || !Character.isLetter(haystack.charAt(end));
+                if (leftOk && rightOk) return true;
+                at = idx + 1;
+            }
+        }
+        return false;
     }
 
     public static boolean isMale(Voice v) { return gender(v) == 1; }

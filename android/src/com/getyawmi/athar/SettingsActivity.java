@@ -198,21 +198,42 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    // قايمة الأصوات العربية اللي على الجهاز، ومعاها اختيار «تلقائي»
+    // قايمة الأصوات المذكرة بس، ومعاها اختيار «تلقائي»
     private void fillVoices() {
         if (voiceList == null) return;
         voiceList.removeAllViews();
-        List<Voice> list = Voices.arabic(probe);
-        addVoiceRow("تلقائي — أفضل صوت عربي على الجهاز (مذكر لو موجود)", "");
+        List<Voice> list = Voices.males(probe);
         if (list.isEmpty()) {
+            int av;
+            try { av = probe == null ? TextToSpeech.LANG_NOT_SUPPORTED : probe.isLanguageAvailable(new Locale("ar", "EG")); }
+            catch (Exception e) { av = TextToSpeech.LANG_NOT_SUPPORTED; }
+            boolean arabic = av != TextToSpeech.LANG_MISSING_DATA && av != TextToSpeech.LANG_NOT_SUPPORTED;
             TextView none = new TextView(this);
-            none.setText("الجهاز مبيعلنش أصواته للمحرّك، فهيستخدم الصوت العربي الافتراضي.");
-            none.setTextSize(12);
-            none.setTextColor(0xFF5C6B62);
+            none.setTextSize(13);
+            none.setTextColor(0xFF7A4B2A);
             none.setPadding(dp(6), dp(4), dp(6), dp(8));
+            none.setText(arabic
+                    ? "مفيش صوت مذكر عربي متسطّب على الجهاز. التنبيهات هتشتغل بالصوت العربي المتاح. لو عايزة صوت مذكر، نزّليه من إعدادات الجهاز ← اللغة والإدخال ← تحويل النص لكلام ← إعدادات المحرّك ← تثبيت بيانات صوتية."
+                    : "مفيش صوت عربي على الجهاز، فالتنبيهات هتوصل مكتوبة. تقدري تنزّلي صوت عربي من إعدادات الجهاز ← اللغة والإدخال ← تحويل النص لكلام.");
             voiceList.addView(none);
+            // أسماء الأصوات زي ما المحرّك بيسميها، عشان لو احتجنا نضيف صوت معيّن بالاسم
+            List<Voice> all = Voices.arabic(probe);
+            if (!all.isEmpty()) {
+                StringBuilder sb = new StringBuilder("الأصوات الموجودة على الجهاز: ");
+                for (int i = 0; i < all.size(); i++) {
+                    if (i > 0) sb.append("، ");
+                    sb.append(Voices.nameOf(all.get(i)));
+                }
+                TextView diag = new TextView(this);
+                diag.setTextSize(10);
+                diag.setTextColor(0xFF9AA39C);
+                diag.setPadding(dp(6), dp(2), dp(6), dp(8));
+                diag.setText(sb.toString());
+                voiceList.addView(diag);
+            }
             return;
         }
+        addVoiceRow("تلقائي — أفضل صوت مذكر على الجهاز", "");
         Map<String, Integer> seen = new HashMap<String, Integer>();
         for (int i = 0; i < list.size(); i++) {
             Voice v = list.get(i);
@@ -257,10 +278,14 @@ public class SettingsActivity extends Activity {
         }
         String what = Voices.label(best);
         String sel = Voices.chosen(this);
-        if (sel.length() > 0 && Voices.find(probe, sel) == null) {
-            status.setText("الصوت اللي اخترتيه مش موجود على الجهاز دلوقتي، فبنستخدم: " + what + ".");
-        } else if (sel.length() > 0) {
+        if (Voices.males(probe).isEmpty()) {
+            status.setText("مفيش صوت مذكر متسطّب، فهينطق بالصوت المتاح: " + what + ".");
+            return;
+        }
+        if (sel.length() > 0 && sel.equals(Voices.nameOf(best))) {
             status.setText("هينطق بالصوت المختار: " + what + ".");
+        } else if (sel.length() > 0) {
+            status.setText("الصوت اللي اخترتيه مش متاح، فبنستخدم: " + what + ".");
         } else {
             status.setText("هينطق تلقائيًا بـ: " + what + ".");
         }
