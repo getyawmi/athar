@@ -10,6 +10,7 @@ public final class Speech {
     public static final String EXTRA_TEXT = "speak_text";
     public static final String EXTRA_TITLE = "speak_title";
     public static final String EXTRA_ROUTE = "speak_route";
+    public static final String EXTRA_RAW = "speak_raw";
 
     // مفاتيح الإعدادات (الافتراضي شغال)
     public static final String KEY_DUA = "voice_dua";
@@ -36,6 +37,20 @@ public final class Speech {
         if ("morning".equals(id)) return "حان موعد أذكار الصباح.";
         if ("evening".equals(id)) return "حان موعد أذكار المساء.";
         return "";
+    }
+
+    // الدعاء بعد الأذان: تسجيل الشيخ سليمان الشويهي جوه التطبيق، ولو التشغيل فشل بيرجع للنطق الآلي.
+    public static void sayDua(Context c) {
+        Intent i = new Intent(c, VoiceService.class);
+        i.setAction(VoiceService.ACTION_SPEAK);
+        i.putExtra(EXTRA_TEXT, DUA);
+        i.putExtra(EXTRA_TITLE, "دعاء بعد الأذان");
+        i.putExtra(EXTRA_ROUTE, "prayer");
+        i.putExtra(EXTRA_RAW, R.raw.dua_shuwaish);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+            else c.startService(i);
+        } catch (Exception ignored) { }
     }
 
     public static void say(Context c, String text, String title, String route) {

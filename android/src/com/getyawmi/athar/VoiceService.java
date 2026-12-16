@@ -5,6 +5,8 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -23,6 +25,8 @@ public class VoiceService extends Service {
     static final long TIMEOUT_MS = 45000L;
 
     private TextToSpeech tts;
+    private MediaPlayer player;
+    private int rawId = 0;
     private PowerManager.WakeLock lock;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String text = "", title = "تنبيه من أثر", route = "prayer";
@@ -41,6 +45,7 @@ public class VoiceService extends Service {
         if (title == null) title = "تنبيه من أثر";
         route = intent.getStringExtra(Speech.EXTRA_ROUTE);
         if (route == null) route = "prayer";
+        rawId = intent.getIntExtra(Speech.EXTRA_RAW, 0);
 
         Notification n = Notify.voicePlaying(this, title, text);
         if (Build.VERSION.SDK_INT >= 29) {
@@ -53,11 +58,60 @@ public class VoiceService extends Service {
             lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "athar:voice");
             lock.acquire(TIMEOUT_MS + 15000L);
         }
+        armTimeout(TIMEOUT_MS);
+        // لو معانا تسجيل جاهز (زي الدعاء بعد الأذان) بنشغّله، وإلا بننطق بالصوت المختار
+        if (rawId != 0) playRaw();
+        else start();
+        return START_NOT_STICKY;
+    }
+
+    private void armTimeout(long ms) {
+        handler.removeCallbacksAndMessages(null);
         handler.postDelayed(new Runnable() {
             @Override public void run() { finish(false); }
-        }, TIMEOUT_MS);
-        start();
-        return START_NOT_STICKY;
+        }, ms);
+    }
+
+    // تشغيل تسجيل صوتي من أصول التطبيق. لو فشل لأي سبب، بنرجع للنطق الآلي بدل ما التنبيه يسكت.
+    private void playRaw() {
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build();
+        try {
+            player = MediaPlayer.create(this, rawId, attrs, AudioManager.AUDIO_SESSION_ID_GENERATE);
+        } catch (Exception e) {
+            player = null;
+        }
+        if (player == null) { start(); return; }
+        int dur = 0;
+        try { dur = player.getDuration(); } catch (Exception ignored) { }
+        if (dur > 0) armTimeout(dur + 15000L);
+        player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override public void onCompletion(MediaPlayer mp) { finish(false); }
+        });
+        player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override public boolean onError(MediaPlayer mp, int what, int extra) {
+                releasePlayer();
+                start();
+                return true;
+            }
+        });
+        try {
+            player.start();
+            spoken = true;
+        } catch (Exception e) {
+            releasePlayer();
+            start();
+        }
+    }
+
+    private void releasePlayer() {
+        if (player != null) {
+            try { player.stop(); } catch (Exception ignored) { }
+            try { player.release(); } catch (Exception ignored) { }
+            player = null;
+        }
     }
 
     private void start() {
@@ -89,6 +143,7 @@ public class VoiceService extends Service {
     // fallback=true معناها إن مفيش نطق: بنسيب إشعار بالنص بدل الصوت
     private void finish(boolean fallback) {
         handler.removeCallbacksAndMessages(null);
+        releasePlayer();
         if (fallback && !spoken) Notify.voiceFallback(this, title, text, route);
         if (tts != null) {
             try { tts.stop(); } catch (Exception ignored) { }
@@ -107,6 +162,7 @@ public class VoiceService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        releasePlayer();
         if (tts != null) {
             try { tts.stop(); } catch (Exception ignored) { }
             try { tts.shutdown(); } catch (Exception ignored) { }

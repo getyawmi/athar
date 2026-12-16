@@ -75,7 +75,7 @@ public class AdhanService extends Service {
         player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
             @Override public void onCompletion(MediaPlayer mp) {
                 if (Speech.enabled(AdhanService.this, Speech.KEY_DUA)) {
-                    Speech.say(AdhanService.this, Speech.DUA, "دعاء بعد الأذان", "prayer");
+                    Speech.sayDua(AdhanService.this);
                 }
                 finish();
             }

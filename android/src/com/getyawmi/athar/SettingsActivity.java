@@ -149,7 +149,9 @@ public class SettingsActivity extends Activity {
             tryBtn.setTextSize(13);
             tryBtn.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    Speech.say(SettingsActivity.this, sample, sampleTitle, route);
+                    // الدعاء بعد الأذان بقى تسجيل جاهز، والباقي بالصوت المختار
+                    if (Speech.KEY_DUA.equals(key)) Speech.sayDua(SettingsActivity.this);
+                    else Speech.say(SettingsActivity.this, sample, sampleTitle, route);
                 }
             });
             card.addView(tryBtn);
@@ -170,6 +172,13 @@ public class SettingsActivity extends Activity {
         note.setText("الصلاة على النبي بتتنبه ٦ صباحًا و٩ و١٢ و٣ و٦ و٩ مساءً. تنبيه «اقتربت صلاة» بييجي قبل الأذان بخمس دقايق. لو الجهاز مفيهوش صوت عربي، التنبيه بيوصل مكتوب بدل الصوت.");
         note.setPadding(0, dp(6), 0, 0);
         root.addView(note);
+
+        TextView credit = new TextView(this);
+        credit.setTextSize(11);
+        credit.setTextColor(0xFF7A857D);
+        credit.setText("الدعاء بعد الأذان — قراءة الشيخ سليمان الشويهي، من حصن المسلم الصوتي. المصدر: IslamHouse.com");
+        credit.setPadding(0, dp(10), 0, 0);
+        root.addView(credit);
 
         setContentView(scroll);
         checkTts();
