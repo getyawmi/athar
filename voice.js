@@ -190,15 +190,21 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
  ];
  function page(){
   const v=arVoice(), list=arVoices();
+  const nativeNote=window.AtharNative?'<p class="smallnote">جوه التطبيق المثبَّت، الصوت بينطق من النظام (أندرويد) في نفس المواعيد دي، فمفيش صوت تاني من الصفحة.</p>':'';
+  const appNote=window.AtharNative?'<p class="smallnote">الصوت بيتظبط من إعدادات التطبيق نفسه، مش من هنا.</p>':'';
+  const used=v?('<p class="smallnote">الصوت المستخدم: '+esc(v.name)+' ('+esc(v.lang)+').</p>')
+   :'<p class="smallnote">المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).</p>';
+  const picker=(window.AtharNative||list.length<2)?'':('<div class="voice-pick"><label for="voice-pick">اختاري الصوت</label><select id="voice-pick" data-voice-pick aria-label="اختيار صوت التنبيهات">'
+   +list.map(x=>'<option value="'+esc(x.voiceURI||x.name)+'"'+(v&&(x.voiceURI||x.name)===(v.voiceURI||v.name)?' selected':'')+'>'+esc(x.name)+' — '+esc(x.lang)+(isMale(x)?' · صوت رجل':'')+'</option>').join('')
+   +'</select></div>');
+  const testBtn=window.AtharNative?'':'<div class="row-btns"><button type="button" class="pill" data-voice="test">جرّبي الصوت</button></div>';
+  const sound=supported
+   ?('<p class="smallnote">'+(cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لحالها.')+'</p>'
+     +'<div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">'+(cfg.unlocked?'جرّب الصوت':'فعّلي الصوت وجرّبيه')+'</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>'
+     +used+appNote+picker+testBtn)
+   :'<p>المتصفح ده ما بيدعمش النطق الصوتي. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>';
   return narrow(`${subhead('info','التنبيهات الصوتية','صوت عربي للتنبيهات، وذكر بيظهر على الشاشة، كله بيشتغل والتطبيق مفتوح.','gold')}
-  <article class="card">
-   ${window.AtharNative?`<p class="smallnote">جوه التطبيق المثبَّت، الصوت بينطق من النظام (أندرويد) في نفس المواعيد دي، فمفيش صوت تاني من الصفحة.</p>`:''}
-   ${supported?`<p class="smallnote">${cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لحالها.'}</p>
-   <div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">${cfg.unlocked?'جرّب الصوت':'فعّلي الصوت وجرّبيه'}</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>
-   <p class="smallnote">${v?`الصوت المستخدم: ${esc(v.name)} (${esc(v.lang)}).`:'المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).'}</p>
-   ${window.AtharNative?`<p class="smallnote">الصوت بيتظبط من إعدادات التطبيق نفسه، مش من هنا.</p>`:`${list.length>1?`<div class="voice-pick"><label for="voice-pick">اختاري الصوت</label><select id="voice-pick" data-voice-pick aria-label="اختيار صوت التنبيهات">${list.map(x=>`<option value="${esc(x.voiceURI||x.name)}"${v&&(x.voiceURI||x.name)===(v.voiceURI||v.name)?' selected':''}>${esc(x.name)} — ${esc(x.lang)}${isMale(x)?' · صوت رجل':''}</option>`).join('')}</select></div>`:''}
-<div class="row-btns"><button type="button" class="pill" data-voice="test">جرّبي الصوت</button></div>`:'<p>المتصفح ده ما بيدعمش النطق الصوتي. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>'}`}
-  </article>
+  <article class="card">${nativeNote}${sound}</article>
   <article class="card"><h2>التنبيهات</h2>
    <div class="stack">${ROWS.map(([k,t,d])=>`<label class="salawat"><input type="checkbox" data-voice="${k}" ${cfg[k]?'checked':''}><span><b>${esc(t)}</b><small class="smallnote">${esc(d)}</small></span></label>`).join('')}</div>
   </article>
