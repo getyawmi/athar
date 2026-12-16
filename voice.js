@@ -208,7 +208,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
    :'<p class="smallnote">المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).</p>';
   // كل الأصوات العربية، اللي بيتعرف إنه مذكر الأول، وبعدين ترتيب ثابت:
   // المصري (arz) قبل باقي اللهجات، والصوت المحلي قبل صوته الشبكة، وبعدين بالاسم.
-  const langRank=v=>{const l=String(v&&v.lang||'').toLowerCase();if(l.includes('arz'))return 0;if(/ar-(xa|eg)/.test(l))return 1;return 2};
+  const langRank=v=>{const l=(String(v&&v.name||'')+' '+String(v&&v.lang||'')).toLowerCase();if(l.includes('arz'))return 0;if(/ar-(xa|eg|sa)/.test(l))return 1;return 2};
   const ordered=list.slice().sort((a,b)=>
     (isMale(b)?1:0)-(isMale(a)?1:0)
     || langRank(a)-langRank(b)
