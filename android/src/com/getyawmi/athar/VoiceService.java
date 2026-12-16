@@ -13,8 +13,6 @@ import android.os.PowerManager;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
-import java.util.Locale;
-
 // بينطق التنبيه بالعربي على قناة المنبه، في خدمة أمامية، فبيشتغل والتطبيق مقفول.
 // لو الجهاز مفيهوش صوت عربي، بيرجع لإشعار عادي بالنص بدل ما يسكت.
 public class VoiceService extends Service {
@@ -71,11 +69,8 @@ public class VoiceService extends Service {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build();
                 try { tts.setAudioAttributes(attrs); } catch (Exception ignored) { }
-                int ok = tts.setLanguage(new Locale("ar", "EG"));
-                if (ok == TextToSpeech.LANG_MISSING_DATA || ok == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    ok = tts.setLanguage(new Locale("ar"));
-                }
-                if (ok == TextToSpeech.LANG_MISSING_DATA || ok == TextToSpeech.LANG_NOT_SUPPORTED) {
+                // الصوت المختار من إعدادات التنبيهات الصوتية، والافتراضي صوت مذكر عربي لو الجهاز فيه واحد
+                if (!Voices.apply(tts, VoiceService.this)) {
                     finish(true); // مفيش صوت عربي على الجهاز
                     return;
                 }

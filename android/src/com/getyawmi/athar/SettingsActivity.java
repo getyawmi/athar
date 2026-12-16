@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,13 +15,17 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 // إعدادات التنبيهات الصوتية: كل تنبيه ليه مفتاح، والافتراضي شغال.
 public class SettingsActivity extends Activity {
 
     private TextToSpeech probe;
     private TextView status;
+    private LinearLayout voiceList;
 
     private static final String[][] ROWS = {
             {Speech.KEY_DUA, "الدعاء بعد الأذان", Speech.DUA, "دعاء بعد الأذان", "prayer"},
@@ -56,6 +61,45 @@ public class SettingsActivity extends Activity {
         sub.setTextColor(0xFF5C6B62);
         sub.setPadding(0, dp(6), 0, dp(16));
         root.addView(sub);
+
+        // اختيار صوت التنبيهات من أصوات الجهاز العربية
+        LinearLayout vcard = new LinearLayout(this);
+        vcard.setOrientation(LinearLayout.VERTICAL);
+        vcard.setBackgroundColor(Color.WHITE);
+        vcard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vlp.bottomMargin = dp(10);
+        vcard.setLayoutParams(vlp);
+
+        TextView vtitle = new TextView(this);
+        vtitle.setText("صوت التنبيهات");
+        vtitle.setTextSize(17);
+        vtitle.setTextColor(0xFF1B2A24);
+        vcard.addView(vtitle);
+
+        TextView vsub = new TextView(this);
+        vsub.setText("اختاري الصوت اللي بينطق التنبيهات. الافتراضي صوت مذكر عربي لو الجهاز فيه واحد، وإلا أول صوت عربي متاح.");
+        vsub.setTextSize(12);
+        vsub.setTextColor(0xFF5C6B62);
+        vsub.setPadding(0, dp(4), 0, dp(6));
+        vcard.addView(vsub);
+
+        voiceList = new LinearLayout(this);
+        voiceList.setOrientation(LinearLayout.VERTICAL);
+        vcard.addView(voiceList);
+
+        Button tryVoice = new Button(this);
+        tryVoice.setText("جرّبي الصوت");
+        tryVoice.setTextSize(13);
+        tryVoice.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Speech.say(SettingsActivity.this, Speech.SALAWAT, "الصلاة على النبي", "daily");
+            }
+        });
+        vcard.addView(tryVoice);
+
+        root.addView(vcard);
 
         SharedPreferences p = AdhanScheduler.prefs(this);
         for (int i = 0; i < ROWS.length; i++) {
@@ -139,17 +183,78 @@ public class SettingsActivity extends Activity {
                     status.setText("مفيش محرّك صوت على الجهاز. التنبيهات هتوصل مكتوبة.");
                     return;
                 }
-                int ar = probe.setLanguage(new Locale("ar", "EG"));
-                if (ar == TextToSpeech.LANG_MISSING_DATA || ar == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    ar = probe.setLanguage(new Locale("ar"));
-                }
-                if (ar == TextToSpeech.LANG_MISSING_DATA || ar == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    status.setText("مفيش صوت عربي على الجهاز. التنبيهات هتوصل مكتوبة. تقدري تنزّلي صوت عربي من إعدادات الجهاز ← اللغة والإدخال ← تحويل النص لكلام.");
-                } else {
-                    status.setText("صوت الجهاز العربي شغّال. التنبيهات هتتقال بصوت واضح.");
-                }
+                fillVoices();
+                updateStatus();
             }
         });
+    }
+
+    // قايمة الأصوات العربية اللي على الجهاز، ومعاها اختيار «تلقائي»
+    private void fillVoices() {
+        if (voiceList == null) return;
+        voiceList.removeAllViews();
+        List<Voice> list = Voices.arabic(probe);
+        addVoiceRow("تلقائي — أفضل صوت عربي على الجهاز (مذكر لو موجود)", "");
+        if (list.isEmpty()) {
+            TextView none = new TextView(this);
+            none.setText("الجهاز مبيعلنش أصواته للمحرّك، فهيستخدم الصوت العربي الافتراضي.");
+            none.setTextSize(12);
+            none.setTextColor(0xFF5C6B62);
+            none.setPadding(dp(6), dp(4), dp(6), dp(8));
+            voiceList.addView(none);
+            return;
+        }
+        Map<String, Integer> seen = new HashMap<String, Integer>();
+        for (int i = 0; i < list.size(); i++) {
+            Voice v = list.get(i);
+            String label = Voices.label(v);
+            Integer prev = seen.get(label);
+            int count = prev == null ? 1 : prev.intValue() + 1;
+            seen.put(label, Integer.valueOf(count));
+            addVoiceRow(count > 1 ? label + " (" + count + ")" : label, v.getName());
+        }
+    }
+
+    private void addVoiceRow(String text, final String voiceName) {
+        boolean selected = Voices.chosen(this).equals(voiceName);
+        TextView row = new TextView(this);
+        row.setText((selected ? "✓  " : "•  ") + text);
+        row.setTextSize(15);
+        row.setTextColor(selected ? 0xFF1B5E43 : 0xFF1B2A24);
+        row.setPadding(dp(6), dp(9), dp(6), dp(9));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Voices.setChosen(SettingsActivity.this, voiceName);
+                fillVoices();
+                updateStatus();
+            }
+        });
+        voiceList.addView(row);
+    }
+
+    private void updateStatus() {
+        if (status == null || probe == null) return;
+        Voice best = Voices.best(probe, this);
+        if (best == null) {
+            int av;
+            try { av = probe.isLanguageAvailable(new Locale("ar", "EG")); }
+            catch (Exception e) { av = TextToSpeech.LANG_NOT_SUPPORTED; }
+            if (av == TextToSpeech.LANG_MISSING_DATA || av == TextToSpeech.LANG_NOT_SUPPORTED) {
+                status.setText("مفيش صوت عربي على الجهاز. التنبيهات هتوصل مكتوبة. تقدري تنزّلي صوت عربي من إعدادات الجهاز ← اللغة والإدخال ← تحويل النص لكلام.");
+            } else {
+                status.setText("الجهاز مش بيعلن أصواته، فهيستخدم الصوت العربي الافتراضي.");
+            }
+            return;
+        }
+        String what = Voices.label(best);
+        String sel = Voices.chosen(this);
+        if (sel.length() > 0 && Voices.find(probe, sel) == null) {
+            status.setText("الصوت اللي اخترتيه مش موجود على الجهاز دلوقتي، فبنستخدم: " + what + ".");
+        } else if (sel.length() > 0) {
+            status.setText("هينطق بالصوت المختار: " + what + ".");
+        } else {
+            status.setText("هينطق تلقائيًا بـ: " + what + ".");
+        }
     }
 
     private int dp(int v) {
