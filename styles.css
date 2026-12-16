@@ -362,3 +362,10 @@ body.reminder-open{overflow:hidden}
 @media(max-width:690px){.prophet-reader p{font-size:18px;line-height:2}}
 .prophet-tile{text-align:right}
 .prophet-tile .row{text-align:right}
+.voice-pick{display:grid;gap:8px;margin:10px 0}
+.voice-pick-label{font-size:12px;font-weight:750;color:var(--muted)}
+.voice-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.voice-row label{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.voice-row small{color:var(--muted);font-size:11px}
+.voice-row b{font-size:14px;font-weight:750}
+.voice-row .pill{min-height:38px;padding:0 12px;font-size:12px;flex:none}
