@@ -17,28 +17,55 @@ const SCREEN=[
  {t:'اللَّهُمَّ أَنْتَ رَبِّي، لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',s:'سيّد الاستغفار · صحيح البخاري ٦٣٠٦'}
 ];
 
-export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external}){
+export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,render}){
  let cfg=Object.assign({},DEFAULTS,st.get(KEY,{})||{});
  const save=()=>st.set(KEY,cfg);
  const supported=typeof window!=='undefined'&&'speechSynthesis' in window;
  let voices=[], timers={}, running=false, lastScreen=0, adhanSpoken=0, observer=null;
 
+ // أسماء الأصوات المذكّرة والمؤنّثة المعروفة (جوجل، مايكروسوفت، سامسونج، أبل)
+ const MALE_NAME=/male|\bman\b|رجل|ذكر|maged|majed|tariq|hazem|naayf|shakir|hamza|ahmad|ahmed|\bali\b|omar|khalid|fahad|yousef|yusuf|youssef|mohamed|muhammad|mohammad|bassel|adel|amr\b/i;
+ const FEMALE_NAME=/female|\bwoman\b|امرأة|أنثى|hoda|salma|layla|laila|zeina|amira|fatima|sana\b|hana\b|maryam|noura|zariyah/i;
+ let refreshing=false;
+ function isMale(v){
+  const n=`${v&&v.name||''} ${v&&v.voiceURI||''}`;
+  if(MALE_NAME.test(n))return true;
+  if(FEMALE_NAME.test(n))return false;
+  return false;
+ }
  function loadVoices(){
+  const before=voices.length;
   try{voices=window.speechSynthesis.getVoices()||[]}catch{voices=[]}
+  // الأصوات بتوصل متأخرة على بعض الأجهزة؛ لو الصفحة مفتوحة نعيد رسمها مرة واحدة
+  if(voices.length!==before&&!refreshing&&document.querySelector('[data-voice-pick]')){
+   refreshing=true;
+   setTimeout(()=>{refreshing=false;try{render()}catch{}},0);
+  }
   return voices;
  }
- function arVoice(){
+ function arVoices(){
   loadVoices();
-  const ar=voices.filter(v=>/^ar/i.test(v.lang||''));
-  if(!ar.length)return null;
-  return ar.find(v=>/ar[-_]?(eg|sa|ae|egp)/i.test(v.lang))||ar[0];
+  return voices.filter(v=>/^ar/i.test(String(v&&v.lang||'')));
  }
- function speak(text){
+ function defaultVoice(list){
+  if(!list.length)return null;
+  const eg=v=>/^ar[-_]?eg/i.test(String(v.lang||''));
+  return list.find(v=>isMale(v)&&eg(v))||list.find(v=>isMale(v))||list.find(eg)||list[0];
+ }
+ function arVoice(){
+  const list=arVoices();
+  if(!list.length)return null;
+  if(cfg.voiceURI){
+   const pick=list.find(v=>(v.voiceURI||v.name)===cfg.voiceURI);
+   if(pick)return pick;
+  }
+  return defaultVoice(list);
+ }
+ function speakWith(text,v){
   if(!supported||!text)return false;
   try{
    const u=new SpeechSynthesisUtterance(text);
-   const v=arVoice();
-   u.lang=v?v.lang:'ar-EG';
+   u.lang=(v&&v.lang)||'ar-EG';
    if(v)u.voice=v;
    u.rate=0.92; u.pitch=1;
    window.speechSynthesis.cancel();
@@ -46,6 +73,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external})
    return true;
   }catch{return false}
  }
+ function speak(text){return speakWith(text,arVoice())}
 
  function nowTimes(){
   try{
@@ -161,13 +189,15 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external})
   ['screen','ذكر على الشاشة كل نص ساعة','كارت صغير يختفي لوحده بعد ٢٠ ثانية.']
  ];
  function page(){
-  const v=arVoice();
+  const v=arVoice(), list=arVoices();
   return narrow(`${subhead('info','التنبيهات الصوتية','صوت عربي للتنبيهات، وذكر بيظهر على الشاشة، كله بيشتغل والتطبيق مفتوح.','gold')}
   <article class="card">
    ${window.AtharNative?`<p class="smallnote">جوه التطبيق المثبَّت، الصوت بينطق من النظام (أندرويد) في نفس المواعيد دي، فمفيش صوت تاني من الصفحة.</p>`:''}
    ${supported?`<p class="smallnote">${cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لحالها.'}</p>
    <div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">${cfg.unlocked?'جرّب الصوت':'فعّلي الصوت وجرّبيه'}</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>
-   <p class="smallnote">${v?`الصوت المستخدم: ${esc(v.name)} (${esc(v.lang)}).`:'المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).'}</p>`:'<p>المتصفح ده ما بيدعمش النطق الصوتي. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>'}
+   <p class="smallnote">${v?`الصوت المستخدم: ${esc(v.name)} (${esc(v.lang)}).`:'المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).'}</p>
+   ${list.length>1?`<div class="voice-pick"><label for="voice-pick">اختاري الصوت</label><select id="voice-pick" data-voice-pick aria-label="اختيار صوت التنبيهات">${list.map(x=>`<option value="${esc(x.voiceURI||x.name)}"${v&&(x.voiceURI||x.name)===(v.voiceURI||v.name)?' selected':''}>${esc(x.name)} — ${esc(x.lang)}${isMale(x)?' · صوت رجل':''}</option>`).join('')}</select></div>`:''}
+   <div class="row-btns"><button type="button" class="pill" data-voice="test">جرّبي الصوت</button></div>`:'<p>المتصفح ده ما بيدعمش النطق الصوتي. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>'}
   </article>
   <article class="card"><h2>التنبيهات</h2>
    <div class="stack">${ROWS.map(([k,t,d])=>`<label class="salawat"><input type="checkbox" data-voice="${k}" ${cfg[k]?'checked':''}><span><b>${esc(t)}</b><small class="smallnote">${esc(d)}</small></span></label>`).join('')}</div>
@@ -182,11 +212,23 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external})
    start();render();
    return true;
   }
+  if(b.dataset.voice==='test'){
+   const v=arVoice();
+   const ok=speakWith('اللهم صل وسلم على نبينا محمد', v);
+   say(ok?(v?`الصوت: ${v.name}`:'بنجرّب الصوت الافتراضي.'):'المتصفح ما قدرش يشغّل الصوت.');
+   return true;
+  }
   if(b.dataset.voice==='stop'){try{window.speechSynthesis.cancel()}catch{}say('تم إيقاف الصوت.');return true}
   if(b.closest('.dhikr-x')){const el=document.getElementById('dhikr-toast');if(el){el.classList.remove('is-on');el.hidden=true}return true}
   return false;
  }
  function change(el){
+  if(el.hasAttribute&&el.hasAttribute('data-voice-pick')){
+   cfg.voiceURI=el.value;save();
+   const picked=arVoice();
+   say(picked?`اتحفظ الصوت: ${picked.name}`:'اتحفظ الصوت.');
+   return true;
+  }
   const k=el.dataset.voice;
   if(!k||!Object.hasOwn(DEFAULTS,k))return false;
   cfg[k]=!!el.checked;save();
