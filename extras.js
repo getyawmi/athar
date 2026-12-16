@@ -1,4 +1,4 @@
-import {QUESTIONS, READINGS, DAILY_DUA, PROPHETS} from './extras-content.js';
+import {QUESTIONS, READINGS, DAILY_DUA} from './extras-content.js';
 export function extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getCatalog}){
  const qty=READINGS.length;
  const salawatKey='salawat-date';
@@ -13,7 +13,41 @@ export function extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getC
  async function daily(v){const d=Number(v??st.get('journey-day',1));const n=Number.isInteger(d)&&d>0&&d<=qty?d:1;const c=await getCatalog();const [s,a,b]=READINGS[n-1];const [ds,da,db]=DAILY_DUA[n-1];const reading=(s,a,b)=>`<ol class="daily-verses">${c[s-1].v.slice(a-1,b).map((v,i)=>{const bas=v.split(' ',4).join(' ');const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separate=i+a===1&&s!==1&&s!==9&&bare(bas)===bare(c[0].v[0])&&v.length>bas.length+1;return `<li class="quote">${separate?`<span class="day-basmala">${esc(bas)}</span> `:''}${esc(separate?v.slice(bas.length+1):v)} <span class="verse-index">${N(a+i)}</span></li>`}).join('')}</ol><div class="cites"><a href="${ayahLink(s,a)}">${label(c,s,a,b)}</a>${external('https://tanzil.net/download/','النص: مشروع تنزيل')}</div>`;
  return narrow(`${subhead('hands',`سؤال وورد · اليوم ${N(n)}`,'اقتراح للقراءة والدعاء، من غير عدد أو فضل مخصوص لليوم.','rose')}<div class="day-control">${n>1?pill(`#daily/${n-1}`,`${icon('right','chev')} السابق`):'<span></span>'}${pill(`#journey/${n}`,'محطات اليوم','soft')}${n<qty?pill(`#daily/${n+1}`,`التالي ${icon('arrow','chev')}`):'<span></span>'}</div><div class="stack">${salawat()}<article class="card"><h2>سؤال اليوم</h2><p class="station-text">${QUESTIONS[n-1]}</p><p class="smallnote">فكّر فيه لوحدك أو اتكلم فيه مع العيلة. مفيش إجابة واحدة صح.</p></article><article class="card"><h2>ورد القرآن</h2>${reading(s,a,b)}</article><article class="card"><h2>ورد الدعاء</h2><p class="smallnote">الآيات معروضة بنصّها كاملًا، بما فيها سياق الدعاء.</p>${reading(ds,da,db)}</article></div>`)}
  function prophetsCta(){return `<a href="#prophets" class="home-feature prophets-cta">${swatch('star','lilac')}<div><b>قصص الأنبياء</b><span>حكايات مصوّرة من القرآن للصغير والكبير</span></div>${icon('arrow','chev')}</a>`}
- async function prophets(v){const top=subhead('star','قصص الأنبياء','مشاهد من القرآن بالعامية المصرية. مفيش تصوير لأي شخص في الرسومات.','lilac');const ix=Number(v);if(v===undefined||!PROPHETS[ix])return narrow(`${top}<div class="prophet-grid">${PROPHETS.map((r,i)=>`<a href="#prophets/${i}" class="card prophet-tile"><img class="scene" src="./assets/prophets/${r.art}.svg" alt="${r.alt}" width="800" height="320"><div class="row"><h2>${r.title}</h2>${icon('arrow','chev')}</div></a>`).join('')}</div>`);
- const r=PROPHETS[ix], c=await getCatalog();return narrow(`${top}<div class="reader-tools">${pill('#prophets',`${icon('right','chev')} كل القصص`)}</div><article class="card prophet"><img class="scene" src="./assets/prophets/${r.art}.svg" alt="${r.alt}" width="800" height="320"><h2>${r.title}</h2><p>${r.intro}</p><details class="riddle"><summary>للّي حابب يقرا أكتر</summary><p>${r.more}</p></details><div class="lesson"><b>سؤال نتكلم فيه سوا</b><p>${r.question}</p></div><p class="smallnote">حكاية مبسطة، مش نصّ الآيات. الرسمة رمزية.</p><div class="cites">${r.refs.map(([s,a,b])=>`<a href="${ayahLink(s,a)}">${label(c,s,a,b)}</a>`).join('')}${external('https://tanzil.net/download/','النص القرآني: مشروع تنزيل')}</div><div class="pagination">${ix>0?pill(`#prophets/${ix-1}`,`${icon('right','chev')} القصة السابقة`):'<span></span>'}${ix<PROPHETS.length-1?pill(`#prophets/${ix+1}`,`القصة التالية ${icon('arrow','chev')}`):''}</div></article>`)}
+ async function prophets(v,part){
+  const top=subhead('star','قصص الأنبياء','حكايات طويلة من القرآن، تُقرأ بصوت واحد. مفيش تصوير لأي نبي في الرسومات.','lilac');
+  let P;try{P=(await import('./prophets-content.js')).PROPHETS}catch{return narrow(`${top}<p class="msg">تعذّر فتح القصص. جرّب تحديث الصفحة.</p>`)}
+  const ix=v===undefined||v===''?null:Number(v);
+  if(ix===null||!P[ix])return narrow(`${top}<p class="smallnote">كل حكاية مبنية على آيات القرآن وأحاديث الصحيح، وفي آخر كل جزء مراجعه. الحكايات الطويلة مقسومة أجزاء، تقدر تقراها في كام جلسة.</p><div class="prophet-grid">${P.map((r,i)=>`<a href="#prophets/${i}" class="card prophet-tile"><img class="scene" src="./assets/prophets/${r.art}.svg" alt="${esc(r.alt)}" width="800" height="320" loading="lazy"><div class="row"><h2>${esc(r.title)}</h2>${icon('arrow','chev')}</div><small class="smallnote">${esc(r.kind)} · ${r.parts.length>1?`${N(r.parts.length)} أجزاء · ${N(r.minutes)} دقائق للجزء`:`${N(r.minutes)} دقائق`}</small><p class="story-intro">${esc(r.intro)}</p></a>`).join('')}</div>`);
+  const r=P[ix];
+  const k=Math.max(0,Math.min(r.parts.length-1,Number(part)||0));
+  const pt=r.parts[k];
+  let c=null;try{c=await getCatalog()}catch{}
+  const sname=n=>c&&c[n-1]?c[n-1].name:'';
+  const refLabel=(s,a,b)=>a?`${sname(s)} · ${N(a)}${b&&b!==a?` إلى ${N(b)}`:''}`:sname(s);
+  const refLink=([s,a,b])=>a?`<a href="${ayahLink(s,a)}">${esc(refLabel(s,a,b))}</a>`:`<a href="${ayahLink(s,1)}">${esc(sname(s))}</a>`;
+  const ranges=pt.refs.reduce((acc,r)=>{const l=acc[acc.length-1];if(l&&l[0]===r[0]&&l[2]+1===r[1])l[2]=r[1];else acc.push([r[0],r[1],r[1]]);return acc},[]);
+  const body=pt.b.map(blk=>{
+    if(blk.h)return `<h3>${esc(blk.h)}</h3>`;
+    if(blk.q){
+      const foot=blk.src?esc(blk.src):(blk.ref?`<a href="${ayahLink(blk.ref[0],blk.ref[1]||1)}">${esc(refLabel(blk.ref[0],blk.ref[1]))}</a>`:'');
+      return `<blockquote class="hadith-quote"><p>«${esc(blk.q)}»</p><footer>${foot}</footer></blockquote>`;
+    }
+    return `<p>${esc(blk.p)}</p>`;
+  }).join('');
+  const parts=r.parts.length>1?`<div class="prophet-parts" aria-label="أجزاء الحكاية">${r.parts.map((x,i)=>`<a class="pill${i===k?' primary':''}" href="#prophets/${ix}/${i}" ${i===k?'aria-current="page"':''}>${N(i+1)}</a>`).join('')}</div>`:'';
+  return narrow(`${top}<div class="reader-tools">${pill('#prophets',`${icon('right','chev')} كل القصص`)}</div>
+  <article class="card prophet prophet-reader">
+   <img class="scene" src="./assets/prophets/${r.art}.svg" alt="${esc(r.alt)}" width="800" height="320">
+   <div class="prophet-part-meta"><span class="status-chip">${esc(r.kind)}</span><span class="smallnote">${esc(r.title)}${r.parts.length>1?` · الجزء ${N(k+1)} من ${N(r.parts.length)}`:''} · ${N(r.minutes)} دقائق</span></div>
+   <h2>${esc(pt.h)}</h2>
+   ${k===0?`<p class="story-lead">${esc(r.intro)}</p>`:''}
+   ${parts}
+   ${body}
+   <aside class="lesson"><b>الدرس</b><p>${esc(pt.lesson)}</p></aside>
+   <p class="smallnote">${esc(r.hadith)}</p>
+   <div class="cites prophet-refs">${ranges.map(refLink).join('')}${external('https://tanzil.net/download/','النص القرآني: مشروع تنزيل')}</div>
+   <div class="pagination">${k>0?pill(`#prophets/${ix}/${k-1}`,`${icon('right','chev')} الجزء السابق`):(ix>0?pill(`#prophets/${ix-1}`,`${icon('right','chev')} الحكاية السابقة`):'<span></span>')}${k<r.parts.length-1?pill(`#prophets/${ix}/${k+1}`,`الجزء التالي ${icon('arrow','chev')}`,'primary'):(ix<P.length-1?pill(`#prophets/${ix+1}`,`الحكاية التالية ${icon('arrow','chev')}`,'primary'):pill('#prophets','كل القصص'))}</div>
+  </article>`);
+ }
  return {daily,prophets,dailyCta,prophetsCta,change};
 }

@@ -348,3 +348,17 @@ body.reminder-open{overflow:hidden}
 .voice-pick{display:grid;gap:6px;margin:10px 0}
 .voice-pick label{font-size:12px;font-weight:750;color:var(--muted)}
 .voice-pick select{width:100%;min-height:46px;padding:0 11px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+
+/* قصص الأنبياء الطويلة */
+.prophet-reader h3{font-size:20px;font-weight:800;margin:22px 0 4px;color:var(--green-bright)}
+.prophet-reader p{font-family:'Amiri Quran','Noto Sans Arabic',serif;font-size:20px;line-height:2.1;margin:10px 0}
+.prophet-reader .story-lead{font-family:'Noto Sans Arabic',sans-serif;font-size:18px;line-height:1.9}
+.prophet-reader .hadith-quote p{font-size:19px;line-height:2.05}
+.prophet-part-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.prophet-parts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.prophet-parts .pill{min-width:42px;justify-content:center}
+.prophet-tile .story-intro{font-size:14px;line-height:1.75;margin:2px 0 0}
+.prophet-refs{flex-wrap:wrap;gap:8px}
+@media(max-width:690px){.prophet-reader p{font-size:18px;line-height:2}}
+.prophet-tile{text-align:right}
+.prophet-tile .row{text-align:right}
