@@ -206,13 +206,20 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
   const appNote=window.AtharNative?'<p class="smallnote">الصوت بيتظبط من إعدادات التطبيق نفسه، مش من هنا.</p>':'';
   const used=v?('<p class="smallnote">الصوت المستخدم: '+esc(v.name)+' ('+esc(v.lang)+').</p>')
    :'<p class="smallnote">المتصفح ده مش لاقي صوت عربي. التنبيهات هتشتغل بصوت المتصفح الافتراضي، وممكن النطق يطلع مش مضبوط. لو حصل كده، ثبّتي صوت عربي من إعدادات الجهاز (Google TTS ← العربية).</p>';
-  // كل الأصوات العربية، اللي بيتعرف إنه مذكر الأول
-  const ordered=list.slice().sort((a,b)=>(isMale(b)?1:0)-(isMale(a)?1:0));
+  // كل الأصوات العربية، اللي بيتعرف إنه مذكر الأول، وبعدين ترتيب ثابت:
+  // المصري (arz) قبل باقي اللهجات، والصوت المحلي قبل صوته الشبكة، وبعدين بالاسم.
+  const langRank=v=>{const l=String(v&&v.lang||'').toLowerCase();if(l.includes('arz'))return 0;if(/ar-(xa|eg)/.test(l))return 1;return 2};
+  const ordered=list.slice().sort((a,b)=>
+    (isMale(b)?1:0)-(isMale(a)?1:0)
+    || langRank(a)-langRank(b)
+    || (b.localService?1:0)-(a.localService?1:0)
+    || String(a.name).localeCompare(String(b.name)));
   const picker=(window.AtharNative||!ordered.length)?'':('<div class="voice-pick"><span class="voice-pick-label">الصوت</span>'
    +ordered.map(x=>{const id=x.voiceURI||x.name;const on=v&&(x.voiceURI||x.name)===(v.voiceURI||v.name);return '<div class="voice-row">'
      +'<label><input type="radio" name="voice-pick" value="'+esc(id)+'"'+(on?' checked':'')+' data-voice-pick aria-label="اختيار '+esc(x.name)+'"> <b>'+esc(x.name)+'</b> <small>'+esc(x.lang)+(isMale(x)?' · صوت رجل':'')+'</small></label>'
      +'<button type="button" class="pill soft" data-voice-sample="'+esc(id)+'">اسمعيه</button></div>'}).join('')
-   +'</div>');
+   +'</div>'
+   +'<p class="smallnote">دوسي «اسمعيه» جنب كل صوت واسمعيه، وبعدين اختاري اللي طلعه صوت راجل. اختيارك بيتحفظ ويفضل زي ما هو.</p>');
   const testBtn=window.AtharNative?'':'<div class="row-btns"><button type="button" class="pill" data-voice="test">جرّبي الصوت</button></div>';
   const sound=supported
    ?('<p class="smallnote">'+(cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لحالها.')+'</p>'
