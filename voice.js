@@ -5,7 +5,7 @@ import {computeTimes,loadSettings,PRAYERS} from './prayer.js';
 const KEY='voice';
 const DEFAULTS={dua:true,salawat:true,prayer:true,morning:true,evening:true,screen:true,unlocked:false};
 const SALAWAT='اللهم صل وسلم على نبينا محمد';
-const ADHAN_DUA='اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدا الوسيلة والفضيلة، وابعثه مقاما محمودا الذي وعدته';
+const ADHAN_DUA='اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدا الوسيلة والفضيلة، وابعثه مقاماما محمودا الذي وعدته، إنك لا تخلف الميعاد';
 const SCREEN=[
  {t:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',s:'صحيح البخاري ٦٦٨٢'},
  {t:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',s:'صحيح البخاري ٣٢٩٣'},
@@ -74,6 +74,18 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
   }catch{return false}
  }
  function speak(text){return speakWith(text,arVoice())}
+ // الدعاء بعد الأذان بصوت الشيخ سليمان الشويهي (ملف واحد بس، ومش بيتنزّل غير لما يحتاجه)
+ const DUA_AUDIO='./assets/audio/dua-after-adhan-shuwaish.mp3';
+ let duaEl=null;
+ function playDua(){
+  try{
+   if(!duaEl){duaEl=new Audio(DUA_AUDIO);duaEl.preload='none';duaEl.setAttribute('playsinline','');}
+   try{duaEl.currentTime=0}catch{}
+   const pr=duaEl.play();
+   if(pr&&typeof pr.catch==='function')pr.catch(()=>speak(ADHAN_DUA));
+   return true;
+  }catch{return speak(ADHAN_DUA)}
+ }
 
  function nowTimes(){
   try{
@@ -167,7 +179,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
     const stamp=Date.now();
     if(stamp-adhanSpoken<120000)return;
     adhanSpoken=stamp;
-    if(cfg.dua)speak(ADHAN_DUA);
+    if(cfg.dua)playDua();
    });
    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});
   }
@@ -181,7 +193,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
  function sync(){if(window.AtharNative){stop();return}cfg.unlocked?start():stop()}
 
  const ROWS=[
-  ['dua','الدعاء بعد الأذان','يتقال بصوت بعد ما الأذان يخلص.'],
+  ['dua','الدعاء بعد الأذان','بصوت الشيخ سليمان الشويهي بعد ما الأذان يخلص.'],
   ['salawat','الصلاة على النبي ﷺ كل ٣ ساعات','«اللهم صل وسلم على نبينا محمد».'],
   ['prayer','اقتربت صلاة …','قبل كل صلاة بعشر دقايق، وينطق اسم الصلاة.'],
   ['morning','أذكار الصباح','بعد الفجر بـ٤٥ دقيقة.'],

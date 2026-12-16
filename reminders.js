@@ -177,7 +177,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     return prayerCache;
   }
   function adhanChoice(){const id=st.get('adhan',null);return ADHAN.find(a=>a.id===id)||ADHAN[0]}
-  const DUA_ADHAN='اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ';
+  const DUA_ADHAN='اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ، إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ';
   const SALAWAT_ADHAN='اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ';
   function revealAfterAdhan(){
     const el=document.getElementById('after-adhan');
@@ -215,6 +215,8 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
    <p class="quote">${esc(DUA_ADHAN)}</p>
    <div class="cites"><a href="https://sunnah.com/bukhari:3370" target="_blank" rel="noopener noreferrer">الصلاة: صحيح البخاري ٣٣٧٠</a><a href="https://sunnah.com/bukhari:614" target="_blank" rel="noopener noreferrer">الدعاء: صحيح البخاري ٦١٤</a></div>
    <p class="smallnote">من قالها حين يسمع النداء حلت له شفاعة النبي ﷺ يوم القيامة.</p>
+   <p class="smallnote">الدعاء بعد الأذان — قراءة الشيخ سليمان الشويهي، من حصن المسلم الصوتي. المصدر: IslamHouse.com</p>
+   <p class="smallnote">زيادة «إنك لا تخلف الميعاد» مش في رواية البخاري المشهورة، وجت في بعض النسخ وفي سنن البيهقي، وضعّفها الألباني.</p>
   </div>
   <p class="smallnote">الأذان بيشتغل جوّه التطبيق بس. والتطبيق مقفول بيوصلك تنبيه قبل الصلاة بخمس دقايق.</p>
 </section>`;
