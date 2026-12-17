@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -14,6 +17,7 @@ import android.webkit.ConsoleMessage;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -21,23 +25,35 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-// الغلاف: الموقع نفسه جوه التطبيق، بيتقرأ من داخل الملفات (يعمل بدون إنترنت)،
+// الغلاف: الموقع بيتقرأ من النت (getyawmi.github.io/athar) وهو متصل،
+// ولو مفيش نت بيرجع لنسخة محفوظة جوه التطبيق، فالصفحة عمرها ما تطلع فاضية.
+// الأصول بتتقدّم من أصل https وهمي (appassets.androidplatform.net) عشان الموديولات
+// والتخزين المحلي يشتغلوا عادي، وكل طلب بيتحوّل للنت أو للملفات اللي جوه الـAPK.
 // وفيه جسر صغير بيبعت إعدادات المواقيت للتطبيق عشان يجدول الأذان.
 public class MainActivity extends Activity {
 
     static final String HOST = "appassets.androidplatform.net";
     static final String ORIGIN = "https://" + HOST;
+    static final String SITE = "https://getyawmi.github.io/athar";
+    static final long FRESH_MS = 10 * 60 * 1000L;
     static final int REQ_NOTIF = 1;
     static final int REQ_GEO = 2;
 
     private WebView web;
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
+    private volatile boolean offlineServed = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,6 +77,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AtharNative");
         setContentView(web);
         web.loadUrl(ORIGIN + "/index.html");
+        watchNetwork();
         AdhanScheduler.rescheduleIfStale(this);
         askNotifications();
         handleRoute(getIntent());
@@ -155,26 +172,21 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    // الأصول بتتقدّم من داخل التطبيق على أصل https وهمي، فالموديولات والتخزين المحلي بيشتغلوا عادي.
+    // كل طلب للعنوان الوهمي بيتحوّل هنا: النصوص والكود من النت، والصور والصوت من جوه التطبيق.
     private class AssetClient extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri u = request == null ? null : request.getUrl();
             if (u == null || !HOST.equals(u.getHost())) return null;
-            String path = u.getPath();
-            if (path == null || path.length() == 0 || "/".equals(path)) path = "/index.html";
-            try {
-                InputStream in = getAssets().open("www" + path);
-                Map<String, String> headers = new HashMap<String, String>();
-                headers.put("Access-Control-Allow-Origin", "*");
-                headers.put("Cache-Control", "no-cache");
-                return new WebResourceResponse(mime(path), "utf-8", 200, "OK", headers, in);
-            } catch (IOException e) {
-                Map<String, String> headers = new HashMap<String, String>();
-                headers.put("Access-Control-Allow-Origin", "*");
-                return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
-                        headers, new ByteArrayInputStream("not found".getBytes()));
-            }
+            return serve(u.getPath());
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request == null || !request.isForMainFrame()) return;
+            // المفروض ما نوصلش هنا، لكن لو حصل نعرض نسخة التطبيق بدل شاشة خطأ إنجليزي.
+            offlineServed = true;
+            view.loadUrl(ORIGIN + "/index.html");
         }
 
         @Override
@@ -186,6 +198,183 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
             } catch (Exception ignored) { }
             return true;
+        }
+    }
+
+    private WebResourceResponse serve(String rawPath) {
+        String path = rawPath;
+        if (path == null || path.length() == 0 || "/".equals(path)) path = "/index.html";
+        if (path.indexOf("..") >= 0) path = "/index.html";
+        boolean doc = "/index.html".equals(path);
+        File cached = cacheFile(path);
+
+        if (isMedia(path)) {
+            // الصور والصوت من جوه التطبيق: أسرع وبيشتغل أوفلاين. لو مش موجودة (ملف جديد)، نجيبها من النت.
+            WebResourceResponse apk = asset(path);
+            if (apk != null) return apk;
+            WebResourceResponse net = fromNet(path, cached);
+            if (net != null) return net;
+            return missing();
+        }
+
+        if (!doc && cached.exists() && fresh(cached)) {
+            WebResourceResponse r = fromFile(cached, path);
+            if (r != null) return r;
+        }
+        WebResourceResponse net = fromNet(path, cached);
+        if (net != null) return net;
+        if (cached.exists()) {
+            WebResourceResponse r = fromFile(cached, path);
+            if (r != null) return r;
+        }
+        WebResourceResponse apk = asset(path);
+        if (apk != null) {
+            offlineServed = true;
+            return apk;
+        }
+        return missing();
+    }
+
+    private WebResourceResponse fromNet(String path, File cached) {
+        if (!online()) return null;
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(SITE + path).openConnection();
+            c.setConnectTimeout(4000);
+            c.setReadTimeout(7000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("Accept-Encoding", "identity");
+            if (cached.exists()) c.setIfModifiedSince(cached.lastModified());
+            int code = c.getResponseCode();
+            if (code == 304 && cached.exists()) {
+                cached.setLastModified(System.currentTimeMillis());
+                return fromFile(cached, path);
+            }
+            if (code != 200) return null;
+            File tmp = new File(cached.getPath() + ".part");
+            InputStream in = c.getInputStream();
+            OutputStream out = new FileOutputStream(tmp);
+            try {
+                copy(in, out);
+            } finally {
+                out.close();
+                in.close();
+            }
+            if (tmp.length() <= 0) {
+                tmp.delete();
+                return null;
+            }
+            if (cached.exists() && !cached.delete()) {
+                tmp.delete();
+                return null;
+            }
+            if (!tmp.renameTo(cached)) {
+                tmp.delete();
+                return null;
+            }
+            return fromFile(cached, path);
+        } catch (Exception e) {
+            Log.d("Athar", "net " + path + ": " + e);
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private static void copy(InputStream in, OutputStream out) throws IOException {
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+    }
+
+    private WebResourceResponse fromFile(File f, String path) {
+        try {
+            return response(new FileInputStream(f), path);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private WebResourceResponse asset(String path) {
+        try {
+            return response(getAssets().open("www" + path), path);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private WebResourceResponse response(InputStream in, String path) {
+        Map<String, String> headers = new HashMap<String, String>();
+        headers.put("Access-Control-Allow-Origin", "*");
+        headers.put("Cache-Control", "no-cache");
+        return new WebResourceResponse(mime(path), encoding(path), 200, "OK", headers, in);
+    }
+
+    private static String encoding(String path) {
+        String m = mime(path);
+        if (m.startsWith("text/") || m.contains("json") || m.contains("javascript")
+                || m.contains("xml") || m.contains("svg")) return "utf-8";
+        return null;
+    }
+
+    private WebResourceResponse missing() {
+        Map<String, String> headers = new HashMap<String, String>();
+        headers.put("Access-Control-Allow-Origin", "*");
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
+                headers, new ByteArrayInputStream("not found".getBytes()));
+    }
+
+    private static boolean isMedia(String path) {
+        String p = path.toLowerCase();
+        return p.endsWith(".mp3") || p.endsWith(".jpg") || p.endsWith(".jpeg") || p.endsWith(".png")
+                || p.endsWith(".webp") || p.endsWith(".gif") || p.endsWith(".ico")
+                || p.endsWith(".woff2") || p.endsWith(".woff");
+    }
+
+    private static boolean fresh(File f) {
+        return System.currentTimeMillis() - f.lastModified() < FRESH_MS;
+    }
+
+    private File cacheFile(String path) {
+        String name = path.substring(1).replace('/', '_');
+        File dir = new File(getCacheDir(), "site");
+        if (!dir.exists()) dir.mkdirs();
+        return new File(dir, name);
+    }
+
+    private boolean online() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            Network n = cm.getActiveNetwork();
+            if (n == null) return false;
+            NetworkCapabilities c = cm.getNetworkCapabilities(n);
+            return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    // لما النت يرجع بعد ما فتحنا من ملفات التطبيق، نعيد تحميل الصفحة من النت لوحدنا.
+    private void watchNetwork() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    if (!offlineServed || web == null) return;
+                    offlineServed = false;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (web != null) web.reload();
+                        }
+                    });
+                }
+            });
+        } catch (Exception e) {
+            Log.d("Athar", "watchNetwork: " + e);
         }
     }
 
