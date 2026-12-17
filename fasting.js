@@ -11,34 +11,30 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
  let view={y:now.getFullYear(),m:now.getMonth()};
  const save=()=>st.set(KEY,s);
  const SADAQAT=[
-  {id:'fast',label:'صمت'},
-  {id:'money',label:'تصدقت'},
-  {id:'smile',label:'ابتسمت'},
-  {id:'harm',label:'شلت أذى عن الطريق'},
-  {id:'word',label:'كلمة طيبة'},
-  {id:'fair',label:'عدلت بين اتنين'},
-  {id:'help',label:'عاونت حد في حاجته'}
+  {id:'money',label:'صدقة بالمال',q:'الَّذِينَ يُنفِقُونَ أَمْوَالَهُم بِاللَّيْلِ وَالنَّهَارِ سِرًّا وَعَلَانِيَةً',ref:'البقرة ٢٧٤',url:'https://quran.com/2/274'},
+  {id:'food',label:'أطعمت حد',q:'وَيُطْعِمُونَ الطَّعَامَ عَلَىٰ حُبِّهِ مِسْكِينًا وَيَتِيمًا وَأَسِيرًا',ref:'الإنسان ٨',url:'https://quran.com/76/8'},
+  {id:'water',label:'سقيت حد ميه',q:'وإفراغك من دلوك في دلو أخيك لك صدقة',ref:'الترمذي ١٩٥٦، حسن',url:'https://sunnah.com/tirmidhi:1956'},
+  {id:'smile',label:'ابتسمت في وش أخوك',q:'تبسُّمك في وجه أخيك لك صدقة',ref:'الترمذي ١٩٥٦، حسن',url:'https://sunnah.com/tirmidhi:1956'},
+  {id:'harm',label:'شلت أذى عن الطريق',q:'ويُميط الأذى عن الطريق صدقة',ref:'البخاري ٢٩٨٩، ومسلم ١٩١٤',url:'https://sunnah.com/bukhari:2989'},
+  {id:'word',label:'كلمة طيبة',q:'والكلمة الطيبة صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
+  {id:'fair',label:'عدلت بين اتنين',q:'يعدل بين الاثنين صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
+  {id:'help',label:'عاونت حد في حاجته',q:'ويعين الرجل على دابته فيحمل عليها أو يرفع عليها متاعه صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
+  {id:'dhikr',label:'سبّحت وحمدت',q:'كل تسبيحة صدقة، كل تحميدة صدقة، وكل تهليلة صدقة، وكل تكبيرة صدقة',ref:'مسلم ٧٢٠',url:'https://sunnah.com/muslim:720'}
  ];
  function loadSad(){const raw=st.get(SKEY,null)||{};const log=raw&&typeof raw.log==='object'&&raw.log?raw.log:{};return {log}}
  let sad=loadSad();
  const sadSave=()=>st.set(SKEY,sad);
  const sadList=()=>{const l=sad.log[todayIso()];return Array.isArray(l)?l.filter(id=>SADAQAT.some(x=>x.id===id)):[]};
- const sadDone=id=>id==='fast'?s.log[todayIso()]==='fasted':sadList().includes(id);
+ const sadDone=id=>sadList().includes(id);
  const sadCount=()=>SADAQAT.filter(x=>sadDone(x.id)).length;
- const sadDayCount=k=>{const l=sad.log[k];const n=Array.isArray(l)?l.filter(id=>SADAQAT.some(x=>x.id===id)&&id!=='fast').length:0;return n+(s.log[k]==='fasted'?1:0)};
+ const sadDayCount=k=>{const l=sad.log[k];return Array.isArray(l)?l.filter(id=>SADAQAT.some(x=>x.id===id)).length:0};
  function sadWeek(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=iso(d);const n=sadDayCount(k);out.push(`<div class="sad-day${n?' has':''}"><span>${WEEK[d.getDay()]}</span><b>${N(n)}</b></div>`)}return out.join('')}
  function sadCard(){return `<article class="card" id="sadaqat">
    <div class="row"><h2>الصدقات</h2><span class="smallnote">النهارده ${N(sadCount())} من ${N(SADAQAT.length)}</span></div>
-   <p class="smallnote">عملت إيه النهارده من الصدقات؟ دوسي على اللي عملتيه، وبيتسجّل على الجهاز.</p>
-   <div class="row-btns">${SADAQAT.map(x=>{const on=sadDone(x.id);return `<button type="button" class="pill ${on?'primary':''}" data-sadaqa="${x.id}" aria-pressed="${on}">${on?icon('check','chev'):''}${esc(x.label)}</button>`}).join('')}</div>
+   <p class="smallnote">عملت إيه النهارده من الصدقات؟ دوسي على اللي عملتيه، وبيتسجّل على الجهاز. وجنب كل نوع دليله.</p>
+   <div class="sad-list">${SADAQAT.map(x=>{const on=sadDone(x.id);return `<button type="button" class="sad-item${on?' on':''}" data-sadaqa="${x.id}" aria-pressed="${on}"><span class="sad-tick">${on?icon('check','chev'):''}</span><span class="sad-body"><b>${esc(x.label)}</b><small>«${esc(x.q)}» — ${external(x.url,x.ref)}</small></span></button>`}).join('')}</div>
    <div class="sad-week" aria-label="آخر ٧ أيام">${sadWeek()}</div>
-   <p class="smallnote">آخر ٧ أيام، ورقم كل يوم هو عدد الصدقات المسجّلة فيه.</p>
-   <details class="sad-src"><summary>الأنواع دي جاية من فين؟</summary>
-    <p class="smallnote">«كلُّ معروفٍ صدقة» — ${external('https://sunnah.com/bukhari:6021','صحيح البخاري ٦٠٢١')}.</p>
-    <p class="smallnote">وعن أبي هريرة رضي الله عنه: «يعدل بين الاثنين صدقة، ويعين الرجل على دابته فيحمل عليها أو يرفع عليها متاعه صدقة، والكلمة الطيبة صدقة، وكل خطوة يخطوها إلى الصلاة صدقة، ويميط الأذى عن الطريق صدقة» — ${external('https://sunnah.com/bukhari:2989','صحيح البخاري ٢٩٨٩')}.</p>
-    <p class="smallnote">وعن أبي ذر رضي الله عنه: «تبسُّمك في وجه أخيك لك صدقة» — ${external('https://sunnah.com/tirmidhi:1956','سنن الترمذي ١٩٥٦')}، وقال الترمذي: هذا حديث حسن غريب.</p>
-    <p class="smallnote">والصدقة بالمال داخلة في عموم الصدقة، و«كل معروف صدقة» يعني أي عمل خير بتعمليه بيتحسب صدقة.</p>
-   </details>
+   <p class="smallnote">آخر ٧ أيام، ورقم كل يوم هو عدد الصدقات المسجّلة فيه. الأنواع اللي فوق كلها ثابتة بدليل من القرآن أو حديث صحيح.</p>
   </article>`}
 
  const fasted=()=>Object.values(s.log).filter(v=>v==='fasted').length;
@@ -105,10 +101,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
   if(b.dataset.fastDay){const k=b.dataset.fastDay;if(k>todayIso()){say('ما ينفعش تعلّمي يوم لسه ما جاش.');return true}const cur=s.log[k];const next=cur===undefined?'fasted':cur==='fasted'?'broke':undefined;if(next)s.log[k]=next;else delete s.log[k];save();refresh();return true}
   if(b.dataset.sadaqa){
    const id=b.dataset.sadaqa,t=todayIso();
-   if(id==='fast'){
-    if(s.log[t]==='fasted'){say('الصيام مسجّل فوق في كارت النهارده.');return true}
-    s.log[t]='fasted';save();refresh();say('اتسجّل صيام النهارده.');return true;
-   }
+   if(!SADAQAT.some(x=>x.id===id))return true;
    const list=new Set(sadList());
    if(list.has(id))list.delete(id);else list.add(id);
    if(list.size)sad.log[t]=[...list];else delete sad.log[t];

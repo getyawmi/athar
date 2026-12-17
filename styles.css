@@ -370,9 +370,15 @@ body.reminder-open{overflow:hidden}
 .voice-row b{font-size:14px;font-weight:750}
 .voice-row .pill{min-height:38px;padding:0 12px;font-size:12px;flex:none}
 /* ===== الصدقات في صفحة الصيام ===== */
+.sad-list{display:grid;gap:6px;margin-top:9px}
+.sad-item{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:9px 11px;font:inherit;color:inherit;cursor:pointer;width:100%}
+.sad-item b{display:block;font-size:13.5px;font-weight:750}
+.sad-item small{display:block;font-size:10.5px;color:var(--muted);line-height:1.7;margin-top:1px}
+.sad-item .sad-tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;margin-top:1px;color:transparent}
+.sad-item .sad-tick .ico{width:14px;height:14px}
+.sad-item.on{background:var(--light);border-color:transparent}
+.sad-item.on .sad-tick{background:#235449;border-color:#235449;color:#fff7e5}
 .sad-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
 .sad-day{text-align:center;border:1px solid var(--line);border-radius:10px;padding:5px 2px;font-size:10px;color:var(--muted);background:var(--paper)}
 .sad-day b{display:block;font-size:13px;color:var(--ink);line-height:1.5}
 .sad-day.has{background:var(--light);border-color:transparent}
-.sad-src{margin-top:10px}
-.sad-src summary{cursor:pointer;font-size:12px;color:var(--muted)}
