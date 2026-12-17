@@ -1,6 +1,10 @@
 package com.getyawmi.athar;
 
 import android.Manifest;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.Intent;
@@ -11,10 +15,12 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.provider.Settings;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
 import android.webkit.GeolocationPermissions;
+import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -23,6 +29,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -75,6 +82,16 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new AssetClient());
         web.setWebChromeClient(new Chrome());
         web.addJavascriptInterface(new Bridge(), "AtharNative");
+        web.setDownloadListener(new DownloadListener() {
+            @Override public void onDownloadStart(String url, String userAgent, String disposition, String mime, long size) {
+                saveImage(url);
+            }
+        });
+        try {
+            IntentFilter f = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(savedReceiver, f, Context.RECEIVER_EXPORTED);
+            else registerReceiver(savedReceiver, f);
+        } catch (Exception e) { Log.d("Athar", "dl receiver: " + e); }
         setContentView(web);
         web.loadUrl(ORIGIN + "/index.html");
         watchNetwork();
@@ -165,6 +182,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { unregisterReceiver(savedReceiver); } catch (Exception ignored) { }
         if (web != null) {
             web.destroy();
             web = null;
@@ -416,6 +434,40 @@ public class MainActivity extends Activity {
         }
     }
 
+    // لما الصورة تخلص تحميل، نقولها اتحفظت فين
+    private final BroadcastReceiver savedReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (i != null && DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(i.getAction())) {
+                Toast.makeText(MainActivity.this, "اتحفظت الصورة في مجلد التنزيلات", Toast.LENGTH_LONG).show();
+            }
+        }
+    };
+
+    // حفظ صورة من مكتبة الصور في التنزيلات مباشرة
+    private void saveImage(String url) {
+        if (url == null || url.length() == 0) return;
+        try {
+            String name = url.substring(url.lastIndexOf('/') + 1);
+            int q = name.indexOf('?');
+            if (q > 0) name = name.substring(0, q);
+            if (name.length() == 0) name = "athar.jpg";
+            if (!name.contains(".")) name = name + ".jpg";
+            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+            r.setTitle("أثر — " + name);
+            r.setDescription("صورة من أثر");
+            r.setMimeType("image/jpeg");
+            r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Athar/" + name);
+            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (dm == null) throw new IllegalStateException("no dm");
+            dm.enqueue(r);
+            Toast.makeText(this, "بيتم حفظ الصورة…", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Log.d("Athar", "save: " + e);
+            Toast.makeText(this, "مش قدرنا نحفظ الصورة، جرّب من المتصفح.", Toast.LENGTH_LONG).show();
+        }
+    }
+
     // الجسر اللي الموقع بينده عليه
     private class Bridge {
         @JavascriptInterface
@@ -445,6 +497,14 @@ public class MainActivity extends Activity {
             }
             NotificationManager m = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             return m != null && m.areNotificationsEnabled();
+        }
+
+        @JavascriptInterface
+        public void saveImage(String url) {
+            final String u = url;
+            runOnUiThread(new Runnable() {
+                @Override public void run() { MainActivity.this.saveImage(u); }
+            });
         }
 
         @JavascriptInterface

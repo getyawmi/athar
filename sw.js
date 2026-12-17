@@ -1,4 +1,4 @@
-const CACHE='layali-static-v41';
+const CACHE='layali-static-v42';
 const RUNTIME='layali-runtime-v1';
 const files=['./','./index.html','./styles.css','./assets/fonts.css','./app.js','./content.js','./clock.js','./prayer.js','./prayerui.js','./journey.js','./journey-content.js','./extras.js','./extras-content.js','./reminders.js','./push.js','./native.js','./manifest.webmanifest','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/icon-maskable-512.png','./assets/apple-touch-icon.png','./assets/night.svg','./assets/amiri-arabic.woff2','./assets/amiri-latin.woff2','./assets/noto-ui.woff2','./assets/art/hero.jpg','./assets/og-image.jpg'];
 const staticUrls=new Set(files.map(path=>new URL(path,self.registration.scope).href));

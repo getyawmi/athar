@@ -396,3 +396,11 @@ body.reminder-open{overflow:hidden}
 .share-actions{justify-content:center;width:100%}
 .share-actions .pill{flex:1;max-width:190px}
 .share-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:12px}
+.share-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-top:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.share-filters::-webkit-scrollbar{display:none}
+.share-chip{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:100px;padding:7px 13px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.share-chip b{font-size:10.5px;font-weight:600;color:var(--muted)}
+.share-chip.on{background:#235449;border-color:#235449;color:#fff7e5}
+.share-chip.on b{color:#cfe0d4}
+.share-alt{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px;width:100%}
+.share-alt[hidden]{display:none}
