@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+const r={};
+try{
+ const m=await import('/share-content.js');
+ r.total=m.SHARE.length;
+ r.cats=m.CATS.map(c=>c[0]+':'+m.SHARE.filter(x=>c[0]==='all'||x.cat===c[0]).length);
+}catch(e){r.err=String(e)}
+document.title=JSON.stringify(r);
+</script>

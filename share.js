@@ -30,7 +30,7 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
   const next=idx<list.length-1?`<a class="pill soft" href="#gallery/${c}/${idx+1}">اللي بعدها ${icon('arrow','chev')}</a>`:'<span></span>';
   const save=native
    ?`<button type="button" class="pill primary" data-save="${s.id}">حفظ في الجهاز</button>`
-   :`<a class="pill primary" href="${file(s.id)}" download="athar-${s.id}.jpg">حفظ في الجهاز</a>`;
+   :`<a class="pill primary" href="${file(s.id)}" download="athar-${s.id}.jpg" data-dl="${s.id}">حفظ في الجهاز</a>`;
   return narrow(`${subhead('lamp','صور تشاركها','كل صورة بمصدرها. حمّلها أو شاركها.','gold')}
   <article class="share-view">
    <img class="share-full" src="${file(s.id)}" alt="${esc(s.text)}" width="1080" height="1920" decoding="async">
@@ -55,6 +55,30 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
   if(v===undefined)return grid('all');
   if(isCat(v))return w===undefined?grid(v):detail(v,w);
   return grid('all');
+ }
+
+ // حفظ الصورة في المتصفح: بنجيب الصورة كـblob وننزّلها بزرار تحميل، ولو فشل بنفتحها ونقول لها تحفظها
+ if(!native){
+  (document.getElementById('view')||document.body).addEventListener('click',async e=>{
+   const a=e.target.closest('a[data-dl]');
+   if(!a)return;
+   e.preventDefault();
+   const id=a.dataset.dl;
+   try{
+    const r=await fetch(file(id),{cache:'force-cache'});
+    if(!r.ok)throw new Error('fetch');
+    const b=await r.blob();
+    const u=URL.createObjectURL(b);
+    const t=document.createElement('a');
+    t.href=u;t.download=`athar-${id}.jpg`;t.rel='noopener';
+    document.body.appendChild(t);t.click();t.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),15000);
+    say('الصورة اتنزّلت في مجلد التنزيلات.');
+   }catch(err){
+    window.open(file(id),'_blank','noopener');
+    say('لو مفيش تحميل تلقائي، اضغط مطوّل على الصورة واختار «حفظ الصورة».');
+   }
+  });
  }
 
  async function doShare(id){
