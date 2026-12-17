@@ -233,3 +233,15 @@ layer.addEventListener('change',e=>R.change(e));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')R.close()});
 window.addEventListener('hashchange',()=>render({focus:true}));applyTheme();render();startClock();need('reminders').then(()=>R.init()).catch(()=>{});if(st.get('voice',{}).unlocked)need('voice').then(()=>VOICE.sync()).catch(()=>{});
 if('serviceWorker' in navigator&&!window.AtharNative){const hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!window.__swReloaded){window.__swReloaded=1;location.reload()}});navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{if(!navigator.serviceWorker.controller){await new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error('SW control')),15000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);res()},{once:true});if(navigator.serviceWorker.controller){clearTimeout(timer);res()}})}const hit=await caches.match(new URL('./index.html',location.href));updateOffline(hit?'ready':'failed')}).catch(()=>updateOffline('failed'))}else updateOffline(window.AtharNative?'ready':'failed');
+/* عدّاد الزوار: طلب واحد بعد ما الصفحة تفتح. من غير كوكيز ولا أي حاجة تتخزن على جهاز الزائر. */
+const STATS_URL='https://script.google.com/macros/s/AKfycbzJmMT6-foHW62g7du5v1PH16iKfDvdC3cO-orN5IhJCmZ_dpSZuJeFnV3fK0vr2cY5/exec';
+function countVisit(){try{
+ if(navigator.onLine===false)return;
+ let src='';try{src=document.referrer?new URL(document.referrer).hostname:''}catch{}
+ let utm='';try{utm=new URLSearchParams(location.search).get('utm_source')||''}catch{}
+ const path=(location.hash||'#home').replace(/^#/,'').split('/')[0].replace(/[^a-zA-Z0-9_-]/g,'').slice(0,20)||'home';
+ const body=JSON.stringify({p:path,s:String(src).slice(0,80),u:String(utm).slice(0,16),a:window.AtharNative?1:0});
+ if(navigator.sendBeacon){navigator.sendBeacon(STATS_URL,new Blob([body],{type:'text/plain;charset=UTF-8'}));return}
+ fetch(STATS_URL,{method:'POST',body:body,mode:'no-cors',keepalive:true}).catch(()=>{});
+}catch{}}
+if(document.readyState==='complete')setTimeout(countVisit,900);else window.addEventListener('load',()=>setTimeout(countVisit,900));
