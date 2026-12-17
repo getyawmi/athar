@@ -27,7 +27,7 @@ SITE="$(cd "$HERE/.." && pwd)"
 if [ -f "$SITE/app.js" ]; then
   rm -rf "$HERE/assets/www"
   mkdir -p "$HERE/assets/www"
-  ( cd "$SITE" && tar -cf - --exclude=.git --exclude=android --exclude=.github . ) \
+  ( cd "$SITE" && tar -cf - --exclude=.git --exclude=android --exclude=.github --exclude=assets/share . ) \
     | ( cd "$HERE/assets/www" && tar -xf - )
 fi
 
