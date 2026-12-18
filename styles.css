@@ -404,3 +404,4 @@ body.reminder-open{overflow:hidden}
 .share-chip.on b{color:#cfe0d4}
 .share-alt{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px;width:100%}
 .share-alt[hidden]{display:none}
+.hero-alt{margin-top:13px;font-size:13px;font-weight:650;position:relative;z-index:1}.hero-alt a{color:#f0ce97;text-underline-offset:4px}
