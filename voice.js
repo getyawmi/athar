@@ -236,7 +236,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
  }
  function change(el){
   const k=el.dataset.voice;
-  if(!k||!Object.hasOwn(DEFAULTS,k))return false;
+  if(!k||!Object.prototype.hasOwnProperty.call(DEFAULTS,k))return false;
   cfg[k]=!!el.checked;save();
   if(cfg.unlocked)start();
   planPrayer();planAdhkar();planSalawat();planScreen();
