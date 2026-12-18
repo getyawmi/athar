@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8f3e8">
 <title>ثبّت أثر</title>
-<meta name="description" content="ثبّت تطبيق أثر على أندرويد أو آيفون في خطوتين، أو نزّل ملف APK للأندرويد.">
+<meta name="description" content="افتح أثر على الموقع، أو ثبّته على أندرويد أو آيفون في خطوتين. وملف APK كخيار متقدم للأندرويد.">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/fonts.css">
@@ -31,23 +31,28 @@ h1{font-family:'Amiri Quran',serif;font-size:42px;line-height:1.3;font-weight:40
 .copy{margin-top:10px;min-height:44px;width:100%;border-radius:12px;border:1px solid #e0c795;background:#fffaf0;
       color:#7a5416;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
 section{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px}
+section.main{border-color:#d9cdb0;box-shadow:0 10px 26px #193b3310}
 .head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .head .ico{width:38px;height:38px;border-radius:12px;background:var(--light);display:grid;place-items:center;flex:none;color:var(--green)}
 .head .ico svg{width:21px;height:21px}
-h2{font-size:18px;font-weight:800;line-height:1.4}
-.tag{font-size:10.5px;font-weight:750;color:#7a5416;background:#f6ead2;border:1px solid #ecd6ac;
+h2{font-size:19px;font-weight:800;line-height:1.4}
+.tag{font-size:10.5px;font-weight:750;color:#2f6b4d;background:#e3efe4;border:1px solid #c9dfcd;
      border-radius:100px;padding:1px 8px;margin-inline-start:auto;flex:none}
 .sub{color:var(--muted);font-size:13px;margin:2px 0 12px}
-.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:58px;
-     border-radius:15px;text-decoration:none;font-size:17px;font-weight:800;
-     background:var(--green);color:#fff7e5;border:1px solid var(--green);
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:68px;
+     border-radius:17px;text-decoration:none;font-size:20px;font-weight:800;
+     background:var(--green);color:#fff7e5;border:1px solid var(--green);box-shadow:0 12px 24px #193b331f;
      -webkit-tap-highlight-color:transparent}
-.btn svg{width:21px;height:21px;flex:none}
-.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:15.5px;min-height:52px;font-weight:750}
-ol{list-style:none;display:grid;gap:8px;margin-top:13px}
-ol li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:14.5px;line-height:1.7}
-ol li i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--light);
-        color:var(--green);font-style:normal;font-weight:800;font-size:13px;margin-top:2px}
+.btn svg{width:23px;height:23px;flex:none}
+.btn:active{transform:translateY(1px)}
+.paths{display:grid;gap:12px;margin-top:16px}
+.path{border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:var(--bg)}
+.path h3{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.path h3 svg{width:17px;height:17px;flex:none;color:var(--green)}
+ol{list-style:none;display:grid;gap:7px}
+ol li{display:grid;grid-template-columns:26px 1fr;gap:9px;align-items:start;font-size:14px;line-height:1.65}
+ol li i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--light);
+        color:var(--green);font-style:normal;font-weight:800;font-size:12.5px;margin-top:2px}
 ol li b{font-weight:800}
 details.apk{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
 details.apk summary{cursor:pointer;font-weight:800;font-size:15px;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}
@@ -64,10 +69,9 @@ details.apk .body{padding-top:12px}
 h3{font-size:15.5px;font-weight:800;margin-bottom:8px}
 .works{list-style:none;display:grid;gap:9px}
 .works li{display:grid;grid-template-columns:20px 1fr;gap:9px;font-size:14px;line-height:1.7}
-.works li em{font-style:normal;font-weight:800}
+.works li span.m{font-weight:800}
 .works .ok{color:#2f7a54}
 .works .part{color:#a4701f}
-.works li span.m{font-weight:800}
 .foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;
       gap:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
 .foot a{color:var(--green);text-underline-offset:4px}
@@ -82,7 +86,7 @@ h3{font-size:15.5px;font-weight:800;margin-bottom:8px}
   </div>
 
   <h1>ثبّت أثر على تليفونك</h1>
-  <p class="lead">بيشتغل على أندرويد وآيفون من المتصفح. التثبيت بيخليك تفتحه من الشاشة الرئيسية زي أي تطبيق.</p>
+  <p class="lead">أثر بيشتغل من المتصفح على أندرويد وآيفون. افتحه على طول، أو ثبّته على الشاشة الرئيسية زي أي تطبيق.</p>
 
   <div id="inapp" class="note warn" hidden>
     <div class="in">
@@ -95,46 +99,48 @@ h3{font-size:15.5px;font-weight:800;margin-bottom:8px}
     <button class="copy" id="copy" type="button">انسخ اللينك عشان تلصقه في كروم أو سفاري</button>
   </div>
 
-  <section>
+  <section class="main">
     <div class="head">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M7 9 5 4"/><path d="M17 9l2-5"/><path d="M10 13v3"/><path d="M14 13v3"/></svg></span>
-      <h2>على أندرويد</h2>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3z"/></svg></span>
+      <h2>افتح أثر على الموقع</h2>
       <span class="tag">الأسهل</span>
     </div>
-    <p class="sub">من كروم، من غير أي ملف.</p>
+    <p class="sub">من غير أي ملف، وبيشتغل على أندرويد وآيفون.</p>
     <a class="btn" href="../">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
-      افتح الموقع وثبّته
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+      افتح الموقع
     </a>
-    <ol>
-      <li><i>١</i><span><b>افتح اللينك في كروم.</b> لو جالك على فيسبوك أو واتساب، اضغط النقط التلاتة فوق ⋮ واختار «افتح في المتصفح».</span></li>
-      <li><i>٢</i><span><b>من قائمة كروم ⋮ اختار «تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</span></li>
-      <li><i>٣</i><span><b>اضغط «تثبيت».</b> أيقونة أثر هتظهر مع تطبيقاتك، وهتفتح على طول من غير شريط المتصفح.</span></li>
-    </ol>
-  </section>
 
-  <section>
-    <div class="head">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5c0 1.4-1.1 2.5-2.5 2.5S11 4.9 11 3.5"/><path d="M12 3.5c3 0 5.5 2.5 5.5 5.5v6.5a5.5 5.5 0 0 1-11 0V9c0-3 2.5-5.5 5.5-5.5z"/><path d="M6.5 15.5h11"/></svg></span>
-      <h2>على آيفون</h2>
+    <div class="paths">
+      <div class="path">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M7 9 5 4"/><path d="M17 9l2-5"/><path d="M10 13v3"/><path d="M14 13v3"/></svg>تثبيت على أندرويد (كروم)</h3>
+        <ol>
+          <li><i>١</i><span><b>افتح اللينك في كروم.</b> لو جالك على فيسبوك أو واتساب، اضغط ⋮ واختار «افتح في المتصفح».</span></li>
+          <li><i>٢</i><span><b>من قائمة كروم ⋮ اختار «تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</span></li>
+          <li><i>٣</i><span><b>اضغط «تثبيت».</b> أيقونة أثر هتظهر مع تطبيقاتك.</span></li>
+        </ol>
+      </div>
+      <div class="path">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 19.5h2"/></svg>تثبيت على آيفون (سفاري)</h3>
+        <ol>
+          <li><i>١</i><span><b>افتح اللينك في سفاري.</b> لو جالك على فيسبوك أو واتساب، اضغط «⋯» واختار «فتح في سفاري».</span></li>
+          <li><i>٢</i><span><b>اضغط زرار المشاركة</b> تحت في النص (مربع بسهم لفوق).</span></li>
+          <li><i>٣</i><span><b>اختار «إضافة إلى الشاشة الرئيسية»</b> وبعدها «إضافة».</span></li>
+        </ol>
+      </div>
     </div>
-    <p class="sub">من سفاري، من غير أي ملف.</p>
-    <a class="btn alt" href="../">افتح الموقع في سفاري</a>
-    <ol>
-      <li><i>١</i><span><b>افتح اللينك في سفاري.</b> لو جالك على فيسبوك أو واتساب، اضغط «⋯» فوق واختار «فتح في سفاري».</span></li>
-      <li><i>٢</i><span><b>اضغط زرار المشاركة</b> تحت في النص (مربع بسهم لفوق).</span></li>
-      <li><i>٣</i><span><b>اختار «إضافة إلى الشاشة الرئيسية»</b> وبعدها «إضافة». أيقونة أثر هتظهر مع تطبيقاتك.</span></li>
-    </ol>
   </section>
 
   <details class="apk">
     <summary>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
-      نسخة APK — لأندرويد بس (خيار متقدم)
+      أو نزّل ملف APK — لأندرويد بس
       <svg class="chev" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
     <div class="body">
-      <p class="sub">ملف التطبيق اللي بيتثبّت على الجهاز مباشرة. مش محتاجه إلا لو التثبيت من المتصفح مش راضي يشتغل عندك.</p>
+      <div class="note warn" style="margin-bottom:12px">
+        <p><b>خيار تاني، مش لازم.</b> التثبيت من برّه جوجل بلاي بيتطلب خطوات زيادة، وجوجل بتحذّر منه.</p>
+      </div>
       <!-- ══ تحديث النسخة: غيّر الـhref والـdata-version هنا وبس ══ -->
       <a id="dl" class="apkbtn"
          href="https://github.com/getyawmi/athar/releases/download/v2.7/athar-2.7.apk"
@@ -145,9 +151,10 @@ h3{font-size:15.5px;font-weight:800;margin-bottom:8px}
       <p class="meta">أندرويد · الإصدار <b id="ver">2.7</b> · حجم الملف <b id="size">١٣ ميجا</b></p>
       <ol>
         <li><i>١</i><span><b>نزّل الملف في كروم.</b> لو ظهر تحذير على نوع الملف، اختار «تنزيل على أي حال».</span></li>
-        <li><i>٢</i><span><b>اسمح بالتثبيت من المصدر ده.</b> لما تضغط على الملف، الموبايل هيقولك إن التثبيت من المصدر ده مش مسموح — اضغط «الإعدادات» وفعّل السماح لكروم، وبعدها ارجع وثبّت.</span></li>
-        <li><i>٣</i><span><b>ثبّت.</b> لو ظهر تحذير بلاي بروتكت، اضغط «تثبيت على أي حال» — التطبيق مش على المتجر، وده طبيعي.</span></li>
+        <li><i>٢</i><span><b>اسمح بالتثبيت من المصدر ده.</b> اضغط «الإعدادات» وفعّل السماح لكروم، وبعدها ارجع وثبّت.</span></li>
+        <li><i>٣</i><span><b>لو ظهرت رسالة Play Protect:</b> دوس «مزيد من التفاصيل» وبعدها «تثبيت على أي حال». ولو الخيار مش موجود، يبقى التثبيت مقفول على الجهاز ده.</span></li>
       </ol>
+      <p class="small" style="margin-top:11px;font-size:13px;color:var(--muted)">الرسالة دي بتظهر مع أي تطبيق مش منزّل من جوجل بلاي، مش مشكلة في أثر نفسه. الحل النهائي إن التطبيق ينشر على جوجل بلاي.</p>
       <p class="raw" id="raw">https://github.com/getyawmi/athar/releases/download/v2.7/athar-2.7.apk</p>
     </div>
   </details>
