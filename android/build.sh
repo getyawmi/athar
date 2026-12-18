@@ -17,6 +17,9 @@ APK_NAME="athar-${VERSION_NAME:-$MANIFEST_VERSION_NAME}.apk"
 VER_FLAGS=()
 if [ -n "$VERSION_CODE" ]; then VER_FLAGS+=(--version-code "$VERSION_CODE"); fi
 if [ -n "$VERSION_NAME" ]; then VER_FLAGS+=(--version-name "$VERSION_NAME"); fi
+# من غير --replace-version، aapt2 بيحقن الرقم بس لو المانيفست مش محدد نسخة
+REPLACE_FLAGS=()
+if [ ${#VER_FLAGS[@]} -gt 0 ]; then REPLACE_FLAGS+=(--replace-version); fi
 KEYSTORE="${KEYSTORE:-}"
 KS_PASS="${KS_PASS:-}"
 KS_ALIAS="${KS_ALIAS:-athar}"
@@ -47,6 +50,7 @@ echo "== 3/7 aapt2 link"
   --java "$OUT/gen" \
   --min-sdk-version 26 --target-sdk-version "$TARGET_SDK" \
   ${VER_FLAGS[@]+"${VER_FLAGS[@]}"} \
+  ${REPLACE_FLAGS[@]+"${REPLACE_FLAGS[@]}"} \
   --auto-add-overlay
 
 echo "== 4/7 javac"

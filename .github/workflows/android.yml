@@ -6,6 +6,15 @@ on:
     branches: [main]
     paths: ['android/**', '.github/workflows/android.yml', '*.js', 'index.html', 'styles.css', 'assets/**']
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'اسم النسخة اللي يظهر (فاضي = من المانيفست)'
+        required: false
+        default: ''
+      version_code:
+        description: 'رقم النسخة الداخلي (فاضي = من المانيفست)'
+        required: false
+        default: ''
   release:
     types: [published]
 
@@ -51,6 +60,8 @@ jobs:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           EXPECT_CERT_SHA256: "BF:A7:FA"
+          VERSION_NAME: ${{ github.event.inputs.version_name }}
+          VERSION_CODE: ${{ github.event.inputs.version_code }}
         run: |
           chmod +x android/build.sh
           android/build.sh

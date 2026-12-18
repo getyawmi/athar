@@ -100,6 +100,8 @@ public class MainActivity extends Activity {
         handleRoute(getIntent());
         if (isSettingsShortcut(getIntent())) startActivity(new Intent(this, SettingsActivity.class));
         voiceHintOnce();
+        // فحص خفيف في الخلفية: لو فيه نسخة أحدث بيعرض تنبيه، ولو مفيش نت بيسكت
+        UpdateCheck.check(this);
     }
 
     @Override
