@@ -6,7 +6,8 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/tmp/sdk}}"
 BUILD_TOOLS="${BUILD_TOOLS:-$SDK/android-14}"
-PLATFORM_JAR="${PLATFORM_JAR:-$SDK/android-34-ext12/android.jar}"
+TARGET_SDK="${TARGET_SDK:-36}"
+PLATFORM_JAR="${PLATFORM_JAR:-$SDK/android-${TARGET_SDK}/android.jar}"
 if [ -n "${JAVA_HOME:-}" ]; then PATH="$JAVA_HOME/bin:$PATH"; fi
 VERSION_CODE="${VERSION_CODE:-}"
 VERSION_NAME="${VERSION_NAME:-}"
@@ -44,7 +45,7 @@ echo "== 3/7 aapt2 link"
   -R "$OUT/res.zip" \
   -A "$HERE/assets" \
   --java "$OUT/gen" \
-  --min-sdk-version 26 --target-sdk-version 34 \
+  --min-sdk-version 26 --target-sdk-version "$TARGET_SDK" \
   ${VER_FLAGS[@]+"${VER_FLAGS[@]}"} \
   --auto-add-overlay
 
