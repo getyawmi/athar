@@ -97,6 +97,37 @@ function quranSura(S,s,a,pages,opener){
  <div class="card reader">${S.v.map((raw,i)=>{const basmala=raw.split(' ',4).join(' ');const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separated=i===0&&s!==1&&s!==9&&bare(basmala)===bare(opener)&&raw.length>basmala.length+1;const n=i+1;return `${separated?`<p class="verse">${esc(basmala)}</p>`:''}<div class="verse-row" id="ayah-${n}"><p class="verse">${esc(separated?raw.slice(basmala.length+1):raw)} <span class="verse-index" aria-label="آية ${N(n)}">${N(n)}</span></p><button class="mark" type="button" data-mark="${s}:${n}" aria-label="علامة عند الآية ${N(n)}" aria-pressed="${bookmark?.s===s&&bookmark?.a===n&&bookmark?.m!=='page'}">${icon('mark','chev')}</button></div>`}).join('')}</div>
  <div class="pagination">${s>1?pill(`#quran/${s-1}`,`${icon('right','chev')} السورة السابقة`):'<span></span>'}${s<114?pill(`#quran/${s+1}`,`السورة التالية ${icon('arrow','chev')}`):''}</div>
  <div class="cites">${external(tanzilUrl,'مصدر النص والرخصة: مشروع تنزيل')}</div>`)}
+const tafsirCache=new Map();
+function tafsirFor(n){if(tafsirCache.has(n))return tafsirCache.get(n);const p=fetch(`./assets/tafsir/${p3s(n)}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{tafsirCache.delete(n);throw e});tafsirCache.set(n,p);return p}
+const TAFSIR_NOTE='التفسير: التفسير الميسر — صادر عن مجمع الملك فهد لطباعة المصحف الشريف، عن طريق QuranEnc.com';
+// سطر «تفسير» تحت كل آية: مقفول افتراضيًا، وبيحمّل تفسير السورة مرة واحدة أول ما يتفتح
+function bindTafsir(s){
+ const reader=document.querySelector('#view .card.reader');
+ if(!reader||reader.dataset.tafsirBound)return;
+ reader.dataset.tafsirBound='1';
+ for(const row of reader.querySelectorAll('.verse-row')){
+  const n=Number((row.id||'').replace('ayah-',''));
+  if(!n||row.querySelector('[data-tafsir]'))continue;
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='tafsir-btn';btn.dataset.tafsir=n;btn.setAttribute('aria-expanded','false');btn.textContent='تفسير';
+  const box=document.createElement('div');
+  box.className='tafsir';box.id=`tafsir-${n}`;box.hidden=true;
+  row.appendChild(btn);row.appendChild(box);
+ }
+ const note=document.createElement('p');
+ note.className='smallnote tafsir-note';note.textContent=TAFSIR_NOTE;
+ reader.insertAdjacentElement('afterend',note);
+ reader.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tafsir]');if(!b)return;
+  const n=Number(b.dataset.tafsir);const box=document.getElementById(`tafsir-${n}`);if(!box)return;
+  if(!box.hidden){box.hidden=true;b.setAttribute('aria-expanded','false');return}
+  box.hidden=false;b.setAttribute('aria-expanded','true');
+  if(box.dataset.filled)return;
+  box.textContent='…';
+  try{const d=await tafsirFor(s);box.textContent=d.v[n-1]||'';box.dataset.filled='1'}
+  catch{box.textContent='التفسير محتاج اتصال بالإنترنت أول مرة.'}
+ });
+}
 function quranPageView(c,p){
  const pages=c.pages,cur=pages[p-1],ay=ayahsOf(c,p);
  const opener=c[0].v[0],bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');
@@ -236,6 +267,7 @@ async function render({focus=false}={}){
   if(k!==renderId)return;
   V.innerHTML=html;
   if(route!=='quran'&&A)A.stop();
+  if(route==='quran'&&v!=='p'){const qs=Number(v);if(Number.isInteger(qs)&&qs>=1&&qs<=114)bindTafsir(qs)}
   if(route!=='qibla'&&Q)Q.stop();
   if(pendingSura&&A){A.bind(pendingSura);pendingSura=null}
   startClock();
