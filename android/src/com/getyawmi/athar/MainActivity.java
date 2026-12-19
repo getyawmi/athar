@@ -93,7 +93,23 @@ public class MainActivity extends Activity {
             else registerReceiver(savedReceiver, f);
         } catch (Exception e) { Log.d("Athar", "dl receiver: " + e); }
         setContentView(web);
+        // أحداث مشغّل التلاوة بترجع للصفحة عشان تحدّث حالتها
+        QuranService.setListener(new QuranService.Listener() {
+            @Override public void onQuranEvent(final String kind) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            web.evaluateJavascript(
+                                    "window.__atharQuranEvent&&window.__atharQuranEvent('" + kind + "')", null);
+                        } catch (Exception ignored) { }
+                    }
+                });
+            }
+        });
         web.loadUrl(ORIGIN + "/index.html");
+        web.post(new Runnable() {
+            @Override public void run() { injectQuranShim(); }
+        });
         watchNetwork();
         AdhanScheduler.rescheduleIfStale(this);
         askNotifications();
@@ -140,6 +156,28 @@ public class MainActivity extends Activity {
             b.append(c);
         }
         return b.append('\'').toString();
+    }
+
+    // شيم صغير: بيحوّل تشغيل التلاوة في الصفحة لمشغّل أندرويد، فالصوت بيفضل شغال
+    // والشاشة مقفولة، وأزرار السماعة والإشعار بيتحكموا فيه.
+    static final String QURAN_SHIM =
+            "(function(){\n if(!window.AtharNative||window.__atharQuran)return;\n window.__atharQuran=1;\n var Real=window.Audio, L={}, cur=null, real=null;\n function fire(t){var a=L[t]||[];for(var i=0;i<a.length;i++){try{a[i]({type:t})}catch(e){}}}\n function isQuran(u){return /^https?:\\/\\/everyayah\\.com\\/data\\//.test(u||'')}\n function A(){\n  var s=this;\n  s.preload='none'; s._paused=true; s._src=''; s._q=false; cur=s;\n  s.addEventListener=function(t,f){(L[t]=L[t]||[]).push(f)};\n  s.removeEventListener=function(t,f){var a=L[t]||[];var i=a.indexOf(f);if(i>=0)a.splice(i,1)};\n  s.removeAttribute=function(n){\n   if(n!=='src')return;\n   if(s._q){s._src='';try{AtharNative.quranStop()}catch(e){}}\n   else if(real){try{real.pause();real.removeAttribute('src')}catch(e){}}\n  };\n  s.play=function(){\n   if(!isQuran(s._src)){\n    s._q=false;\n    try{\n     if(!real)real=new Real();\n     real.src=s._src;\n     real.onended=function(){if(typeof s.onended==='function'){try{s.onended()}catch(e){}}fire('ended')};\n     real.onerror=function(){if(typeof s.onerror==='function'){try{s.onerror()}catch(e){}}fire('error')};\n     return real.play();\n    }catch(e){return Promise.resolve()}\n   }\n   s._q=true; s._paused=false;\n   try{AtharNative.quranPlay(s._src||'')}catch(e){}\n   fire('play');\n   try{return Promise.resolve()}catch(e){return null}\n  };\n  s.pause=function(){\n   if(s._q){\n    if(document.hidden)return;                 // الشاشة قفلت؟ سيبها شغالة\n    s._paused=true;\n    try{AtharNative.quranPause()}catch(e){}\n    fire('pause');\n    return;\n   }\n   if(real){try{real.pause()}catch(e){}}\n   s._paused=true;\n   fire('pause');\n  };\n }\n try{\n  Object.defineProperty(A.prototype,'src',{get:function(){return this._src},set:function(v){this._src=v}});\n  Object.defineProperty(A.prototype,'paused',{get:function(){return this._q?this._paused:(real?real.paused:this._paused)}});\n }catch(e){}\n window.Audio=A;\n window.__atharQuranEvent=function(k){\n  if(cur){\n   if(k==='play')cur._paused=false;\n   if(k==='pause'||k==='error')cur._paused=true;\n  }\n  fire(k);\n };\n})();\n";
+
+    private void injectQuranShim() {
+        try { web.evaluateJavascript(QURAN_SHIM, null); } catch (Exception ignored) { }
+    }
+
+    private void startServicePlain(Intent i) {
+        try { startService(i); } catch (Exception e) { Log.d("Athar", "quran service: " + e); }
+    }
+
+    private void startServiceSafe(Intent i) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+            else startService(i);
+        } catch (Exception e) {
+            Log.d("Athar", "quran service: " + e);
+        }
     }
 
     // أول مرة بعد التحديث: نعرّفها إن فيه تنبيهات صوتية جديدة وفين مفاتيحها
@@ -194,6 +232,13 @@ public class MainActivity extends Activity {
 
     // كل طلب للعنوان الوهمي بيتحوّل هنا: النصوص والكود من النت، والصور والصوت من جوه التطبيق.
     private class AssetClient extends WebViewClient {
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            super.onPageFinished(view, url);
+            // لو الصفحة اتبنت قبل الشيم، بنحقنه تاني (الشيم نفسه بيمنع التكرار)
+            injectQuranShim();
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri u = request == null ? null : request.getUrl();
@@ -499,6 +544,33 @@ public class MainActivity extends Activity {
             }
             NotificationManager m = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             return m != null && m.areNotificationsEnabled();
+        }
+
+        @JavascriptInterface
+        public void quranPlay(String url) {
+            Intent i = new Intent(MainActivity.this, QuranService.class);
+            i.setAction(QuranService.ACTION_PLAY);
+            i.putExtra(QuranService.EXTRA_URL, url == null ? "" : url);
+            startServiceSafe(i);
+        }
+
+        @JavascriptInterface
+        public void quranPause() {
+            Intent i = new Intent(MainActivity.this, QuranService.class);
+            i.setAction(QuranService.ACTION_PAUSE);
+            startServicePlain(i);
+        }
+
+        @JavascriptInterface
+        public void quranStop() {
+            Intent i = new Intent(MainActivity.this, QuranService.class);
+            i.setAction(QuranService.ACTION_STOP);
+            startServicePlain(i);
+        }
+
+        @JavascriptInterface
+        public String quranState() {
+            return QuranService.state(MainActivity.this);
         }
 
         @JavascriptInterface
