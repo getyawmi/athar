@@ -7,7 +7,7 @@ if(typeof window!=='undefined')window.addEventListener('beforeinstallprompt',e=>
 export const canInstall=()=>!!deferred;
 export async function promptInstall(){if(!deferred)return 'no';deferred.prompt();const r=await deferred.userChoice;deferred=null;return r&&r.outcome}
 const mb=n=>n<1048576?(Math.round(n/1024)+' كيلوبايت'):((n/1048576).toFixed(1)+' ميجابايت');
-export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getCatalog}){
+export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQuranIndex}){
  let busy=false,progress=0;
  const media=()=>st.get(KEY,null)||{quran:[],adhan:[]};
  const saveMedia=m=>st.set(KEY,m);
@@ -30,7 +30,7 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getCat
   }
  }
  async function quranUrls(){
-  const c=await getCatalog();
+  const c=(await getQuranIndex()).suras;
   const urls=[];
   for(const s of c){ if(s.n>=78){ for(let a=1;a<=s.length;a++) urls.push(`https://everyayah.com/data/Alafasy_128kbps/${String(s.n).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3`) } }
   return urls;

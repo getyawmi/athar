@@ -13,7 +13,7 @@ const BASE='https://everyayah.com/data/';
 const p3=n=>String(n).padStart(3,'0');
 export const ayahUrl=(folder,s,a)=>`${BASE}${folder}/${p3(s)}${p3(a)}.mp3`;
 
-export function audioUI({icon,esc,N,st,say,getCatalog}){
+export function audioUI({icon,esc,N,st,say,getQuranIndex}){
  let el=null, sura=null, reciter=(st.get('audio',{})||{}).reciter||RECITERS[0].id, index=1, playing=false;
  // إعادة المحاولة لما النت يقطع: بنوقف ونحاول تاني بدل ما نعلّق
  let retryTimer=null, retryDelay=0, pendingRetry=false;
@@ -80,7 +80,7 @@ export function audioUI({icon,esc,N,st,say,getCatalog}){
  // null يعني مفيش سورة بالرقم ده، undefined يعني مش عارفين (الكتالوج مش جاهز)
  async function suraAt(n){
   if(!(n>=1&&n<=114))return null;
-  try{const c=await getCatalog();return c&&c[n-1]?c[n-1]:null}catch(e){return undefined}
+  try{const idx=await getQuranIndex();return idx&&idx.suras[n-1]?idx.suras[n-1]:null}catch(e){return undefined}
  }
  function waitForNet(){
   pendingRetry=true;

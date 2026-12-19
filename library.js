@@ -1,6 +1,13 @@
 import {LIBRARY} from './library-content.js';
-import {BOOKS} from './books.js';
-const byId=id=>BOOKS.find(b=>b.id===id);
+import {BOOKS_INDEX} from './books-index.js';
+const byId=id=>BOOKS_INDEX.find(b=>b.id===id);
+// كل كتاب في ملف لوحده، بيتحمّل أول ما تفتحه بس
+const bookCache=new Map();
+function full(b){
+ if(bookCache.has(b.id))return bookCache.get(b.id);
+ const p=import('./books/'+b.id+'.js').then(m=>m.BOOK).catch(e=>{bookCache.delete(b.id);throw e});
+ bookCache.set(b.id,p);return p;
+}
 export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say}){
  const posKey=id=>'book.'+id;
  function position(id){const p=st.get(posKey(id),null);return p&&Number.isInteger(p.s)?p.s:null}
@@ -11,15 +18,16 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
   return `<a class="card book-card" href="#library/book/${b.id}">
    <div class="book-head"><b>${esc(b.title)}</b><small>${esc(b.author)} · ${esc(b.died)}</small></div>
    <p>${esc(b.about)}</p>
-   <div class="cites"><span class="smallnote">${N(b.sections.length)} فصلًا · نص كامل داخل التطبيق</span>${p!==null?`<span class="status-chip">تابع من ${esc(b.sections[p]?.h||'')}</span>`:''}</div>
+   <div class="cites"><span class="smallnote">${N(b.n)} فصلًا · نص كامل داخل التطبيق</span>${p!==null?`<span class="status-chip">تابع من ${esc(b.h[p]||'')}</span>`:''}</div>
   </a>`;
  }
- function page(arg){
+ async function page(arg){
   const parts=(arg||'').split('/');
   if(parts[0]==='book'&&parts[1]){
    const b=byId(parts[1]); if(!b)return page('');
-   if(parts[2]!==undefined)return reader(b,Math.max(0,Math.min(b.sections.length-1,Number(parts[2])||0)));
-   return bookPage(b);
+   const book=await full(b);
+   if(parts[2]!==undefined)return reader(book,Math.max(0,Math.min(book.sections.length-1,Number(parts[2])||0)));
+   return bookPage(book);
   }
   const c=LIBRARY.find(x=>x.id===arg);
   if(c)return narrow(`${subhead(c.icon,c.title,c.desc,c.color)}${pill('#library','كل الأقسام')}<div class="stack">${c.books.map(bookCard).join('')}</div><p class="smallnote">الكتب المنشورة هنا نصوصها كاملة داخل التطبيق، ولا تحتاج اتصالًا بعد أول فتح.${c.id==='hadith'?' وفي الأربعين النووية شرح مبسط لكل حديث.':''}</p>`);

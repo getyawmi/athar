@@ -24,7 +24,7 @@ const external=(url,name)=>esc(name);
 const say=txt=>{$('#announcement').textContent=txt};
 function applyTheme(){const theme=st.get('theme','light');document.documentElement.dataset.theme=theme;const b=$('#theme');b.innerHTML=icon(theme==='dark'?'sun':'moon');b.setAttribute('aria-label',theme==='dark'?'تفعيل الوضع النهاري':'تفعيل الوضع الليلي');document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#132822':'#f8f3e8'}
 $('#theme').addEventListener('click',()=>{if(st.set('theme',document.documentElement.dataset.theme==='dark'?'light':'dark'))applyTheme();else say('لم يتم حفظ التفضيل في هذا المتصفح.')});
-const deps=()=>({icon,swatch,pill,subhead,narrow,esc,N,st,say,render,getCatalog,external});
+const deps=()=>({icon,swatch,pill,subhead,narrow,esc,N,st,say,render,getCatalog,getQuranIndex,getSura,external});
 async function need(...names){
  if(names.includes('journey')&&!X)await need('extras');
  for(const n of names){
@@ -53,6 +53,10 @@ async function need(...names){
 let pendingSura=null;
 function initHome(){return `<section class="hero art"><div class="hero-bg" aria-hidden="true"></div><div class="hero-text"><div class="eyebrow">${icon('star','chev')} رحلة رمضان · ٣٠ يوم</div><h1 tabindex="-1">أثر</h1><p>مش مهم عملت إيه.. المهم سبت إيه وراك</p>${pill('#journey',`ابدأ رحلة رمضان ${icon('arrow','chev')}`)}<div class="hero-alt"><a href="./download/">ثبّت التطبيق على تليفونك</a></div></div></section><div class="home-top">${dateBar()}${P.homeCard()}</div><section aria-labelledby="explore"><div class="section-head"><h2 id="explore">رفيقك في رمضان</h2><p>اختر ما تحب تبدأ بيه</p></div><div class="home-sections"><div class="tiles">${[['quran','القرآن','book','المصحف كاملًا',''],['dhikr','الأذكار','beads','صباح ومساء ونوم','gold'],['prayer','المواقيت','moon','مواقيت الصلاة والأذان','blue'],['khatma','الختمة','mark','٣٠ جزء بينا كلنا','gold'],['library','المكتبة','book','تفسير وحديث وسيرة','lilac'],['tasbih','السبحة','beads','عدّاد الذكر','green'],['qibla','القبلة','moon','اتجاه الكعبة','blue'],['duas','الأدعية','hands','من القرآن والسنة','rose'],['sunnah','السنة','star','أحاديث مختارة','blue'],['kids','للأطفال','lamp','قصص الصحابة وحكايات الطبيعة','lilac'],['gallery','صور تشاركها','lamp','أحاديث وآيات وأذكار وأدعية','gold']].map(([key,title,i,detail,c])=>`<a href="#${key}" class="tile">${swatch(i,c)}<span><b>${title}</b><small>${detail}</small></span><span class="arrow">${icon('arrow','chev')}</span></a>`).join('')}</div></div></section><div class="home-extras">${X.dailyCta()}${X.prophetsCta()}${R.homeCard()}</div>${bookmark?`<div class="tools home-bookmark">${pill(markHref(),`تابع القراءة ${icon('mark','chev')}`)}</div>`:''}`}
 function getCatalog(){if(catalog)return catalog;catalog=Promise.all(['./assets/tanzil-uthmani.txt','./assets/tanzil-metadata.xml'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Quran data');return r.text()})).then(([raw,xml])=>{const d=new DOMParser().parseFromString(xml,'application/xml');const suras=Array.from(d.querySelectorAll('suras > sura'),s=>({n:+s.getAttribute('index'),name:s.getAttribute('name'),length:+s.getAttribute('ayas'),v:[]}));if(suras.length!==114)throw new Error('Quran metadata');let num=0;for(const l of raw.split(/\r?\n/)){const m=/^(\d+)\|(\d+)\|(.+)$/u.exec(l);if(!m)continue;const s=suras[+m[1]-1];if(!s||s.v.length+1!==+m[2])throw new Error('Quran sequence');s.v.push(m[3]);num++}if(num!==6236||suras.some(s=>s.v.length!==s.length))throw new Error('Quran count');suras.pages=Array.from(d.querySelectorAll('pages > page'),p=>({n:+p.getAttribute('index'),s:+p.getAttribute('sura'),a:+p.getAttribute('aya')}));if(suras.pages.length!==604)throw new Error('Quran pages');return suras}).catch(e=>{catalog=null;throw e});return catalog}
+let qIdx=null;const suraCache=new Map();
+const p3s=n=>String(n).padStart(3,'0');
+function getQuranIndex(){if(qIdx)return qIdx;qIdx=fetch('./assets/quran/index.json').then(r=>{if(!r.ok)throw new Error('Quran index');return r.json()}).catch(e=>{qIdx=null;throw e});return qIdx}
+function getSura(n){if(!(n>=1&&n<=114))return Promise.resolve(null);if(suraCache.has(n))return suraCache.get(n);const p=fetch(`./assets/quran/s/${p3s(n)}.json`).then(r=>{if(!r.ok)throw new Error('Quran sura');return r.json()}).catch(e=>{suraCache.delete(n);throw e});suraCache.set(n,p);return p}
 function refText(ref,src){if(!src)return '';return ref[1]?(src.v[`${ref[0]}:${ref[1]}`]||''):(src.full[ref[0]]||'')}
 function counter(k,total){const current=counts[k]??0;return `<div class="counter" data-counter="${k}"><span aria-live="polite">${N(current)} من ${N(total)}</span><div><button type="button" class="reset" data-count="${k}" data-reset="true" aria-label="إعادة العدّ">إعادة</button><button type="button" class="pill primary" data-count="${k}" data-limit="${total}" ${current>=total?'disabled':''}>${current>=total?'تمّ':'+ مرّة'}</button></div></div>`}
 function religious(r,src=null,group=''){return `<article class="card"><h2>${esc(r.title)}</h2>${r.note?`<p class="smallnote">${esc(r.note)}</p>`:''}<div class="quote">${r.text?`<p>${esc(r.text)}</p>`:`<ul>${(r.refs||[]).map(ref=>`<li>${esc(refText(ref,src))}</li>`).join('')}</ul>`}</div>${r.ex?`<div class="explain"><b>شرح مبسط</b><p>${esc(r.ex)}</p></div>`:''}<div class="cites">${(r.sources||[]).map(s=>external(s.url,s.label)).join('')}${r.refs&&src?r.refs.map(ref=>`<a href="#quran/${ref[0]}${ref[1]?`/${ref[1]}`:''}">${esc(src.names[ref[0]]||'')}${ref[1]?` ${N(ref[1])}`:''}</a>`).join('')+external(tanzilUrl,'النص: مشروع تنزيل'):''}</div>${r.count?counter(`${group}-${r.id}`,r.count):''}</article>`}
@@ -68,28 +72,29 @@ function audioResume(c){
 const markHref=()=>bookmark?(bookmark.m==='page'&&bookmark.p?`#quran/p/${bookmark.p}`:`#quran/${bookmark.s}/${bookmark.a}`):'#quran';
 let verses=null;
 function getVerses(){if(verses)return verses;verses=fetch('./assets/verses-used.json').then(r=>{if(!r.ok)throw new Error('verses');return r.json()}).catch(e=>{verses=null;throw e});return verses}
-function pageOf(c,s,a){const pages=c.pages;let lo=0,hi=pages.length-1,ans=1;while(lo<=hi){const m=(lo+hi)>>1;const p=pages[m];if(p.s<s||(p.s===s&&p.a<=a)){ans=p.n;lo=m+1}else hi=m-1}return ans}
+function pageOf(pages,s,a){let lo=0,hi=pages.length-1,ans=1;while(lo<=hi){const m=(lo+hi)>>1;const p=pages[m];if(p.s<s||(p.s===s&&p.a<=a)){ans=p.n;lo=m+1}else hi=m-1}return ans}
 function ayahsOf(c,p){const pages=c.pages,cur=pages[p-1],next=pages[p];const out=[];let s=cur.s,a=cur.a;
  while(s<=114){const sura=c[s-1];if(!sura)break;
   for(let i=a;i<=sura.length;i++){if(next&&s===next.s&&i>=next.a)return out;out.push({s,a:i,text:sura.v[i-1]})}
   s++;a=1;if(next&&s>next.s)break}
  return out}
 function modePills(s,p){return `<div class="row-btns modes"><a class="pill ${s?'':'primary'}" href="#quran/${s||''}">آية آية</a><a class="pill ${s?'primary':''}" href="#quran/p/${p}">صفحة المصحف</a></div>`}
-function quranIndex(c){
- const p=bookmark?(bookmark.m==='page'&&bookmark.p?bookmark.p:pageOf(c,bookmark.s,bookmark.a)):1;
+function quranIndex(idx){
+ const suras=idx.suras,pages=idx.pages;
+ const p=bookmark?(bookmark.m==='page'&&bookmark.p?bookmark.p:pageOf(pages,bookmark.s,bookmark.a)):1;
  return `${subhead('book','القرآن الكريم','المصحف كاملًا بالرسم العثماني، مع علامة للعودة إلى موضع القراءة.')}
  <a class="card cat-card khatma-entry" href="#khatma">${swatch('mark','gold')}<div><b>الختمة</b><small>٣٠ جزء بينا كلنا · احجز جزءك واقراه</small></div>${icon('arrow','chev')}</a>
- <div class="reader-tools">${bookmark?pill(markHref(),`${icon('mark','chev')} تابع ${bookmark.m==='page'?'من صفحة '+N(bookmark.p):'من '+esc(c[bookmark.s-1]?.name??'')+' · '+N(bookmark.a)}`,'soft'):''}${audioResume(c)}</div>
+ <div class="reader-tools">${bookmark?pill(markHref(),`${icon('mark','chev')} تابع ${bookmark.m==='page'?'من صفحة '+N(bookmark.p):'من '+esc(suras[bookmark.s-1]?.name??'')+' · '+N(bookmark.a)}`,'soft'):''}${audioResume(suras)}</div>
  ${modePills('',p)}
  <label class="searchbar">${icon('search')}<input id="surasearch" type="search" aria-label="ابحث عن سورة بالاسم أو الرقم" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"></label>
- <div class="suras" id="suras">${suraList(c)}</div>
+ <div class="suras" id="suras">${suraList(suras)}</div>
  <div class="cites">${external(tanzilUrl,'النص: مشروع تنزيل')}${external(metaUrl,'بيانات السور والأجزاء')}</div>`}
-function quranSura(c,s,a){
- const S=c[s-1];
+function quranSura(S,s,a,pages,opener){
+ 
  return narrow(`${subhead('book',`سورة ${esc(S.name)}`,`${N(S.length)} آية · النص العثماني من مشروع تنزيل`)}${A.bar(S)}
  <div class="reader-tools">${pill('#quran',`${icon('right','chev')} فهرس السور`)}<button class="pill" type="button" data-font="2" aria-label="تكبير نص القرآن">+ تكبير</button><button class="pill" type="button" data-font="-2" aria-label="تصغير نص القرآن">− تصغير</button></div>
- ${modePills(s,pageOf(c,s,a||1))}
- <div class="card reader">${S.v.map((raw,i)=>{const basmala=raw.split(' ',4).join(' ');const opener=c[0].v[0];const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separated=i===0&&s!==1&&s!==9&&bare(basmala)===bare(opener)&&raw.length>basmala.length+1;const n=i+1;return `${separated?`<p class="verse">${esc(basmala)}</p>`:''}<div class="verse-row" id="ayah-${n}"><p class="verse">${esc(separated?raw.slice(basmala.length+1):raw)} <span class="verse-index" aria-label="آية ${N(n)}">${N(n)}</span></p><button class="mark" type="button" data-mark="${s}:${n}" aria-label="علامة عند الآية ${N(n)}" aria-pressed="${bookmark?.s===s&&bookmark?.a===n&&bookmark?.m!=='page'}">${icon('mark','chev')}</button></div>`}).join('')}</div>
+ ${modePills(s,pageOf(pages,s,a||1))}
+ <div class="card reader">${S.v.map((raw,i)=>{const basmala=raw.split(' ',4).join(' ');const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separated=i===0&&s!==1&&s!==9&&bare(basmala)===bare(opener)&&raw.length>basmala.length+1;const n=i+1;return `${separated?`<p class="verse">${esc(basmala)}</p>`:''}<div class="verse-row" id="ayah-${n}"><p class="verse">${esc(separated?raw.slice(basmala.length+1):raw)} <span class="verse-index" aria-label="آية ${N(n)}">${N(n)}</span></p><button class="mark" type="button" data-mark="${s}:${n}" aria-label="علامة عند الآية ${N(n)}" aria-pressed="${bookmark?.s===s&&bookmark?.a===n&&bookmark?.m!=='page'}">${icon('mark','chev')}</button></div>`}).join('')}</div>
  <div class="pagination">${s>1?pill(`#quran/${s-1}`,`${icon('right','chev')} السورة السابقة`):'<span></span>'}${s<114?pill(`#quran/${s+1}`,`السورة التالية ${icon('arrow','chev')}`):''}</div>
  <div class="cites">${external(tanzilUrl,'مصدر النص والرخصة: مشروع تنزيل')}</div>`)}
 function quranPageView(c,p){
@@ -114,12 +119,6 @@ function quranPageView(c,p){
  <div class="pagination">${p>1?pill(`#quran/p/${p-1}`,`${icon('right','chev')} الصفحة السابقة`):'<span></span>'}${p<604?pill(`#quran/p/${p+1}`,`الصفحة التالية ${icon('arrow','chev')}`):''}</div>
  <p class="smallnote">الزر بيحفظ مكانك بالصفحة، وترجع له من فهرس السور في أي وقت.</p>
  <div class="cites">${external(tanzilUrl,'مصدر النص والرخصة: مشروع تنزيل')}</div>`)}
-function quran(c,v,ayah){
- if(v==='p')return quranPageView(c,Math.max(1,Math.min(604,Number(ayah)||1)));
- const s=Number(v);const ok=Number.isInteger(s)&&s>=1&&s<=114;
- if(!ok)return quranIndex(c);
- return quranSura(c,s,Number(ayah));
-}
 function duasPage(src,cat){
  const pills=`<div class="row-btns modes">${[['','الكل'],...DUAS.map(c=>[c.id,c.title])].map(([k,t])=>`<a class="pill ${cat===k?'primary':''}" href="#duas${k?'/'+k:''}">${esc(t)}</a>`).join('')}</div>`;
  const show=cat?DUAS.filter(c=>c.id===cat):DUAS;
@@ -156,7 +155,7 @@ function baqarahPage(){
 async function kids(idx){const stories=STORIES;const top=`${subhead('lamp','للأطفال','قصص الصحابة وحكايات من الطبيعة، للقراءة معًا، وفكرة بسيطة نجربها.','lilac')}${pill('#prophets','قصص الأنبياء','soft')}`;
  if(idx===null){const tile=(s,i)=>`<a class="card story-tile" href="#kids/${i}"><figure class="tile-photo"><img src="./assets/nature/${s.hero.img.src}" alt="${esc(s.hero.img.alt)}" width="1000" height="667" loading="lazy"></figure><div class="tile-body"><b>${esc(s.title)}</b><small>${esc(s.kind)} · ${N(s.minutes)} دقائق قراءة</small><p class="story-intro">${esc(s.intro)}</p><span class="more-link">كمّل قراية ${icon('arrow','chev')}</span></div></a>`;const groups=[['قصص الصحابة','حكايات الصحابة، ونص الحديث المذكور مع كل حكاية.',s=>s.kind.includes('الصحابة')],['حكايات من الطبيعة','من آيات القرآن وحكايات خيالية، بصور من الطبيعة.',s=>!s.kind.includes('الصحابة')]];const secs=groups.map(([title,desc,match])=>{const list=stories.map((s,i)=>[s,i]).filter(([s])=>match(s));return list.length?`<div class="section-head"><h2>${title}</h2><p>${desc}</p></div><div class="story-grid">${list.map(([s,i])=>tile(s,i)).join('')}</div>`:''}).join('');return narrow(`${top}${secs}`)}
  const r=stories[idx];let verses='';
- if(r.refs&&r.refs.length){try{const c=await getCatalog();verses=`<div class="story-verses">${r.refs.map(([s,a])=>`<p class="quote">${esc(c[s-1].v[a-1])} <span class="verse-index">${N(a)}</span></p>`).join('')}</div><div class="cites">${r.refs.map(([s,a])=>`<a href="#quran/${s}/${a}">${esc(c[s-1].name)} · ${N(a)}</a>`).join('')}${external(tanzilUrl,'النص: مشروع تنزيل')}</div>`}catch{verses=''}}
+ if(r.refs&&r.refs.length){try{const c=await Promise.all(r.refs.map(([su])=>getSura(su)));verses=`<div class="story-verses">${r.refs.map(([s,a],i)=>`<p class="quote">${esc(c[i].v[a-1])} <span class="verse-index">${N(a)}</span></p>`).join('')}</div><div class="cites">${r.refs.map(([s,a],i)=>`<a href="#quran/${s}/${a}">${esc(c[i].name)} · ${N(a)}</a>`).join('')}${external(tanzilUrl,'النص: مشروع تنزيل')}</div>`}catch{verses=''}}
  const noCredit=lic=>/public domain|cc0|ملكية عامة/i.test(String(lic||''));
 const creditLine=c=>{if(!c||noCredit(c.license))return '';return `صورة: ${esc(c.who||'')} · ${esc(c.license||'')}`};
 const fig=im=>{const cl=creditLine(im.credit);return `<figure class="story-photo"><img src="./assets/nature/${im.src}" alt="${esc(im.alt)}" width="1000" height="667" loading="lazy"><figcaption>${esc(im.caption)}${cl?`<br><span class="credit">${cl}</span>`:''}</figcaption></figure>`};
@@ -196,7 +195,7 @@ async function render({focus=false}={}){
   if(route==='reminders'){await need('reminders');html=R.page()}
   if(route==='prayer'){await need('prayerui');html=P.page()}
   if(route==='tasbih'){await need('tasbih');html=T.page()}
-  if(route==='library'){await need('library');html=L.page(location.hash.slice(1).split('/').slice(1).join('/'))}
+  if(route==='library'){await need('library');html=await L.page(location.hash.slice(1).split('/').slice(1).join('/'))}
   if(route==='more')html=more();
   if(route==='fasting'){await need('fasting');html=F.page()}
   if(route==='khatma'){await need('khatma');html=await K.page(v)}
@@ -216,12 +215,29 @@ async function render({focus=false}={}){
   if(route==='ruqyah'){await need('ruqyah');const src=await getVerses();html=ruqyahPage(src)}
   if(route==='baqarah'){await need('baqarah');html=baqarahPage()}
   if(route==='voice'){await need('voice');html=VOICE.page()}
-  if(route==='quran'){if(!catalog)V.innerHTML='<p class="msg" role="status">جارٍ فتح المحتوى…</p>';await need('audio');c=await getCatalog();if(k!==renderId)return;html=quran(c,v,ayah);pendingSura=(v!=='p'&&Number(v)>=1&&Number(v)<=114)?Number(v):null}
+  if(route==='quran'){
+   await need('audio');
+   if(v==='p'){
+    c=await getCatalog();if(k!==renderId)return;
+    html=quranPageView(c,Math.max(1,Math.min(604,Number(ayah)||1)));
+   }else{
+    const s=Number(v);
+    if(Number.isInteger(s)&&s>=1&&s<=114){
+     const idx=await getQuranIndex();const S=await getSura(s);
+     if(k!==renderId)return;
+     html=quranSura(S,s,ayah,idx.pages,idx.opener);pendingSura=S;
+    }else{
+     const idx=await getQuranIndex();
+     if(k!==renderId)return;
+     html=quranIndex(idx);
+    }
+   }
+  }
   if(k!==renderId)return;
   V.innerHTML=html;
   if(route!=='quran'&&A)A.stop();
   if(route!=='qibla'&&Q)Q.stop();
-  if(pendingSura&&A){A.bind(c[pendingSura-1]);pendingSura=null}
+  if(pendingSura&&A){A.bind(pendingSura);pendingSura=null}
   startClock();
   if(route==='offline')O.after();
   if(route==='khatma')K.after();

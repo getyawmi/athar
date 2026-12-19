@@ -24,7 +24,7 @@ function juzMeta(){
   meta=out;try{localStorage.setItem('layali.'+KEY_META,JSON.stringify(out))}catch{};return out;
  }).catch(()=>{meta={};return meta});
 }
-export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getCatalog}){
+export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getQuranIndex,getSura}){
  const api=()=>KHATMA_API||st.get(KEY_API,'')||'';
  const myName=()=>cleanName(st.get(KEY_NAME,''));
  const myDev=()=>{
@@ -198,9 +198,14 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   const head=subhead('book',`الجزء ${N(n)}`,m?`من ${esc(m.sura)} · آية ${N(m.a)} — الجزء لوحده من أوله لآخره.`:'الجزء لوحده من أوله لآخره.');
   const tools=`<div class="row-btns juz-tools">${pill('#khatma',`${icon('right','chev')} كل الأجزاء`)}${n>1?pill(`#khatma/${n-1}`,`${icon('right','chev')} الجزء ${N(n-1)}`,'soft'):''}${n<JUZ?pill(`#khatma/${n+1}`,`الجزء ${N(n+1)} ${icon('arrow','chev')}`,'soft'):''}</div>`;
   if(!m)return narrow(`${head}<div class="card"><p class="msg">مش قادرين نفتح الجزء ده دلوقتي.</p></div>`);
-  let c;
-  try{c=await getCatalog()}catch{return narrow(`${head}<div class="card"><p class="msg">النص محتاج اتصال بالإنترنت أول مرة.</p></div>`)}
   const next=meta[n+1]||null;
+  let c;
+  try{
+   const idx=await getQuranIndex();
+   c=[{v:[idx.opener]}];
+   const lastS=next?next.s:114;
+   for(let s=m.s;s<=lastS;s++)c[s-1]=await getSura(s);
+  }catch{return narrow(`${head}<div class="card"><p class="msg">النص محتاج اتصال بالإنترنت أول مرة.</p></div>`)}
   const parts=[];
   const basmala=c[0].v[0];
   const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');

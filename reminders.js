@@ -21,7 +21,7 @@ const VERSES=[[2,152],[13,28],[14,7],[2,186],[65,3],[94,5],[16,97],[3,139],[2,21
 
 const SETTINGS='reminders', FIRED='reminders-fired', WINDOW=10*60*1000;
 
-export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,getCatalog,say,render}){
+export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,getSura,say,render}){
   const dayKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
   const dayIndex=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
   const timeLabel=r=>{try{return new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(2000,0,1,r.h,r.m))}catch{return `${r.h}:${String(r.m).padStart(2,'0')}`}};
@@ -40,9 +40,8 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     return pool.length?pool[dayIndex(now)%pool.length]:null;
   }
   async function verseOfDay(now){
-    const c=await getCatalog();
     const [s,a]=VERSES[dayIndex(now)%VERSES.length];
-    const sura=c[s-1];
+    const sura=await getSura(s);
     return {text:sura.v[a-1],name:sura.name,s,a};
   }
 

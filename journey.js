@@ -1,6 +1,6 @@
 const uid=()=>{try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch{}return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)};
 import {DAYS, IMPACT, THEMES} from './journey-content.js';
-export function journeyUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,say,render,getCatalog,dailyCta}){
+export function journeyUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,say,render,getSura,dailyCta}){
  const actions=['الخير','المرح','العبادة'];
  const key='journey-progress', logKey='impact-log';
  const entries=()=>{const list=st.get(logKey,[]);return Array.isArray(list)?list.filter(x=>x&&typeof x.id==='string'&&Number.isInteger(x.cat)&&IMPACT[x.cat]&&typeof x.body==='string'&&typeof x.ts==='string'):[]};
@@ -10,7 +10,7 @@ export function journeyUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,say
  const station=(n,i,title,icat,body,kind)=>{const done=(progress()[n]??[]).includes(i);return `<article class="card station"><div class="row"><div class="row station-name">${swatch(icat,kind)}<h2>${title}</h2></div><button class="pill ${done?'soft':''}" type="button" data-complete="${n}:${i}" aria-pressed="${done}" aria-label="تمت محطة ${actions[i]}">${done?icon('check','chev')+' تمت':'علّم كمكتملة'}</button></div>${body}</article>`};
  async function journey(v){const all=`<details class="card calendar"><summary>كل أيام الرحلة</summary>${THEMES.map((t,i)=>`<div class="theme-block"><h3>${t}</h3><div class="journey-days">${DAYS.slice(i*5,i*5+5).map((_,j)=>dayTile(i*5+j+1)).join('')}</div></div>`).join('')}</details>`;
  if(v==='all')return narrow(`${subhead('star','رحلة الـ٣٠ يوم','٣ محطات كل يوم: الخير والمرح والعبادة. ابدأ في أي يوم يناسبك.','gold')}${all.replace('<details','<details open')}${impactCta()}`);
- const n=dayNum(v??st.get('journey-day',1));st.set('journey-day',n);const [act,riddle,answer,s,a,reflect]=DAYS[n-1];const c=await getCatalog();const sRef=c[s-1];const verse=sRef.v[a-1];
+ const n=dayNum(v??st.get('journey-day',1));st.set('journey-day',n);const [act,riddle,answer,s,a,reflect]=DAYS[n-1];const sRef=await getSura(s);const verse=sRef.v[a-1];
  return narrow(`${subhead('star',`رحلة رمضان · اليوم ${N(n)}`,`${THEMES[Math.floor((n-1)/5)]} · ${N(n)} من ٣٠`,'gold')}<div class="day-control row">${n>1?pill(`#journey/${n-1}`,`${icon('right','chev')} السابق`):'<span></span>'}${pill('#journey/all','كل الأيام','soft')}${n<30?pill(`#journey/${n+1}`,`التالي ${icon('arrow','chev')}`):'<span></span>'}</div>${dailyCta(n)}<div class="stack">
  ${station(n,0,'محطة الخير','heart',`<p class="station-text">${act}</p><a class="inline-link" href="#impact/new">سجّل الأثر لو حابب</a>`,'rose')}
  ${station(n,1,'محطة المرح','lamp',`<p class="station-text">${riddle}</p><details class="riddle"><summary>إظهار الإجابة</summary><p>${answer}</p></details>`,'lilac')}

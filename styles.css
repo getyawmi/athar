@@ -18,7 +18,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 /* ── artwork ───────────────────────────────────────────── */
 .hero.art{background:#122e28}
-.hero.art .hero-bg{position:absolute;inset:0;z-index:-2;background:url('./assets/art/hero.jpg') center 60%/cover no-repeat}
+.hero.art .hero-bg{position:absolute;inset:0;z-index:-2;background:url('./assets/art/hero.jpg') center 60%/cover no-repeat;background-image:image-set(url('./assets/art/hero.webp') type('image/webp'),url('./assets/art/hero.jpg') type('image/jpeg'))}
 .hero.art .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to left,#081c18e6 4%,#081c18a8 42%,#081c1826 84%)}
 @media(max-width:690px){.hero.art .hero-bg{background-position:34% 62%}.hero.art .hero-bg::after{background:linear-gradient(to left,#081c18f2 2%,#081c18b8 46%,#081c1833 92%)}}
 .story-photo{margin:-3px -3px 14px;border-radius:13px;overflow:hidden;background:var(--light)}

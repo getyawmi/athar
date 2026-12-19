@@ -1,5 +1,5 @@
 import {QUESTIONS, READINGS, DAILY_DUA} from './extras-content.js';
-export function extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getCatalog}){
+export function extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getCatalog,getQuranIndex,getSura}){
  const qty=READINGS.length;
  const salawatKey='salawat-date';
  const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
@@ -10,7 +10,7 @@ export function extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getC
  const ayahLink=(s,a)=>`#quran/${s}/${a}`;
  const label=(c,s,a,b)=>`${esc(c[s-1].name)} · ${N(a)}${a===b?'':` إلى ${N(b)}`}`;
  function dailyCta(n=st.get('journey-day',1)){return `<a href="#daily/${n}" class="home-feature daily-cta">${swatch('hands','rose')}<div><b>سؤال وورد اليوم</b><span>لحظة للسؤال، وقرآن ودعاء</span></div>${icon('arrow','chev')}</a>`}
- async function daily(v){const d=Number(v??st.get('journey-day',1));const n=Number.isInteger(d)&&d>0&&d<=qty?d:1;const c=await getCatalog();const [s,a,b]=READINGS[n-1];const [ds,da,db]=DAILY_DUA[n-1];const reading=(s,a,b)=>`<ol class="daily-verses">${c[s-1].v.slice(a-1,b).map((v,i)=>{const bas=v.split(' ',4).join(' ');const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separate=i+a===1&&s!==1&&s!==9&&bare(bas)===bare(c[0].v[0])&&v.length>bas.length+1;return `<li class="quote">${separate?`<span class="day-basmala">${esc(bas)}</span> `:''}${esc(separate?v.slice(bas.length+1):v)} <span class="verse-index">${N(a+i)}</span></li>`}).join('')}</ol><div class="cites"><a href="${ayahLink(s,a)}">${label(c,s,a,b)}</a>${external('https://tanzil.net/download/','النص: مشروع تنزيل')}</div>`;
+ async function daily(v){const d=Number(v??st.get('journey-day',1));const n=Number.isInteger(d)&&d>0&&d<=qty?d:1;const [s,a,b]=READINGS[n-1];const [ds,da,db]=DAILY_DUA[n-1];const opener=(await getQuranIndex()).opener;const c=[{v:[opener]}];for(const q of new Set([s,ds]))c[q-1]=await getSura(q);const reading=(s,a,b)=>`<ol class="daily-verses">${c[s-1].v.slice(a-1,b).map((v,i)=>{const bas=v.split(' ',4).join(' ');const bare=x=>x.normalize('NFD').replace(/\p{M}/gu,'');const separate=i+a===1&&s!==1&&s!==9&&bare(bas)===bare(c[0].v[0])&&v.length>bas.length+1;return `<li class="quote">${separate?`<span class="day-basmala">${esc(bas)}</span> `:''}${esc(separate?v.slice(bas.length+1):v)} <span class="verse-index">${N(a+i)}</span></li>`}).join('')}</ol><div class="cites"><a href="${ayahLink(s,a)}">${label(c,s,a,b)}</a>${external('https://tanzil.net/download/','النص: مشروع تنزيل')}</div>`;
  return narrow(`${subhead('hands',`سؤال وورد · اليوم ${N(n)}`,'اقتراح للقراءة والدعاء، من غير عدد أو فضل مخصوص لليوم.','rose')}<div class="day-control">${n>1?pill(`#daily/${n-1}`,`${icon('right','chev')} السابق`):'<span></span>'}${pill(`#journey/${n}`,'محطات اليوم','soft')}${n<qty?pill(`#daily/${n+1}`,`التالي ${icon('arrow','chev')}`):'<span></span>'}</div><div class="stack">${salawat()}<article class="card"><h2>سؤال اليوم</h2><p class="station-text">${QUESTIONS[n-1]}</p><p class="smallnote">فكّر فيه لوحدك أو اتكلم فيه مع العيلة. مفيش إجابة واحدة صح.</p></article><article class="card"><h2>ورد القرآن</h2>${reading(s,a,b)}</article><article class="card"><h2>ورد الدعاء</h2><p class="smallnote">الآيات معروضة بنصّها كاملًا، بما فيها سياق الدعاء.</p>${reading(ds,da,db)}</article></div>`)}
  function prophetsCta(){return `<a href="#prophets" class="home-feature prophets-cta">${swatch('star','lilac')}<div><b>قصص الأنبياء</b><span>حكايات مصوّرة من القرآن للصغير والكبير</span></div>${icon('arrow','chev')}</a>`}
  async function prophets(v,part){
@@ -21,7 +21,7 @@ export function extrasUI({icon,swatch,pill,subhead,narrow,esc,N,st,external,getC
   const r=P[ix];
   const k=Math.max(0,Math.min(r.parts.length-1,Number(part)||0));
   const pt=r.parts[k];
-  let c=null;try{c=await getCatalog()}catch{}
+  let c=null;try{c=(await getQuranIndex()).suras}catch{}
   const sname=n=>c&&c[n-1]?c[n-1].name:'';
   const refLabel=(s,a,b)=>a?`${sname(s)} · ${N(a)}${b&&b!==a?` إلى ${N(b)}`:''}`:sname(s);
   const refLink=([s,a,b])=>a?`<a href="${ayahLink(s,a)}">${esc(refLabel(s,a,b))}</a>`:`<a href="${ayahLink(s,1)}">${esc(sname(s))}</a>`;
