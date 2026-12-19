@@ -35,7 +35,7 @@ public class QuranService extends Service {
     static final String CHANNEL = "quran_playback";
     static final int NOTIF_ID = 3;
     // لو السورة خلصت وما جاش طلب للآية اللي بعدها، بنقفل الخدمة بعد المهلة دي
-    static final long IDLE_AFTER_END_MS = 10000L;
+    static final long IDLE_AFTER_END_MS = 30000L;
 
     public interface Listener { void onQuranEvent(String kind); }
 
@@ -51,6 +51,20 @@ public class QuranService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String url = "";
     private boolean pausedByFocus = false;
+    // حارس التعليق: لو الصوت مش بيتقدّم (نت قطع في نص الآية) بنبلّغ الصفحة تجرّب تاني
+    private long lastPos = -1L;
+    private int stalled = 0;
+    private final Runnable watchdog = new Runnable() {
+        @Override public void run() {
+            if (!playing || player == null) return;
+            long pos = -1L;
+            try { pos = player.getCurrentPosition(); } catch (Exception ignored) { }
+            if (pos > 0 && pos == lastPos) stalled++;
+            else { stalled = 0; lastPos = pos; }
+            if (stalled >= 4) { fail(); return; }
+            handler.postDelayed(this, 5000L);
+        }
+    };
 
     public static void setListener(Listener l) { listener = l; }
 
@@ -116,10 +130,13 @@ public class QuranService extends Service {
                 @Override public void onPrepared(MediaPlayer p) {
                     try { p.start(); } catch (Exception e) { fail(); return; }
                     playing = true;
+                    lastPos = -1L; stalled = 0;
                     acquireLock();
                     updateNotification();
                     updateSession(true);
                     emit("play");
+                    handler.removeCallbacks(watchdog);
+                    handler.postDelayed(watchdog, 5000L);
                 }
             });
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
@@ -148,6 +165,7 @@ public class QuranService extends Service {
     }
 
     private void fail() {
+        handler.removeCallbacks(watchdog);
         playing = false;
         AdhanScheduler.prefs(this).edit().putBoolean("quran_playing", false).apply();
         emit("error");
@@ -176,11 +194,14 @@ public class QuranService extends Service {
         requestFocus();
         try { player.start(); } catch (Exception e) { fail(); return; }
         playing = true;
+        lastPos = -1L; stalled = 0;
         AdhanScheduler.prefs(this).edit().putBoolean("quran_playing", true).apply();
         acquireLock();
         updateNotification();
         updateSession(true);
         emit("play");
+        handler.removeCallbacks(watchdog);
+        handler.postDelayed(watchdog, 5000L);
     }
 
     private void stopAll() {

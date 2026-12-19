@@ -58,6 +58,13 @@ function counter(k,total){const current=counts[k]??0;return `<div class="counter
 function religious(r,src=null,group=''){return `<article class="card"><h2>${esc(r.title)}</h2>${r.note?`<p class="smallnote">${esc(r.note)}</p>`:''}<div class="quote">${r.text?`<p>${esc(r.text)}</p>`:`<ul>${(r.refs||[]).map(ref=>`<li>${esc(refText(ref,src))}</li>`).join('')}</ul>`}</div>${r.ex?`<div class="explain"><b>شرح مبسط</b><p>${esc(r.ex)}</p></div>`:''}<div class="cites">${(r.sources||[]).map(s=>external(s.url,s.label)).join('')}${r.refs&&src?r.refs.map(ref=>`<a href="#quran/${ref[0]}${ref[1]?`/${ref[1]}`:''}">${esc(src.names[ref[0]]||'')}${ref[1]?` ${N(ref[1])}`:''}</a>`).join('')+external(tanzilUrl,'النص: مشروع تنزيل'):''}</div>${r.count?counter(`${group}-${r.id}`,r.count):''}</article>`}
 const norm=s=>s.normalize('NFKD').replace(/\p{M}|ـ/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replaceAll('ة','ه').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim().replace(/^سوره\s+/,'');
 function suraList(c){return c.map(s=>`<a href="#quran/${s.n}" class="sura"><span class="badge">${N(s.n)}</span>${esc(s.name)}<small>${N(s.length)} آية</small>${icon('arrow','chev')}</a>`).join('')||'<p class="msg">لا توجد سورة بهذا الاسم أو الرقم.</p>'}
+function audioResume(c){
+ const a=st.get('audio',{})||{};
+ if(!a.s||a.s<1||a.s>114)return '';
+ const su=c[a.s-1];if(!su)return '';
+ const n=Math.max(1,Math.min(su.length,a.a||1));
+ return pill(`#quran/${a.s}/${n}`,`${icon('arrow','chev')} كمّل التلاوة من ${esc(su.name)} · آية ${N(n)}`,'soft');
+}
 const markHref=()=>bookmark?(bookmark.m==='page'&&bookmark.p?`#quran/p/${bookmark.p}`:`#quran/${bookmark.s}/${bookmark.a}`):'#quran';
 let verses=null;
 function getVerses(){if(verses)return verses;verses=fetch('./assets/verses-used.json').then(r=>{if(!r.ok)throw new Error('verses');return r.json()}).catch(e=>{verses=null;throw e});return verses}
@@ -72,7 +79,7 @@ function quranIndex(c){
  const p=bookmark?(bookmark.m==='page'&&bookmark.p?bookmark.p:pageOf(c,bookmark.s,bookmark.a)):1;
  return `${subhead('book','القرآن الكريم','المصحف كاملًا بالرسم العثماني، مع علامة للعودة إلى موضع القراءة.')}
  <a class="card cat-card khatma-entry" href="#khatma">${swatch('mark','gold')}<div><b>الختمة</b><small>٣٠ جزء بينا كلنا · احجز جزءك واقراه</small></div>${icon('arrow','chev')}</a>
- <div class="reader-tools">${bookmark?pill(markHref(),`${icon('mark','chev')} تابع ${bookmark.m==='page'?'من صفحة '+N(bookmark.p):'من '+esc(c[bookmark.s-1]?.name??'')+' · '+N(bookmark.a)}`,'soft'):''}</div>
+ <div class="reader-tools">${bookmark?pill(markHref(),`${icon('mark','chev')} تابع ${bookmark.m==='page'?'من صفحة '+N(bookmark.p):'من '+esc(c[bookmark.s-1]?.name??'')+' · '+N(bookmark.a)}`,'soft'):''}${audioResume(c)}</div>
  ${modePills('',p)}
  <label class="searchbar">${icon('search')}<input id="surasearch" type="search" aria-label="ابحث عن سورة بالاسم أو الرقم" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"></label>
  <div class="suras" id="suras">${suraList(c)}</div>
