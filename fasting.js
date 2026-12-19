@@ -19,6 +19,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
   {id:'word',label:'كلمة طيبة',q:'والكلمة الطيبة صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
   {id:'fair',label:'عدلت بين اتنين',q:'يعدل بين الاثنين صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
   {id:'help',label:'عاونت حد في حاجته',q:'ويعين الرجل على دابته فيحمل عليها أو يرفع عليها متاعه صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
+  {id:'silence',label:'سكتّ عن كلام وحش',q:'كلُّ معروفٍ صدقة',ref:'البخاري ٦٠٢١',url:'https://sunnah.com/bukhari:6021'},
   {id:'dhikr',label:'سبّحت وحمدت',q:'كل تسبيحة صدقة، كل تحميدة صدقة، وكل تهليلة صدقة، وكل تكبيرة صدقة',ref:'مسلم ٧٢٠',url:'https://sunnah.com/muslim:720'}
  ];
  function loadSad(){const raw=st.get(SKEY,null)||{};const log=raw&&typeof raw.log==='object'&&raw.log?raw.log:{};return {log}}
