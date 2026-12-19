@@ -14,13 +14,8 @@ function juzMeta(){
  let cached=null;
  try{cached=JSON.parse(localStorage.getItem('layali.'+KEY_META))}catch{}
  if(cached&&Object.keys(cached).length===JUZ){meta=cached;return Promise.resolve(meta)}
- return fetch('./assets/tanzil-metadata.xml').then(r=>{if(!r.ok)throw 0;return r.text()}).then(xml=>{
-  const d=new DOMParser().parseFromString(xml,'application/xml');
-  const names={};
-  for(const s of d.querySelectorAll('suras > sura'))names[s.getAttribute('index')]=s.getAttribute('name');
-  const out={};
-  for(const j of d.querySelectorAll('juzs > juz'))out[+j.getAttribute('index')]={s:+j.getAttribute('sura'),a:+j.getAttribute('aya'),sura:names[j.getAttribute('sura')]||''};
-  if(Object.keys(out).length!==JUZ)throw 0;
+ return fetch('./assets/quran/juz.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(out=>{
+  if(!out||Object.keys(out).length!==JUZ)throw 0;
   meta=out;try{localStorage.setItem('layali.'+KEY_META,JSON.stringify(out))}catch{};return out;
  }).catch(()=>{meta={};return meta});
 }
