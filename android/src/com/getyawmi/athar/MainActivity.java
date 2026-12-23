@@ -111,7 +111,17 @@ public class MainActivity extends Activity {
             @Override public void run() { injectQuranShim(); }
         });
         watchNetwork();
-        AdhanScheduler.rescheduleIfStale(this);
+        // جدولة المنبهات وتحديث نسخة الموقع في الخلفية: مش على خيط الواجهة
+        final Context self = this;
+        Thread boot = new Thread(new Runnable() {
+            @Override public void run() {
+                try { AdhanScheduler.rescheduleIfStale(self); } catch (Exception ignored) { }
+            }
+        });
+        boot.setPriority(Thread.MIN_PRIORITY);
+        boot.setDaemon(true);
+        boot.start();
+        SiteUpdater.refresh(this);
         askNotifications();
         handleRoute(getIntent());
         if (isSettingsShortcut(getIntent())) startActivity(new Intent(this, SettingsActivity.class));
@@ -270,33 +280,31 @@ public class MainActivity extends Activity {
         String path = rawPath;
         if (path == null || path.length() == 0 || "/".equals(path)) path = "/index.html";
         if (path.indexOf("..") >= 0) path = "/index.html";
-        boolean doc = "/index.html".equals(path);
         File cached = cacheFile(path);
 
+        // الصور والصوت من جوه التطبيق: أسرع وبيشتغل أوفلاين
         if (isMedia(path)) {
-            // الصور والصوت من جوه التطبيق: أسرع وبيشتغل أوفلاين. لو مش موجودة (ملف جديد)، نجيبها من النت.
             WebResourceResponse apk = asset(path);
             if (apk != null) return apk;
-            WebResourceResponse net = fromNet(path, cached);
-            if (net != null) return net;
+            if (cached.exists()) {
+                WebResourceResponse r = fromFile(cached, path);
+                if (r != null) return r;
+            }
             return missing();
         }
 
-        if (!doc && cached.exists() && fresh(cached)) {
-            WebResourceResponse r = fromFile(cached, path);
-            if (r != null) return r;
-        }
-        WebResourceResponse net = fromNet(path, cached);
-        if (net != null) return net;
+        // الملفات النصية: الكاش (نسخة آخر تحديث نزّلتها الخلفية) ثم الأصول المدمجة.
+        // مفيش أي انتظار للشبكة في مسار الفتح — التحديث بيحصل في الخلفية لوحده.
         if (cached.exists()) {
             WebResourceResponse r = fromFile(cached, path);
             if (r != null) return r;
         }
         WebResourceResponse apk = asset(path);
-        if (apk != null) {
-            offlineServed = true;
-            return apk;
-        }
+        if (apk != null) return apk;
+
+        // ملف جديد مش موجود لا في الكاش ولا جوه التطبيق (زي ملف تفسير لسورة لسه ما نزلتش)
+        WebResourceResponse net = fromNet(path, cached);
+        if (net != null) return net;
         return missing();
     }
 
@@ -420,7 +428,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    // لما النت يرجع بعد ما فتحنا من ملفات التطبيق، نعيد تحميل الصفحة من النت لوحدنا.
+    // لما النت يرجع، بنحدّث نسخة الموقع في الخلفية (مش بنعيد تحميل الصفحة قدامها)
     private void watchNetwork() {
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
@@ -428,14 +436,7 @@ public class MainActivity extends Activity {
             cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
                 @Override
                 public void onAvailable(Network network) {
-                    if (!offlineServed || web == null) return;
-                    offlineServed = false;
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (web != null) web.reload();
-                        }
-                    });
+                    SiteUpdater.refresh(MainActivity.this);
                 }
             });
         } catch (Exception e) {
