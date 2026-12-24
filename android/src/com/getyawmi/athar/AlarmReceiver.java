@@ -12,10 +12,16 @@ public class AlarmReceiver extends BroadcastReceiver {
     public static final String KIND_WARN = "warn";
     public static final String KIND_ADHKAR = "adhkar";
     public static final String KIND_SALAWAT = "salawat";
+    public static final String KIND_QUIET = "quiet";
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
         if (intent == null) return;
+        // دوس على الكارت الهادي: بيتقفل ومش بيفتح أي حاجة
+        if ("com.getyawmi.athar.QUIET_DISMISS".equals(intent.getAction())) {
+            Notify.nm(ctx).cancel(40);
+            return;
+        }
         String kind = intent.getStringExtra("kind");
         int slot = intent.getIntExtra("slot", 0);
         long at = intent.getLongExtra("at", System.currentTimeMillis());
@@ -46,6 +52,11 @@ public class AlarmReceiver extends BroadcastReceiver {
             if (voiceAdhkar) {
                 Speech.sayAdhkar(ctx, id);
             }
+        } else if (KIND_QUIET.equals(kind)) {
+            String what = intent.getStringExtra("what");
+            String[] card = QuietScheduler.content(ctx, what);
+            Notify.quietCard(ctx, card[0], card[1], card[2]);
+            QuietScheduler.apply(ctx);   // بنجدول اللي بعده
         } else if (KIND_SALAWAT.equals(kind)) {
             if (Speech.enabled(ctx, Speech.KEY_SALAWAT)) {
                 Speech.saySalawat(ctx);

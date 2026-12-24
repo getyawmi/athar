@@ -56,6 +56,8 @@ public final class AdhanScheduler {
             if (rem != null) e.putString("reminders", rem.toString());
             JSONObject off = o.optJSONObject("offsets");
             if (off != null) e.putString("offsets", off.toString());
+            JSONObject quiet = o.optJSONObject("quiet");
+            if (quiet != null) e.putString("quiet", quiet.toString());
             e.putLong("synced_at", System.currentTimeMillis());
             e.apply();
         } catch (Exception ignored) { }

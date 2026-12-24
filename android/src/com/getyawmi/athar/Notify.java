@@ -24,6 +24,7 @@ public final class Notify {
     public static final String CH_ANNOUNCE = "announce";
     public static final String CH_WARN_SILENT = "prayer_warn_silent";
     public static final String CH_ADHKAR_SILENT = "adhkar_silent";
+    public static final String CH_QUIET = "quiet_cards";
 
     // نفس عناوين تنبيهات اليوم اللي في الموقع
     static final String[][] ADHKAR = {
@@ -74,6 +75,14 @@ public final class Notify {
         as.setSound(null, null);
         as.enableVibration(false);
         m.createNotificationChannel(as);
+
+        // التنبيهات الهادية: من غير صوت ومن غير اهتزاز ولا شارة
+        NotificationChannel quiet = new NotificationChannel(CH_QUIET, "على الشاشة بهدوء", NotificationManager.IMPORTANCE_LOW);
+        quiet.setDescription("ذكر وآية وحديث بيظهروا بهدوء من غير صوت");
+        quiet.setSound(null, null);
+        quiet.enableVibration(false);
+        quiet.setShowBadge(false);
+        m.createNotificationChannel(quiet);
 
         NotificationChannel ann = new NotificationChannel(CH_ANNOUNCE, "تنبيهات صوتية", NotificationManager.IMPORTANCE_HIGH);
         ann.setDescription("بتستخدم لو الجهاز مفيهوش صوت عربي");
@@ -190,6 +199,25 @@ public final class Notify {
                 .setContentIntent(open(c, row[3]))
                 .build();
         m.notify(10 + slot, n);
+    }
+
+    // كارت هادي: بيظهر من غير صوت، والدوس عليه بيقفله ومش بيفتح أي حاجة.
+    static void quietCard(Context c, String title, String text, String note) {
+        NotificationManager m = nm(c);
+        if (m == null) return;
+        Intent dismiss = new Intent(c, AlarmReceiver.class);
+        dismiss.setAction("com.getyawmi.athar.QUIET_DISMISS");
+        PendingIntent tap = PendingIntent.getBroadcast(c, 700, dismiss,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = new Notification.Builder(c, CH_QUIET)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(note == null || note.isEmpty() ? text : text + "\n" + note))
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentIntent(tap);
+        m.notify(40, b.build());
     }
 
     // لو النظام رفض تشغيل الخدمة في الخلفية: إشعار بصوت الأذان نفسه.

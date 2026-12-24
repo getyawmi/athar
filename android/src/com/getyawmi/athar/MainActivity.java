@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Notify.ensureChannels(this);
+        QuietScheduler.apply(this);
         web = new WebView(this);
         web.setBackgroundColor(0xFFF8F3E8);
         WebSettings s = web.getSettings();

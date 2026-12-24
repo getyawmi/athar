@@ -10,5 +10,6 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         Notify.ensureChannels(ctx);
         AdhanScheduler.rescheduleAll(ctx);
+        QuietScheduler.apply(ctx);
     }
 }
