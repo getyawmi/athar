@@ -450,3 +450,8 @@ body.reminder-open{overflow:hidden}
 .rule-ex{font-size:13px;color:var(--muted);margin:5px 0;line-height:1.85}
 .rule-ref{font-size:12px;margin-top:6px;color:var(--green)}
 .rule-ref a{color:var(--green-bright);text-underline-offset:4px;min-height:32px;display:inline-flex;align-items:center}
+
+.daily-hadith .quote{line-height:2.08;margin:2px 0 2px}
+.daily-hadith .explain p{font-size:14px}
+.daily-hadith .cites{margin-top:6px}
+.daily-hadith .row-btns{margin-top:9px}
