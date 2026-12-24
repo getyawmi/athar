@@ -115,7 +115,7 @@ export function qadrUI({icon,subhead,narrow,esc,N,st,say,isEN}){
    <h2>${t.plan}</h2>
    <p class="smallnote">${t.planHint}</p>
    <div class="sad-list">${planList()}</div>
-   <div class="row"><span class="smallnote" id="lq-count">${t.progress(planCount())}</span><span class="smallnote">${t.done}</span></div>
+   <div class="row"><span class="sl-score"><b id="lq-count">${isEN()?planCount():N(planCount())}</b><span>${isEN()?`of ${PLAN.length}`:`من ${N(PLAN.length)}`}</span></span><span class="smallnote">${t.done}</span></div>
   </article>
   <article class="card">
    <p class="quote" style="font-size:19px">«${esc('كَانَ رَسُولُ اللَّهِ ﷺ يَعْتَكِفُ الْعَشْرَ الْأَوَاخِرَ مِنْ رَمَضَانَ')}»</p>
@@ -124,7 +124,7 @@ export function qadrUI({icon,subhead,narrow,esc,N,st,say,isEN}){
   </article>`);
  }
  function refresh(){
-  const c=document.getElementById('lq-count');if(c)c.textContent=T().progress(planCount());
+  const c=document.getElementById('lq-count');if(c)c.textContent=isEN()?String(planCount()):N(planCount());
   const g=document.querySelector('.lq-nights');if(g)g.innerHTML=nightsGrid();
   const l=document.querySelector('.sad-list');if(l&&document.querySelector('[data-lq-plan]'))l.innerHTML=planList();
  }

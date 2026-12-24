@@ -569,3 +569,20 @@ details.nm .smallnote{padding:0 16px 14px;margin:0}
 .lq-dua{font-size:24px;line-height:2.1;text-align:center;padding:6px 0}
 .lq-trans{margin:8px 0 4px;padding-top:8px;border-top:1px dashed var(--line)}
 .lq-trans p{font-size:13.5px;color:var(--muted);line-height:1.75;margin:4px 0}
+
+/* متابعة الصلوات */
+.sl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.sl-cell{display:grid;justify-items:center;gap:5px;padding:11px 2px 9px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit}
+.sl-cell b{font-size:12.5px;font-weight:750}
+.sl-tick{width:23px;height:23px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent}
+.sl-tick .ico{width:14px;height:14px}
+.sl-cell.on{background:var(--light);border-color:transparent}
+.sl-cell.on .sl-tick{background:#235449;border-color:#235449;color:#fff7e5}
+.sl-bar{height:7px;border-radius:100px;background:var(--light);overflow:hidden;margin-bottom:12px}
+.sl-bar i{display:block;height:100%;background:#235449;border-radius:100px;transition:width .2s}
+
+/* عدّاد النسبة: رقم ثم كلمة، بترتيب صريح مش معتمد على اتجاه النص */
+.sl-score{display:inline-flex;align-items:baseline;gap:6px;direction:rtl}
+.sl-score b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.sl-score span{font-size:12px;color:var(--muted);font-weight:700}
+html[dir=ltr] .sl-score{direction:ltr}
