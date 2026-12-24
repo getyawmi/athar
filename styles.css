@@ -593,3 +593,10 @@ html[dir=ltr] .sl-score{direction:ltr}
 .kd-item:first-child{border-top:0;padding-top:0}
 .kd-item .quote{font-size:21px;line-height:2.05;margin:2px 0 4px}
 .kd-mean{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:3px}
+
+/* دليل البداية */
+.guide-card{border-color:#dcc79a;background:var(--sand)}
+.guide-steps{gap:10px}
+.guide-step{display:grid;grid-template-columns:30px 1fr;gap:11px;align-items:start}
+.guide-num{width:30px;height:30px;border-radius:50%;background:#235449;color:#fff7e5;display:grid;place-items:center;font-weight:800;font-size:14px}
+.guide-step .pill{margin-top:6px}
