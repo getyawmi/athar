@@ -1,4 +1,4 @@
-import {METHODS,PRAYERS,ADHAN,adhanCreditLine,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
+import {METHODS,PRAYERS,ADHAN,HL_LABEL,adhanCreditLine,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
 import {inApp,syncNative} from './native.js';
 export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
  let settings=loadSettings(st), adhanEl=null;
@@ -18,6 +18,12 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   return {now,t:t2?t.times:t.times,next:nextPrayer(now,t.times),tomorrowTimes:t2.times};
  }
  function label(key){return (PRAYERS.find(p=>p[0]===key)||['',''])[1]}
+ function missingNames(t){const m=[];if(!t.fajr)m.push('الفجر');if(!t.isha)m.push('العشاء');return m}
+ function highLatNote(names){
+  if(!names.length)return '';
+  const who=names.join(' و'), verb=names.length>1?'مالهمش':'مالهوش';
+  return `<div class="hl-note"><b>${who} ${verb} علامة في الفترة دي في مكانك</b><p>في الصيف في خطوط العرض العالية (زي ألمانيا وشمال أوروبا) الشمس ما بتنزلش للزاوية اللي بيتحسب بيها الوقت ده، فمفيش وقت محسوب. الطريقة دي ملهاش قاعدة تقدير منشورة، فمفيش تقدير منسوب لحد. الحكم في الحالة دي مسألة تقدير شرعي فيها خلاف بين أهل العلم؛ اسألي مسجدك أو أهل العلم عن القاعدة المتبعة عندكم. ولو عايزة تقدير جاهز، فيه طرق في القايمة ليها تقدير منشور ومكتوب تحت كل واحدة. والموضوع ده بيأثر على بداية الصيام كمان.</p></div>`;
+ }
  function countdownText(target){
   if(!target)return '';
   const diff=target-new Date();
@@ -26,24 +32,27 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   return `${h>0?N(h)+' ساعة ':''}${N(m)} دقيقة${h===0?' و'+N(s)+' ثانية':''}`;
  }
  function homeCard(){
-  const {next,tomorrowTimes,now}=today();
+  const {t,next,tomorrowTimes}=today();
   let at=next.at, key=next.key, tomorrow=false;
   if(!at){at=tomorrowTimes[key];tomorrow=true}
-  const when=at?`${label(key)} · ${fmt(at)}`:'—';
+  const miss=missingNames(t);
+  const when=at?`${label(key)} · ${fmt(at)}`:(miss.length?`${miss.join(' و')} ${miss.length>1?'مالهمش':'مالهوش'} علامة في الفترة دي`:'—');
+  const sub=at?`${when}${tomorrow?' · غدًا':''}`:when;
   return `<a class="card prayer-home" href="#prayer">
    <span class="swatch gold">${icon('moon')}</span>
-   <div><b>الصلاة القادمة</b><span>${when}${tomorrow?' · غدًا':''}</span>
-   <small data-countdown="${at?at.toISOString():''}">${at?countdownText(at):''}</small></div>
+   <div><b>الصلاة القادمة</b><span>${sub}</span>
+   <small data-countdown="${at?at.toISOString():''}">${at?countdownText(at):(miss.length?'خطوط العرض العالية · اضغطي للتفاصيل':'')}</small></div>
    ${icon('arrow','chev')}</a>`;
  }
  function page(){
   const {t,next}=today();
+  const miss=missingNames(t);
   const M=METHODS.find(m=>m.id===settings.method)||METHODS[0];
   let at=next.at,key=next.key,tomorrow=false;
   if(!at){const tm=computeTimes(new Date(Date.now()+86400000),{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});at=tm.times[key];tomorrow=true}
   return narrow(`${subhead('moon','مواقيت الصلاة','محسوبة فلكيًا على جهازك بحسب موقعك، ومعها الطريقة والمكان حتى تراجعها.','blue')}
   <article class="card next-prayer">
-   <div><small>الصلاة القادمة</small><b>${label(key)}</b><span class="next-time">${fmt(at)}${tomorrow?' · غدًا':''}</span></div>
+   <div><small>الصلاة القادمة</small><b>${label(key)}</b><span class="next-time">${at?fmt(at)+(tomorrow?' · غدًا':''):(miss.length?miss.join(' و')+' '+(miss.length>1?'مالهمش':'مالهوش')+' علامة في الفترة دي':'—')}</span></div>
    <div class="countdown" data-countdown="${at?at.toISOString():''}">${at?countdownText(at):''}</div>
   </article>
   <article class="card">
@@ -58,6 +67,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
     <select data-prayer="method">${METHODS.map(m=>`<option value="${m.id}" ${m.id===settings.method?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
    </label>
    <p class="smallnote">${esc(M.note)} زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'والعشاء بعد المغرب ٩٠ دقيقة':'وزاوية العشاء '+M.isha+'°'}.</p>
+   ${t.highLat?`<p class="smallnote hl-attr">${esc(HL_LABEL[t.highLat]||'تقدير لخطوط العرض العالية')}.</p>`:(miss.length?highLatNote(miss):'')}
    <div class="row-btns">
     <button type="button" class="pill" data-prayer="geo">استخدم موقعي الحالي</button>
     <button type="button" class="pill" data-prayer="cairo">القاهرة</button>

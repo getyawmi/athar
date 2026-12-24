@@ -8,6 +8,8 @@ const asin=x=>Math.asin(x)/D, acos=x=>Math.acos(x)/D, atan2=(y,x)=>Math.atan2(y,
 export const METHODS=[
  {id:'egypt',name:'الهيئة المصرية العامة للمساحة',fajr:19.5,isha:17.5,note:'الطريقة المتبعة في مصر والسودان وليبيا.'},
  {id:'mwl',name:'رابطة العالم الإسلامي',fajr:18,isha:17,note:'تستخدم في أوروبا وأمريكا الجنوبية وأجزاء من أفريقيا.'},
+ {id:'igbd',name:'الجمعية الإسلامية للبوشناق في ألمانيا (IGBD)',fajr:18,isha:17,note:'الجمعية الإسلامية للبوشناق في ألمانيا، وبتنشر تقويمها السنوي لكل مدينة.'},
+ {id:'diyanet',name:'رئاسة الشؤون الدينية التركية (ديانت)',fajr:18,isha:17,hl:'diyanet',note:'الطريقة اللي بتستعملها ديانت في تركيا وأوروبا.'},
  {id:'makkah',name:'أم القرى (مكة المكرمة)',fajr:18.5,isha:'90min',note:'العشاء بعد المغرب بتسعين دقيقة.'},
  {id:'karachi',name:'جامعة العلوم الإسلامية بكراتشي',fajr:18,isha:18,note:'تستخدم في باكستان والهند وبنجلاديش وأفغانستان.'},
  {id:'isna',name:'الجمعية الإسلامية لأمريكا الشمالية',fajr:15,isha:15,note:'تستخدم في أمريكا الشمالية.'},
@@ -37,10 +39,36 @@ function hourAngle(angle,lat,decl){
  return acos(c)/15;
 }
 
+// قاعدة خطوط العرض العالية عند ديانت: قرار هيئة الشؤون الدينية العليا رقم ٦١ بتاريخ ١٠ يونيو ٢٠٠٩.
+// العشاء ثلث الليل الشرعي وبحد أقصى ساعة وعشرين بعد المغرب، والإمساك = الشروق ناقص (مدة المغرب-العشاء + ١٠ دقايق)،
+// وفوق خط ٦٢ تُستعمل مواقيت خط ٦٢. أي تقدير هنا منسوب للقرار، مش معايرة على جدولهم المطبوع.
+export const HL_LABEL={diyanet:'تقدير لخطوط العرض العالية حسب رئاسة الشؤون الدينية التركية (قرار هيئة الشؤون الدينية العليا رقم ٦١ لسنة ٢٠٠٩)'};
+const DAY_MS=86400000;
+function diyanetHighLat(times){
+ const sunrise=times.sunrise, maghrib=times.maghrib;
+ if(!sunrise||!maghrib)return;
+ let isha=times.isha, fajr=times.fajr;
+ if(isha&&fajr)return;
+ const cap=80*60000, ten=10*60000;
+ const needIsha=!isha, needFajr=!fajr;
+ let interval=isha?(isha-maghrib):cap;
+ for(let k=0;k<3;k++){
+  const imsak=fajr||new Date(sunrise.getTime()-(interval+ten));
+  const night=(imsak.getTime()+DAY_MS)-maghrib.getTime();
+  const ishaIv=Math.min(night/3,cap);
+  if(needIsha)isha=new Date(maghrib.getTime()+ishaIv);
+  if(needFajr)fajr=new Date(sunrise.getTime()-((isha-maghrib)+ten));
+  interval=isha-maghrib;
+ }
+ times.isha=isha; times.fajr=fajr; times.highLat='diyanet';
+}
+
 export function computeTimes(date, opts){
- const {lat,lng,tz,method='egypt'}=opts;
+ const optsIn=opts;
+ let {lat,lng,tz,method='egypt'}=opts;
  const asrMethod=opts.asr||'standard';
  const M=METHODS.find(m=>m.id===method)||METHODS[0];
+ if(M.hl==='diyanet'&&Math.abs(lat)>62)lat=lat>0?62:-62;
  const jd=julian(date.getFullYear(),date.getMonth()+1,date.getDate());
  const {decl,eqt}=sunPosition(jd);
  const dhuhr=12+tz-lng/15-eqt;
@@ -58,6 +86,7 @@ export function computeTimes(date, opts){
  const times={};
  for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']) times[k]=h[k]===null?null:hoursToDate(date,h[k]);
  times.sunset=times.maghrib;
+ if(M.hl==='diyanet')diyanetHighLat(times);
  return {times,method:M,decl,eqt};
 }
 

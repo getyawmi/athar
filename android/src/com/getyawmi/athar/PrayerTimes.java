@@ -21,6 +21,8 @@ public final class PrayerTimes {
     // زوايا الفجر والعشاء لكل طريقة؛ العشاء -1 معناها "بعد المغرب بتسعين دقيقة".
     static double[] methodAngles(String id) {
         if ("mwl".equals(id)) return new double[]{18.0, 17.0};
+        if ("igbd".equals(id)) return new double[]{18.0, 17.0};
+        if ("diyanet".equals(id)) return new double[]{18.0, 17.0};
         if ("makkah".equals(id)) return new double[]{18.5, -1.0};
         if ("karachi".equals(id)) return new double[]{18.0, 18.0};
         if ("isna".equals(id)) return new double[]{15.0, 15.0};
@@ -57,6 +59,8 @@ public final class PrayerTimes {
 
     // ساعات اليوم الخمس [الفجر، الظهر، العصر، المغرب، العشاء] بحسب خط العرض والطول والمنطقة الزمنية.
     public static double[] hours(int y, int m, int day, double lat, double lng, double tz, String method) {
+        // قرار ديانت: فوق خط ٦٢ تُستعمل مواقيت خط ٦٢.
+        if ("diyanet".equals(method) && Math.abs(lat) > 62) lat = lat > 0 ? 62 : -62;
         double[] ang = methodAngles(method);
         double jd = julian(y, m, day);
         double[] sp = sunPosition(jd);
@@ -75,6 +79,31 @@ public final class PrayerTimes {
         out[3] = Double.isNaN(horizon) ? Double.NaN : dhuhr + horizon;
         if (ang[1] < 0) out[4] = Double.isNaN(horizon) ? Double.NaN : dhuhr + horizon + 1.5;
         else out[4] = Double.isNaN(haIsha) ? Double.NaN : dhuhr + haIsha;
+        if ("diyanet".equals(method)) diyanetHighLat(out, dhuhr - horizon);
         return out;
+    }
+
+    // قاعدة خطوط العرض العالية عند ديانت: قرار هيئة الشؤون الدينية العليا رقم ٦١ بتاريخ ١٠ يونيو ٢٠٠٩.
+    // العشاء ثلث الليل الشرعي وبحد أقصى ساعة وعشرين بعد المغرب، والإمساك = الشروق ناقص (مدة المغرب-العشاء + ١٠ دقايق).
+    private static void diyanetHighLat(double[] out, double sunrise) {
+        double maghrib = out[3];
+        if (Double.isNaN(maghrib) || Double.isNaN(sunrise)) return;
+        boolean needIsha = Double.isNaN(out[4]);
+        boolean needFajr = Double.isNaN(out[0]);
+        if (!needIsha && !needFajr) return;
+        double cap = 80.0 / 60.0, ten = 10.0 / 60.0;
+        double isha = needIsha ? 0 : out[4];
+        double fajr = needFajr ? 0 : out[0];
+        double interval = needIsha ? cap : (isha - maghrib);
+        for (int k = 0; k < 3; k++) {
+            double imsak = needFajr ? (sunrise - (interval + ten)) : fajr;
+            double night = (imsak + 24.0) - maghrib;
+            double ishaIv = Math.min(night / 3.0, cap);
+            if (needIsha) isha = maghrib + ishaIv;
+            if (needFajr) fajr = sunrise - ((isha - maghrib) + ten);
+            interval = isha - maghrib;
+        }
+        out[0] = fajr;
+        out[4] = isha;
     }
 }
