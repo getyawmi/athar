@@ -3,7 +3,7 @@ import {inApp,syncNative} from './native.js';
 // الأجزاء التقيلة بتتحمّل عند أول استخدام ليها، مش مع أول فتح للتطبيق.
 const lazy={};
 const load=name=>lazy[name]||(lazy[name]=import(`./${name}.js`));
-let CONTENT,STORIES,SUNNAH,DUAS,FRIDAY,RUQYAH,WIRD_BAQARA,VOICE,J,X,R,P,A,T,L,F,K,Q,O,ADHAN,G;
+let CONTENT,STORIES,SUNNAH,DUAS,FRIDAY,RUQYAH,WIRD_BAQARA,VOICE,J,X,R,P,A,T,L,F,K,Q,O,ADHAN,G,D;
 const $=s=>document.querySelector(s), V=$('#view');
 const N=n=>new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(n);
 const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -48,10 +48,11 @@ async function need(...names){
   if(n==='baqarah'&&!WIRD_BAQARA)WIRD_BAQARA=(await load('wird-content')).WIRD_BAQARA;
   if(n==='voice'&&!VOICE)VOICE=(await load('voice')).voiceUI(deps());
   if(n==='share'&&!G)G=(await load('share')).shareUI(deps());
+  if(n==='dailyayah'&&!D)D=await load('daily-ayah');
  }
 }
 let pendingSura=null;
-function initHome(){return `<section class="hero art"><div class="hero-bg" aria-hidden="true"></div><div class="hero-text"><div class="eyebrow">${icon('star','chev')} رحلة رمضان · ٣٠ يوم</div><h1 tabindex="-1">أثر</h1><p>مش مهم عملت إيه.. المهم سبت إيه وراك</p>${pill('#journey',`ابدأ رحلة رمضان ${icon('arrow','chev')}`)}<div class="hero-alt"><a href="./download/">ثبّت التطبيق على تليفونك</a></div></div></section><div class="home-top">${dateBar()}${P.homeCard()}</div><section aria-labelledby="explore"><div class="section-head"><h2 id="explore">رفيقك في رمضان</h2><p>اختر ما تحب تبدأ بيه</p></div><div class="home-sections"><div class="tiles">${[['quran','القرآن','book','المصحف كاملًا',''],['dhikr','الأذكار','beads','صباح ومساء ونوم','gold'],['prayer','المواقيت','moon','مواقيت الصلاة والأذان','blue'],['khatma','الختمة','mark','٣٠ جزء بينا كلنا','gold'],['library','المكتبة','book','تفسير وحديث وسيرة','lilac'],['tasbih','السبحة','beads','عدّاد الذكر','green'],['qibla','القبلة','moon','اتجاه الكعبة','blue'],['duas','الأدعية','hands','من القرآن والسنة','rose'],['sunnah','السنة','star','أحاديث مختارة','blue'],['kids','للأطفال','lamp','قصص الصحابة وحكايات الطبيعة','lilac'],['gallery','صور تشاركها','lamp','أحاديث وآيات وأذكار وأدعية','gold']].map(([key,title,i,detail,c])=>`<a href="#${key}" class="tile">${swatch(i,c)}<span><b>${title}</b><small>${detail}</small></span><span class="arrow">${icon('arrow','chev')}</span></a>`).join('')}</div></div></section><div class="home-extras">${X.dailyCta()}${X.prophetsCta()}${R.homeCard()}</div>${bookmark?`<div class="tools home-bookmark">${pill(markHref(),`تابع القراءة ${icon('mark','chev')}`)}</div>`:''}`}
+function initHome(){return `<section class="hero art"><div class="hero-bg" aria-hidden="true"></div><div class="hero-text"><div class="eyebrow">${icon('star','chev')} رحلة رمضان · ٣٠ يوم</div><h1 tabindex="-1">أثر</h1><p>مش مهم عملت إيه.. المهم سبت إيه وراك</p>${pill('#journey',`ابدأ رحلة رمضان ${icon('arrow','chev')}`)}<div class="hero-alt"><a href="./download/">ثبّت التطبيق على تليفونك</a></div></div></section><div class="home-top">${dateBar()}${P.homeCard()}</div>${D.card()}<section aria-labelledby="explore"><div class="section-head"><h2 id="explore">رفيقك في رمضان</h2><p>اختر ما تحب تبدأ بيه</p></div><div class="home-sections"><div class="tiles">${[['quran','القرآن','book','المصحف كاملًا',''],['dhikr','الأذكار','beads','صباح ومساء ونوم','gold'],['prayer','المواقيت','moon','مواقيت الصلاة والأذان','blue'],['khatma','الختمة','mark','٣٠ جزء بينا كلنا','gold'],['library','المكتبة','book','تفسير وحديث وسيرة','lilac'],['tasbih','السبحة','beads','عدّاد الذكر','green'],['qibla','القبلة','moon','اتجاه الكعبة','blue'],['duas','الأدعية','hands','من القرآن والسنة','rose'],['sunnah','السنة','star','أحاديث مختارة','blue'],['kids','للأطفال','lamp','قصص الصحابة وحكايات الطبيعة','lilac'],['gallery','صور تشاركها','lamp','أحاديث وآيات وأذكار وأدعية','gold']].map(([key,title,i,detail,c])=>`<a href="#${key}" class="tile">${swatch(i,c)}<span><b>${title}</b><small>${detail}</small></span><span class="arrow">${icon('arrow','chev')}</span></a>`).join('')}</div></div></section><div class="home-extras">${X.dailyCta()}${X.prophetsCta()}${R.homeCard()}</div>${bookmark?`<div class="tools home-bookmark">${pill(markHref(),`تابع القراءة ${icon('mark','chev')}`)}</div>`:''}`}
 function getCatalog(){if(catalog)return catalog;catalog=Promise.all(['./assets/tanzil-uthmani.txt','./assets/tanzil-metadata.xml'].map(async u=>{const r=await fetch(u);if(!r.ok)throw new Error('Quran data');return r.text()})).then(([raw,xml])=>{const d=new DOMParser().parseFromString(xml,'application/xml');const suras=Array.from(d.querySelectorAll('suras > sura'),s=>({n:+s.getAttribute('index'),name:s.getAttribute('name'),length:+s.getAttribute('ayas'),v:[]}));if(suras.length!==114)throw new Error('Quran metadata');let num=0;for(const l of raw.split(/\r?\n/)){const m=/^(\d+)\|(\d+)\|(.+)$/u.exec(l);if(!m)continue;const s=suras[+m[1]-1];if(!s||s.v.length+1!==+m[2])throw new Error('Quran sequence');s.v.push(m[3]);num++}if(num!==6236||suras.some(s=>s.v.length!==s.length))throw new Error('Quran count');suras.pages=Array.from(d.querySelectorAll('pages > page'),p=>({n:+p.getAttribute('index'),s:+p.getAttribute('sura'),a:+p.getAttribute('aya')}));if(suras.pages.length!==604)throw new Error('Quran pages');return suras}).catch(e=>{catalog=null;throw e});return catalog}
 let qIdx=null;const suraCache=new Map();
 const p3s=n=>String(n).padStart(3,'0');
@@ -222,7 +223,7 @@ async function render({focus=false}={}){
  document.documentElement.style.setProperty('--read-size',`${size}px`);
  try{
   let html,c;
-  if(route==='home'){await need('prayerui','extras','journey','reminders');html=initHome()}
+  if(route==='home'){await need('prayerui','extras','journey','reminders','dailyayah');html=initHome()}
   if(route==='reminders'){await need('reminders');html=R.page()}
   if(route==='prayer'){await need('prayerui');html=P.page()}
   if(route==='tasbih'){await need('tasbih');html=T.page()}
@@ -273,6 +274,7 @@ async function render({focus=false}={}){
   startClock();
   if(route==='offline')O.after();
   if(route==='khatma')K.after();
+  if(route==='home'&&D)D.hydrate();
   if(route==='reminders')R.after();
   const h=V.querySelector('h1');
   document.title=route==='home'?'أثر':`${h?.textContent??''} | أثر`;

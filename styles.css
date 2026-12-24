@@ -428,3 +428,5 @@ body.reminder-open{overflow:hidden}
 .prayer-list .imsak-row{border-bottom:1px dashed var(--line)}
 .prayer-list .imsak-row span,.prayer-list .imsak-row b{color:#785226}
 :root[data-theme=dark] .prayer-list .imsak-row span,:root[data-theme=dark] .prayer-list .imsak-row b{color:#f5cd8b}
+.daily-ayah .ayah-daily{font-size:calc(var(--read-size) * 1.02);line-height:2.15;margin:8px 0 6px}
+.daily-ayah .quote{text-align:center}
