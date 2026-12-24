@@ -11,7 +11,7 @@ export function syncNative(st){
   const s=loadSettings(st);
   const rem=st.get('reminders',{})||{};
   const adhan=st.get('adhan',null)||s.adhan||'cc0';
-  window.AtharNative.setConfig(JSON.stringify({lat:s.lat,lng:s.lng,method:s.method,adhan:adhan,reminders:rem,offsets:s.offsets||{}}));
+  window.AtharNative.setConfig(JSON.stringify({lat:s.lat,lng:s.lng,method:s.method,adhan:adhan,reminders:rem,offsets:s.offsets||{},tz:s.tz||''}));
   return true;
  }catch(e){return false}
 }

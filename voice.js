@@ -1,7 +1,7 @@
 // التنبيهات الصوتية والذكر على الشاشة: بتشتغل والتطبيق مفتوح بس،
 // وبتبطّل نفسها لما التاب يتخفي، عشان متاكلش بطارية.
 // التنبيهات الثابتة بقت ملفات صوتية جاهزة (صوت راجل واحد)، مش نطق آلي.
-import {computeTimes,loadSettings,PRAYERS} from './prayer.js';
+import {computeTimes,loadSettings,PRAYERS,tzOffsetAt} from './prayer.js';
 
 const KEY='voice';
 const DEFAULTS={dua:true,salawat:true,prayer:true,morning:true,evening:true,screen:true,unlocked:false};
@@ -93,7 +93,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
  function nowTimes(){
   try{
    const s=loadSettings(st);
-   const tz=Number.isFinite(s.tz)?s.tz:-new Date().getTimezoneOffset()/60;
+   const tz=tzOffsetAt(s.tz,new Date());
    const {times}=computeTimes(new Date(),Object.assign({},s,{tz}));
    return times;
   }catch{return {}}

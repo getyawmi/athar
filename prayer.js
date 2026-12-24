@@ -123,7 +123,19 @@ export function adhanCreditLine(a){
  return `تسجيل ${a.who}، رخصة ${a.lic}`;
 }
 
-const DEFAULT={lat:30.0444,lng:31.2357,label:'القاهرة، مصر',method:'egypt',offsets:{}};
+// فرق التوقيت بالساعات لمنطقة زمنية معينة في لحظة معينة، بحساب التوقيت الصيفي من بيانات المنطقة نفسها.
+// مابيعتمدش على إعدادات جهاز المستخدم لو اتحددت منطقة المدينة.
+export function tzOffsetAt(tzName,date){
+ if(!tzName)return -date.getTimezoneOffset()/60;
+ try{
+  const dtf=new Intl.DateTimeFormat('en-US',{timeZone:tzName,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const p={};for(const part of dtf.formatToParts(date))p[part.type]=part.value;
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second);
+  return Math.round((asUTC-date.getTime())/60000)/60;
+ }catch(e){return -date.getTimezoneOffset()/60}
+}
+export function deviceTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}}
+const DEFAULT={lat:30.0444,lng:31.2357,label:'القاهرة، مصر',method:'egypt',offsets:{},tz:''};
 export function loadSettings(st){return Object.assign({},DEFAULT,st.get('prayer',{})||{})}
 export function saveSettings(st,obj){return st.set('prayer',obj)}
 export {DEFAULT};

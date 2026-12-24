@@ -4,7 +4,7 @@
 // talks to a server, so a closed app gets no reminder.
 import {CONTENT} from './content.js';
 import * as Push from './push.js';
-import {computeTimes,ADHAN,PRAYERS,loadSettings} from './prayer.js';
+import {computeTimes,ADHAN,PRAYERS,loadSettings,tzOffsetAt} from './prayer.js';
 import {inApp,syncNative} from './native.js';
 
 export const SCHEDULE=[
@@ -169,7 +169,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     const key=dayKey(now);
     if(prayerCache&&prayerCache.key===key)return prayerCache;
     const s=loadSettings(st);
-    const tz=-now.getTimezoneOffset()/60;
+    const tz=tzOffsetAt(s.tz,now);
     let times={};
     try{times=computeTimes(now,{lat:s.lat,lng:s.lng,tz,method:s.method,offsets:s.offsets||{}}).times}catch{}
     prayerCache={key,times};

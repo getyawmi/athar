@@ -50,6 +50,7 @@ public final class AdhanScheduler {
             if (o.has("lat")) e.putFloat("lat", (float) o.optDouble("lat", 30.0444));
             if (o.has("lng")) e.putFloat("lng", (float) o.optDouble("lng", 31.2357));
             if (o.has("method")) e.putString("method", o.optString("method", "egypt"));
+            if (o.has("tz")) e.putString("tz", o.optString("tz", ""));
             if (o.has("adhan")) e.putString("adhan", normalizeAdhan(o.optString("adhan", "cc0")));
             JSONObject rem = o.optJSONObject("reminders");
             if (rem != null) e.putString("reminders", rem.toString());
@@ -142,7 +143,9 @@ public final class AdhanScheduler {
         } catch (Exception ignored) { }
 
         long now = System.currentTimeMillis();
-        Calendar base = Calendar.getInstance();
+        String tzName = p.getString("tz", "");
+        TimeZone zone = (tzName == null || tzName.length() == 0) ? TimeZone.getDefault() : TimeZone.getTimeZone(tzName);
+        Calendar base = Calendar.getInstance(zone);
         base.set(Calendar.HOUR_OF_DAY, 0);
         base.set(Calendar.MINUTE, 0);
         base.set(Calendar.SECOND, 0);
@@ -152,7 +155,7 @@ public final class AdhanScheduler {
             Calendar day = (Calendar) base.clone();
             day.add(Calendar.DAY_OF_YEAR, d);
             long midnight = day.getTimeInMillis();
-            double tz = TimeZone.getDefault().getOffset(midnight + 12L * 3600L * 1000L) / 3600000.0;
+            double tz = zone.getOffset(midnight + 12L * 3600L * 1000L) / 3600000.0;
             double[] h = PrayerTimes.hours(day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1,
                     day.get(Calendar.DAY_OF_MONTH), lat, lng, tz, method);
             for (int i = 0; i < h.length; i++) {

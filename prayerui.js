@@ -1,4 +1,4 @@
-import {METHODS,PRAYERS,ADHAN,HL_LABEL,adhanCreditLine,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
+import {METHODS,PRAYERS,ADHAN,HL_LABEL,adhanCreditLine,computeTimes,nextPrayer,fmt,loadSettings,saveSettings,tzOffsetAt,deviceTz} from './prayer.js';
 import {CITIES,searchCities} from './cities.js';
 import {inApp,syncNative} from './native.js';
 export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
@@ -6,11 +6,16 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
  const storedAdhan=st.get('adhan',null);
  let adhanId=(ADHAN.find(a=>a.id===storedAdhan)||ADHAN[0]).id;
  if(storedAdhan&&storedAdhan!==adhanId){st.set('adhan',adhanId);syncNative(st)} // اختيار قديم اتشال من القائمة
- function tzOffset(){return -new Date().getTimezoneOffset()/60}
+ function tzOffset(date){return tzOffsetAt(settings.tz,date||new Date())}
  function canExact(){try{return !inApp()||!window.AtharNative.canExact||window.AtharNative.canExact()}catch(e){return true}}
  function notifAllowed(){try{return !inApp()||!window.AtharNative.notificationsAllowed||window.AtharNative.notificationsAllowed()}catch(e){return true}}
  const DUA_ADHAN='اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ';
  const SALAWAT_ADHAN='اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ';
+ function migrateTz(){
+  if(settings.tz)return;
+  const c=CITIES.find(x=>x.ar===settings.label);
+  if(c&&c.tz){settings=Object.assign({},settings,{tz:c.tz});saveSettings(st,settings);syncNative(st)}
+ }
  function today(){
   const now=new Date();
   const t=computeTimes(now,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method,offsets:settings.offsets||{}});
@@ -46,6 +51,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    ${icon('arrow','chev')}</a>`;
  }
  function page(){
+  migrateTz();
   const {t,next}=today();
   const miss=missingNames(t);
   const M=METHODS.find(m=>m.id===settings.method)||METHODS[0];
@@ -131,7 +137,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   const city=b.closest('[data-city]');
   if(city){
    const c=CITIES.find(x=>x.ar===city.dataset.city);
-   if(c){settings=Object.assign({},settings,{lat:c.lat,lng:c.lng,label:c.ar});saveSettings(st,settings);syncNative(st);document.getElementById('view').innerHTML=page();say('تم اختيار '+c.ar+'.')}
+   if(c){settings=Object.assign({},settings,{lat:c.lat,lng:c.lng,label:c.ar,tz:c.tz});saveSettings(st,settings);syncNative(st);document.getElementById('view').innerHTML=page();say('تم اختيار '+c.ar+'.')}
    return true;
   }
   const act=b.dataset.prayer;
@@ -140,7 +146,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    if(!navigator.geolocation){say('المتصفح لا يدعم تحديد الموقع.');return true}
    say('جارٍ تحديد موقعك…');
    navigator.geolocation.getCurrentPosition(pos=>{
-    settings=Object.assign({},settings,{lat:pos.coords.latitude,lng:pos.coords.longitude,label:'موقعي الحالي'});
+    settings=Object.assign({},settings,{lat:pos.coords.latitude,lng:pos.coords.longitude,label:'موقعي الحالي',tz:deviceTz()});
     saveSettings(st,settings);syncNative(st);
     document.getElementById('view').innerHTML=page();
     say('تم تحديث الموقع.');
