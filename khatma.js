@@ -151,6 +151,10 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
     <p class="smallnote">أول اسم بس، هو اللي هيظهر جنب الجزء اللي هتاخده.</p>
     <label class="searchbar" for="khatma-name"><input id="khatma-name" type="text" maxlength="24" autocomplete="given-name" placeholder="مثلًا: سارة" value=""></label>
     <button type="button" class="pill primary" data-k="save-name">يلا نبدأ</button>
+   </article>
+   <article class="card">
+    <div class="row"><h2>دعاء ختم القرآن</h2>${pill('#khatmdua','افتح الدعاء')}</div>
+    <p class="smallnote">لما تخلّص جزءك أو تخلّص المصحف: أدعية من القرآن والسنة الصحيحة تناسب اللحظة.</p>
    </article>${connected?'':setup()}`);
   const upd=stamp?new Date(stamp).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
   return narrow(`${subhead('book','الختمة','٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، واللي حجز الجزء هو اللي يفتحه ويقراه.','green')}${banner}
@@ -164,6 +168,10 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
     </div>
     ${err?`<p class="form-error">${esc(err)}</p>`:''}
     <p class="smallnote">دوس على أي جزء يفتحلك الجزء نفسه من أول آية لآخر آية. الجزء الواحد بياخد ${N(MAX)} أشخاص، ولما يكمل بيظهر «مكتمل» ومحدش يقدر يحجز فيه تاني.</p>
+   </article>
+   <article class="card">
+    <div class="row"><h2>دعاء ختم القرآن</h2>${pill('#khatmdua','افتح الدعاء')}</div>
+    <p class="smallnote">لما تخلّص جزءك أو تخلّص المصحف: أدعية من القرآن والسنة الصحيحة تناسب اللحظة.</p>
    </article>
    ${mineCard()}
    ${connected?`<div class="cites">${pill('#info','عن أثر وحفظ البيانات','soft')}</div>`:setup()}`);
