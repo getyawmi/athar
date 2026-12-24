@@ -11,6 +11,11 @@ const D={
 'أثر':'Athar','رفيقك في الشهر الكريم':'Your companion in the blessed month',
 'تفعيل الوضع الليلي':'Switch to dark mode','تفعيل الوضع النهاري':'Switch to light mode',
 'ثبّت التطبيق':'Get the app','سياسة الخصوصية':'Privacy policy',
+'القرآن والذكر':'Quran and dhikr','العبادة والمواقيت':'Worship and times','المواسم':'Seasons and occasions','المناسبات':'Hijri occasions','المكتبة':'Library','التطبيق':'The app',
+'الختمة':'Khatma','الحفظ':'Memorisation','دعاء الختم':'Closing dua','البقرة':'Al-Baqarah','الأسماء':'The names','الرقية':'Ruqyah','السبحة':'Tasbih','الأدعية':'Duas',
+'المواقيت':'Prayer times','الصلوات':'Prayers','الصيام':'Fasting','الزكاة':'Zakat','القبلة':'Qibla','التنبيهات':'Reminders','الصوت':'Voice',
+'القدر':'Al-Qadr','الجمعة':'Friday','الرحلة':'Journey','السنة':'Sunnah','الأطفال':'Children','الصور':'Images',
+'التنزيل':'Download','الدليل':'Guide','عن أثر':'About Athar',
 // أزرار عامة
 'إغلاق':'Close','رجوع':'Back','تم':'Done','تمت':'Done','إيقاف':'Stop','محفوظ':'Saved','غير محفوظ':'Not saved',
 'الفهرس':'Contents','كل الأقسام':'All sections','الآن':'Now','فصل':'Chapter','محلية':'Local','على الجهاز':'On this device',
