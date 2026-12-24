@@ -106,7 +106,9 @@ export function nextPrayer(now, times){
  for(const k of order){const t=times[k];if(t&&t>now)return {key:k,at:t};}
  return {key:'fajr',at:null,tomorrow:true};
 }
-export function fmt(t){if(!t)return '—';return new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true}).format(t)}
+// الوقت بأرقام لاتينية: الرقم ٥ العربي (دائرة) بيتلخبط مع ٠ (نقطة) على الشاشات الصغيرة.
+const FMT_TIME=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true});
+export function fmt(t){if(!t)return '—';return FMT_TIME.format(t)}
 
 export const ADHAN=[
  {id:'cc0',name:'أذان (تسجيل حر)',url:'https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg',who:'Adam-synagda',lic:'CC0',licurl:'https://creativecommons.org/publicdomain/zero/1.0/',page:'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg'},
