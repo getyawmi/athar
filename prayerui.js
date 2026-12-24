@@ -58,7 +58,8 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   </article>
   <article class="card">
    <h2>مواقيت اليوم</h2>
-   <ul class="prayer-list">${PRAYERS.map(([k,name])=>`<li ${k===key?'class="is-next"':''}><span>${name}</span><b>${fmt(t[k])}</b></li>`).join('')}</ul>
+   <ul class="prayer-list">${t.fajr?`<li class="imsak-row"><span>الإمساك (آخر وقت السحور)</span><b>${fmt(t.imsak||t.fajr)}</b></li>`:''}${PRAYERS.map(([k,name])=>`<li ${k===key?'class="is-next"':''}><span>${name}</span><b>${fmt(t[k])}</b></li>`).join('')}</ul>
+   ${t.fajr?`<p class="smallnote">الإمساك احتياط، والفجر هو بداية الصيام. ${t.imsakRule==='diyanet'?'والوقت ده محسوب بتقدير ديانت لخطوط العرض العالية.':'والوقت ده هو وقت الفجر نفسه، والاحتياط مسؤوليتك.'}</p>`:''}
    <p class="smallnote">التاريخ: ${new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(new Date())} · المنطقة الزمنية: ${Intl.DateTimeFormat().resolvedOptions().timeZone||'محلية'}</p>
   </article>
   <article class="card">

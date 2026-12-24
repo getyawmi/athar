@@ -93,6 +93,9 @@ export function computeTimes(date, opts){
   if(times[k]&&m)times[k]=new Date(times[k].getTime()+m*60000);
  }
  times.sunset=times.maghrib;
+ // الإمساك: وقت الفجر نفسه، إلا حيث يكون الفجر مقدَّرًا بقاعدة منشورة (ديانت).
+ times.imsak=times.fajr;
+ times.imsakRule=times.highLat==='diyanet'?'diyanet':'fajr';
  return {times,method:M,decl,eqt};
 }
 

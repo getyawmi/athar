@@ -425,3 +425,6 @@ body.reminder-open{overflow:hidden}
 .adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}
 .adv-grid .field span{font-size:12px}
 .adv-grid input{min-height:44px;text-align:center;direction:ltr}
+.prayer-list .imsak-row{border-bottom:1px dashed var(--line)}
+.prayer-list .imsak-row span,.prayer-list .imsak-row b{color:#785226}
+:root[data-theme=dark] .prayer-list .imsak-row span,:root[data-theme=dark] .prayer-list .imsak-row b{color:#f5cd8b}
