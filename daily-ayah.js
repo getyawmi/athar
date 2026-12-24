@@ -1,49 +1,8 @@
 // آية اليوم: آية واحدة لكل الناس في نفس اليوم، ونصها من المصحف اللي جوه التطبيق بلا أي تعديل.
 // مفيش تفسير ولا تعليق في الكارت ولا في الصورة: نص القرآن وبس، مع اسم السورة ورقم الآية واسم أثر.
-// قايمة آيات اليوم: ٤٠ آية من الرحمة والتوكل والصبر والشكر والقرآن والصيام والدعاء والرجاء والاستقامة،
-// كلها تتفهم لوحدها، والنص بيتاخد من ملف المصحف جوه التطبيق بالحرف.
-const AYAT=[
- [39,53],
- [40,60],
- [2,186],
- [4,110],
- [42,25],
- [15,49],
- [9,51],
- [2,153],
- [2,156],
- [94,5],
- [94,6],
- [2,45],
- [3,200],
- [14,7],
- [2,152],
- [16,18],
- [16,97],
- [39,66],
- [17,82],
- [10,57],
- [54,17],
- [2,2],
- [38,29],
- [2,183],
- [2,201],
- [3,8],
- [25,74],
- [23,118],
- [71,28],
- [13,28],
- [3,139],
- [41,30],
- [6,160],
- [16,128],
- [51,56],
- [29,69],
- [47,7],
- [3,31],
- [46,13],
- [98,7],
-];
+// الاختيار من المصحف كله: ٦٢٣٦ آية، بترتيب المصحف، من غير أي فلتر ولا انتقاء بموضوع،
+// فكل الناس بتشوف نفس الآية في نفس اليوم، والآية بتتغيّر كل يوم.
+const TOTAL=6236;
 let IDX=null, cache=null;
 
 function dayNumber(){
@@ -65,16 +24,20 @@ async function sura(n){
  if(!r.ok)throw new Error('sura');
  return r.json();
 }
-// بنختار من القايمة المختارة، فالناتج ثابت لنفس اليوم عند كل المستخدمين وبيتغيّر كل يوم.
+// بنختار من المصحف كله (٦٢٣٦ آية)، فالناتج ثابت لنفس اليوم عند كل المستخدمين وبيتغيّر كل يوم.
 export async function today(){
  if(cache)return cache;
- const [s,a]=AYAT[dayNumber()%AYAT.length];
+ const idx=await index();
+ let k=dayNumber()%TOTAL, s=1;
+ for(const item of (idx.suras||[])){
+  if(k<item.length){s=item.n;break}
+  k-=item.length;
+ }
  const S=await sura(s);
- const text=(S.v||[])[a-1]||'';
- cache={s,a,text,name:S.name||'',length:S.length};
+ const text=(S.v||[])[k]||'';
+ cache={s,a:k+1,text,name:S.name||'',length:S.length};
  return cache;
 }
-export {AYAT};
 
 function wrap(ctx,text,maxW){
  const words=text.split(/\s+/).filter(Boolean);
@@ -87,35 +50,59 @@ function wrap(ctx,text,maxW){
  if(line)lines.push(line);
  return lines;
 }
+// قسمة متوازنة على سطرين: بنجرّب كل نقطة قطع ونختار اللي بيخلّي السطرين أقرب لبعض في الطول
+function wrap2(ctx,text){
+ const words=text.split(/\s+/).filter(Boolean);
+ if(words.length<2)return [text];
+ let best=null,bestW=Infinity;
+ for(let i=1;i<words.length;i++){
+  const l1=words.slice(0,i).join(' '), l2=words.slice(i).join(' ');
+  const w=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width);
+  if(w<bestW){bestW=w;best=[l1,l2]}
+ }
+ return best||[text];
+}
 
 // بيرسم بطاقة الآية على كانفس ويرجع blob صورة PNG
 export async function makeImage(ay){
- const W=1080,H=1350;
+ const W=1080;
+ let H=1350;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
  const ctx=cv.getContext('2d');
  try{await document.fonts.load('400 64px "Amiri Quran"')}catch(e){}
  try{await document.fonts.load('700 40px "Noto Sans Arabic"')}catch(e){}
- ctx.fillStyle='#f8f2e4';ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='#c9a063';ctx.lineWidth=6;ctx.strokeRect(34,34,W-68,H-68);
- ctx.strokeStyle='#e0c69a';ctx.lineWidth=2;ctx.strokeRect(52,52,W-104,H-104);
+
  ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
  // اسم أثر فوق
  ctx.fillStyle='#2f5a4c';ctx.font='700 46px "Noto Sans Arabic", serif';
  ctx.fillText('أثر',W/2,140);
  ctx.fillStyle='#a8845a';ctx.font='400 24px "Noto Sans Arabic", serif';
  ctx.fillText('آية اليوم',W/2,190);
- // نص الآية: بنختار أكبر مقاس يدخل في المساحة من غير قطع
+ // نص الآية: أكبر مقاس ممكن، ولو الآية طويلة بنزوّد ارتفاع الصورة لحد ما تبان كاملة
  ctx.textBaseline='alphabetic';
- const availW=W-190, availH=H-560;
- let size=76,lines=[];
- for(;size>=26;size-=2){
+ const availW=W-190;
+ const L0=(ay.text||'').length;
+ const maxLines=L0<25?1:L0<120?2:99;
+ let size=L0<25?230:L0<60?170:L0<120?120:76,lines=[],lh=0;
+ for(;size>=22;size-=2){
   ctx.font=`400 ${size}px "Amiri Quran", serif`;
-  lines=wrap(ctx,ay.text,availW);
-  const lh=size*1.95;
+  lines=maxLines===2?wrap2(ctx,ay.text):wrap(ctx,ay.text,availW);
+  lh=size*(lines.length<=2?1.45:1.75);
   const widest=Math.max(...lines.map(l=>ctx.measureText(l).width));
-  if(lines.length*lh<=availH&&widest<=availW&&lines.length<=9)break;
+  const need=lines.length*lh;
+  const h=Math.max(1350,Math.round(need+560));
+  if(widest<=availW&&h<=3600&&lines.length<=maxLines){H=h;break}
  }
- const lh=size*1.95;
+ if(H!==cv.height){cv.height=H}
+ ctx.fillStyle='#f8f2e4';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#c9a063';ctx.lineWidth=6;ctx.strokeRect(34,34,W-68,H-68);
+ ctx.strokeStyle='#e0c69a';ctx.lineWidth=2;ctx.strokeRect(52,52,W-104,H-104);
+ ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='#2f5a4c';ctx.font='700 46px "Noto Sans Arabic", serif';
+ ctx.fillText('أثر',W/2,140);
+ ctx.fillStyle='#a8845a';ctx.font='400 24px "Noto Sans Arabic", serif';
+ ctx.fillText('آية اليوم',W/2,190);
+ ctx.textBaseline='alphabetic';
  const blockH=(lines.length-1)*lh;
  const startY=H/2-blockH/2+size*0.35;
  ctx.fillStyle='#1f3d33';ctx.font=`400 ${size}px "Amiri Quran", serif`;
@@ -145,7 +132,9 @@ export function hydrate(){
  if(!cardEl)return;
  const body=cardEl.querySelector('[data-ayah-body]');
  today().then(ay=>{
-  body.innerHTML=`<p class="quote ayah-daily">${esc(ay.text)}</p>
+  const L=(ay.text||'').length;
+  const scale=L<25?1.6:L<60?1.28:L<140?1.06:L<300?0.94:0.8;
+  body.innerHTML=`<p class="quote ayah-daily" style="font-size:calc(var(--read-size) * ${scale})">${esc(ay.text)}</p>
    <p class="smallnote">سورة ${esc(ay.name)} · الآية ${arNum(ay.a)}</p>
    <div class="row-btns">
     <button type="button" class="pill primary" data-ayah-share>شارك الصورة</button>
