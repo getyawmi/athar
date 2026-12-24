@@ -557,3 +557,15 @@ details.nm .smallnote{padding:0 16px 14px;margin:0}
 .zk-row input::-webkit-outer-spin-button,.zk-row input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .zk-row input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .zk-evid .quote{font-size:21px;line-height:2.05;margin:8px 0}
+
+/* ليلة القدر */
+.lq-nights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.lq-night{display:grid;justify-items:center;gap:2px;padding:9px 2px;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--muted);font:inherit}
+.lq-night b{font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.lq-night small{font-size:9.5px;font-weight:700}
+.lq-night.odd{border-color:#dcc79a;background:var(--sand)}
+.lq-night.on{background:#235449;border-color:#235449;color:#fff7e5}
+.lq-night.on b{color:#fff7e5}
+.lq-dua{font-size:24px;line-height:2.1;text-align:center;padding:6px 0}
+.lq-trans{margin:8px 0 4px;padding-top:8px;border-top:1px dashed var(--line)}
+.lq-trans p{font-size:13.5px;color:var(--muted);line-height:1.75;margin:4px 0}
