@@ -1,6 +1,49 @@
 // آية اليوم: آية واحدة لكل الناس في نفس اليوم، ونصها من المصحف اللي جوه التطبيق بلا أي تعديل.
 // مفيش تفسير ولا تعليق في الكارت ولا في الصورة: نص القرآن وبس، مع اسم السورة ورقم الآية واسم أثر.
-const TOTAL=6236;
+// قايمة آيات اليوم: ٤٠ آية من الرحمة والتوكل والصبر والشكر والقرآن والصيام والدعاء والرجاء والاستقامة،
+// كلها تتفهم لوحدها، والنص بيتاخد من ملف المصحف جوه التطبيق بالحرف.
+const AYAT=[
+ [39,53],
+ [40,60],
+ [2,186],
+ [4,110],
+ [42,25],
+ [15,49],
+ [9,51],
+ [2,153],
+ [2,156],
+ [94,5],
+ [94,6],
+ [2,45],
+ [3,200],
+ [14,7],
+ [2,152],
+ [16,18],
+ [16,97],
+ [39,66],
+ [17,82],
+ [10,57],
+ [54,17],
+ [2,2],
+ [38,29],
+ [2,183],
+ [2,201],
+ [3,8],
+ [25,74],
+ [23,118],
+ [71,28],
+ [13,28],
+ [3,139],
+ [41,30],
+ [6,160],
+ [16,128],
+ [51,56],
+ [29,69],
+ [47,7],
+ [3,31],
+ [46,13],
+ [98,7],
+];
 let IDX=null, cache=null;
 
 function dayNumber(){
@@ -22,22 +65,16 @@ async function sura(n){
  if(!r.ok)throw new Error('sura');
  return r.json();
 }
-// بنختار رقم الآية من إجمالي آيات المصحف (٦٢٣٦)، فالناتج ثابت لنفس اليوم عند كل المستخدمين.
+// بنختار من القايمة المختارة، فالناتج ثابت لنفس اليوم عند كل المستخدمين وبيتغيّر كل يوم.
 export async function today(){
  if(cache)return cache;
- const idx=await index();
- const list=idx.suras||[];
- let k=dayNumber()%TOTAL;
- let s=1;
- for(const item of list){
-  if(k<item.length){s=item.n;break}
-  k-=item.length;
- }
+ const [s,a]=AYAT[dayNumber()%AYAT.length];
  const S=await sura(s);
- const text=(S.v||[])[k]||'';
- cache={s,a:k+1,text,name:S.name||'',length:S.length};
+ const text=(S.v||[])[a-1]||'';
+ cache={s,a,text,name:S.name||'',length:S.length};
  return cache;
 }
+export {AYAT};
 
 function wrap(ctx,text,maxW){
  const words=text.split(/\s+/).filter(Boolean);
@@ -85,13 +122,16 @@ export async function makeImage(ay){
  lines.forEach((l,i)=>ctx.fillText(l,W/2,startY+i*lh));
  // المرجع
  ctx.fillStyle='#2f5a4c';ctx.font='700 32px "Noto Sans Arabic", serif';
- ctx.fillText(`سورة ${ay.name} · الآية ${ay.a}`,W/2,H-200);
+ ctx.fillText(`سورة ${ay.name} · الآية ${arNum(ay.a)}`,W/2,H-200);
  ctx.fillStyle='#a8845a';ctx.font='400 24px "Noto Sans Arabic", serif';
  ctx.fillText('من تطبيق أثر',W/2,H-150);
  return await new Promise(res=>cv.toBlob(b=>res(b),'image/png'));
 }
 
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// أرقام عربية-هندية زي باقي التطبيق (٦٢٣)
+const AR='٠١٢٣٤٥٦٧٨٩';
+export function arNum(n){return String(n).replace(/[0-9]/g,d=>AR[+d])}
 
 export function card(){
  return `<article class="card daily-ayah" data-ayah-card>
@@ -106,7 +146,7 @@ export function hydrate(){
  const body=cardEl.querySelector('[data-ayah-body]');
  today().then(ay=>{
   body.innerHTML=`<p class="quote ayah-daily">${esc(ay.text)}</p>
-   <p class="smallnote">سورة ${esc(ay.name)} · الآية ${new Intl.NumberFormat('ar-EG-u-nu-latn').format(ay.a)}</p>
+   <p class="smallnote">سورة ${esc(ay.name)} · الآية ${arNum(ay.a)}</p>
    <div class="row-btns">
     <button type="button" class="pill primary" data-ayah-share>شارك الصورة</button>
     <a class="pill" href="#quran/${ay.s}/${ay.a}">اقرأ السورة</a>
