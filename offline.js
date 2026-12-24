@@ -5,6 +5,11 @@ const KEY='layali.media';
 let deferred=null;
 if(typeof window!=='undefined')window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 export const canInstall=()=>!!deferred;
+// صفحة تنزيل نسخة أندرويد. الزرار بيفضل دايماً شغال: لو المتصفح مش بيدعم
+// التثبيت بزرار واحد (زي الـWebView جوه التطبيق) بنوّدي على صفحة التنزيل
+// بدل ما الزرار يعمل حاجة ولا حاجة.
+export const APK_PAGE='./download/';
+const inNative=()=>typeof window!=='undefined'&&!!window.AtharNative;
 export async function promptInstall(){if(!deferred)return 'no';deferred.prompt();const r=await deferred.userChoice;deferred=null;return r&&r.outcome}
 const mb=n=>n<1048576?(Math.round(n/1024)+' كيلوبايت'):((n/1048576).toFixed(1)+' ميجابايت');
 export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQuranIndex}){
@@ -42,8 +47,8 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQur
   <article class="card">
    <h2>تثبيت التطبيق</h2>
    <p>${standalone()?'أثر مفتوح الآن كتطبيق مثبّت على الشاشة.':'لو ثبّتّي أثر على الشاشة الرئيسية، بيفتح على طول من غير المتصفح، وبيشتغل بدون إنترنت في الأقسام المحفوظة.'}</p>
-   <div class="row-btns">${standalone()?`<span class="status-chip">مثبَّت</span>`:`<button type="button" class="pill primary" data-install="1">ثبّت أثر</button>`}</div>
-   <p class="smallnote" id="install-note">${canInstall()?'المتصفح بيدعم التثبيت بزرار واحد.':'لو الزرار مش شغال عندك: من كروم اختاري «إضافة إلى الشاشة الرئيسية» من القائمة، ومن سفاري على الآيفون اضغطي زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».'}</p>
+   <div class="row-btns">${standalone()||inNative()?`<span class="status-chip">مثبَّت</span><a class="pill" href="${APK_PAGE}">صفحة التنزيل</a>`:(canInstall()?`<button type="button" class="pill primary" data-install="1">ثبّت أثر</button><a class="pill" href="${APK_PAGE}">نسخة أندرويد (APK)</a>`:`<a class="pill primary" href="${APK_PAGE}">نزّل تطبيق أندرويد</a>`)}</div>
+   <p class="smallnote" id="install-note">${standalone()||inNative()?'أثر مفتوح من النسخة المثبَّتة. صفحة التنزيل فيها آخر نسخة أندرويد لو حبيت تحدّثها.':(canInstall()?'المتصفح بيدعم التثبيت بزرار واحد، وفيه كمان نسخة أندرويد (APK) من صفحة التنزيل.':'لو الزرار مش شغال عندك: من كروم اختاري «إضافة إلى الشاشة الرئيسية» من القائمة، ومن سفاري على الآيفون اضغطي زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». ونسخة أندرويد من صفحة التنزيل.')}</p>
   </article>
   <article class="card">
    <h2>المكتبة والحكايات</h2>
@@ -96,8 +101,9 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQur
  async function click(b){
   if('install' in b.dataset){
    const r=await promptInstall();
+   if(r==='no'){location.href=APK_PAGE;return true}
    const note=document.getElementById('install-note');
-   if(r==='no'&&note)note.textContent='لو الزرار مش شغال عندك: من كروم اختاري «إضافة إلى الشاشة الرئيسية» من القائمة، ومن سفاري على الآيفون اضغطي زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».';
+   if(r==='dismissed'&&note)note.textContent='لو الزرار مش شغال عندك، نسخة أندرويد موجودة في صفحة التنزيل.';
    return true;
   }
   if(b.dataset.dl){await start(b.dataset.dl);return true}
