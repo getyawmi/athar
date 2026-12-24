@@ -53,10 +53,26 @@ public class AlarmReceiver extends BroadcastReceiver {
                 Speech.sayAdhkar(ctx, id);
             }
         } else if (KIND_QUIET.equals(kind)) {
-            String what = intent.getStringExtra("what");
-            String[] card = QuietScheduler.content(ctx, what);
-            Notify.quietCard(ctx, card[0], card[1], card[2]);
-            QuietScheduler.apply(ctx);   // بنجدول اللي بعده
+            // الكارت الهادي: آية اليوم بنجيبها من الموقع لو فيه نت، وإلا من قائمة التطبيق.
+            // goAsync عشان العملية تفضل حية لحد ما الطلب يخلص (بحد أقصى ثواني قليلة).
+            final PendingResult pending = goAsync();
+            final Context appCtx = ctx.getApplicationContext();
+            final String what = intent.getStringExtra("what");
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String[] card = null;
+                        if ("ayah".equals(what)) card = QuietScheduler.ayahToday(appCtx);
+                        if (card == null) card = QuietScheduler.content(appCtx, what);
+                        Notify.quietCard(appCtx, card[0], card[1], card[2]);
+                        QuietScheduler.apply(appCtx);
+                    } catch (Exception ignored) {
+                    } finally {
+                        pending.finish();
+                    }
+                }
+            }).start();
         } else if (KIND_SALAWAT.equals(kind)) {
             if (Speech.enabled(ctx, Speech.KEY_SALAWAT)) {
                 Speech.saySalawat(ctx);

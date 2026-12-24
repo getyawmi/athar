@@ -11,8 +11,14 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 
 // التنبيهات الهادية: ذكر كل نص ساعة، وآية اليوم، وحديث اليوم.
 // بتتجدول على الجهاز نفسه بمنبهات دقيقة، فبتظهر والتطبيق مقفول ومن غير إنترنت
@@ -138,6 +144,68 @@ public final class QuietScheduler {
         am.cancel(pi);
     }
 
+
+    // آية اليوم زي ما هي على الصفحة الرئيسية بالظبط: بنجيب نفس الملفات من الموقع
+    // ونحسب نفس رقم اليوم. لو مفيش نت أو حصل أي خطأ، بنرجع لقائمة التطبيق.
+    static final String SITE = "https://getyawmi.github.io/athar/assets/quran/";
+
+    static String[] ayahToday(Context c) {
+        SharedPreferences p = prefs(c);
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        String cached = p.getString("ayah_today", "");
+        if (cached != null && cached.startsWith(today + "|")) {
+            String[] parts = cached.split("\\|", 4);
+            if (parts.length == 4) return new String[]{parts[1], parts[2], parts[3]};
+        }
+        try {
+            JSONObject idx = new JSONObject(get(SITE + "index.json"));
+            JSONArray suras = idx.optJSONArray("suras");
+            if (suras == null || suras.length() == 0) return null;
+            int total = 0;
+            for (int i = 0; i < suras.length(); i++) total += suras.getJSONObject(i).optInt("length", 0);
+            if (total <= 0) return null;
+            int k = Math.abs(dayNumber()) % total;
+            int suraNo = 1;
+            String suraName = "";
+            for (int i = 0; i < suras.length(); i++) {
+                JSONObject su = suras.getJSONObject(i);
+                int len = su.optInt("length", 0);
+                if (k < len) { suraNo = su.optInt("n", i + 1); suraName = su.optString("name", ""); break; }
+                k -= len;
+            }
+            int ayah = k + 1;
+            String file = String.format(Locale.US, "%03d.json", suraNo);
+            JSONObject sura = new JSONObject(get(SITE + "s/" + file));
+            JSONArray v = sura.optJSONArray("v");
+            if (v == null || ayah < 1 || ayah > v.length()) return null;
+            String text = v.optString(ayah - 1, "");
+            if (text.isEmpty()) return null;
+            String note = "سورة " + suraName + " · الآية " + ayah;
+            p.edit().putString("ayah_today", today + "|" + "آية اليوم" + "|" + text + "|" + note).apply();
+            return new String[]{"آية اليوم", text, note};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String get(String url) throws Exception {
+        HttpURLConnection u = (HttpURLConnection) new URL(url).openConnection();
+        u.setConnectTimeout(4000);
+        u.setReadTimeout(5000);
+        u.setRequestProperty("User-Agent", "Athar");
+        try {
+            InputStream in = u.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } finally {
+            u.disconnect();
+        }
+    }
+
     // نص الكارت: من قائمة صغيرة جوه التطبيق، والآية والحديث بيتغيّروا بالتاريخ
     static String[] content(Context c, String what) {
         try {
@@ -176,12 +244,17 @@ public final class QuietScheduler {
         return new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
     }
 
-    // نفس طريقة الموقع: رقم اليوم من ١ يناير ٢٠٢٤
+    // نفس طريقة الموقع بالظبط: رقم اليوم من ١ يناير ٢٠٢٤ بتوقيت UTC،
+    // والتاريخ هو تاريخ اليوم عند المستخدم، عشان الآية تطلع زي اللي في الصفحة الرئيسية.
     private static int dayNumber() {
-        Calendar start = Calendar.getInstance();
-        start.set(2024, Calendar.JANUARY, 1, 0, 0, 0);
-        start.set(Calendar.MILLISECOND, 0);
-        long diff = System.currentTimeMillis() - start.getTimeInMillis();
+        Calendar local = Calendar.getInstance();
+        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        utc.clear();
+        utc.set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH));
+        Calendar start = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        start.clear();
+        start.set(2024, Calendar.JANUARY, 1);
+        long diff = utc.getTimeInMillis() - start.getTimeInMillis();
         return (int) Math.max(0, diff / 86400000L);
     }
 }
