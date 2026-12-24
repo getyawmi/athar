@@ -600,3 +600,10 @@ html[dir=ltr] .sl-score{direction:ltr}
 .guide-step{display:grid;grid-template-columns:30px 1fr;gap:11px;align-items:start}
 .guide-num{width:30px;height:30px;border-radius:50%;background:#235449;color:#fff7e5;display:grid;place-items:center;font-weight:800;font-size:14px}
 .guide-step .pill{margin-top:6px}
+
+/* المناسبات الهجرية */
+.hg-haram{border-color:#dcc79a;background:var(--sand)}
+.hg-now{font-size:14px;margin:6px 0}
+.hg-now b{font-size:16px}
+.hg-q{font-size:19px;line-height:2;margin-top:6px}
+.hg-days{background:#235449;color:#fff7e5;border-radius:100px;padding:4px 11px;font-size:12px;font-weight:750;white-space:nowrap}
