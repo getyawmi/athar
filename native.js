@@ -12,7 +12,7 @@ export function syncNative(st){
   const s=loadSettings(st);
   const rem=st.get('reminders',{})||{};
   const adhan=st.get('adhan',null)||s.adhan||'cc0';
-  window.AtharNative.setConfig(JSON.stringify({lat:s.lat,lng:s.lng,method:s.method,adhan:adhan,reminders:rem,offsets:s.offsets||{},tz:s.tz||'',quiet:quietSettings(st)}));
+  window.AtharNative.setConfig(JSON.stringify({lat:s.lat,lng:s.lng,method:s.method,adhan:adhan,reminders:rem,offsets:s.offsets||{},tz:s.tz||'',quiet:quietSettings(st),iftar:(()=>{const v=st.get('iftar',{})||{};return {on:v.on!==false,mins:Number.isFinite(v.mins)?v.mins:10}})()}));
   return true;
  }catch(e){return false}
 }

@@ -25,6 +25,7 @@ public final class Notify {
     public static final String CH_WARN_SILENT = "prayer_warn_silent";
     public static final String CH_ADHKAR_SILENT = "adhkar_silent";
     public static final String CH_QUIET = "quiet_cards";
+    public static final String CH_IFTAR = "iftar_warn";
 
     // نفس عناوين تنبيهات اليوم اللي في الموقع
     static final String[][] ADHKAR = {
@@ -83,6 +84,11 @@ public final class Notify {
         quiet.enableVibration(false);
         quiet.setShowBadge(false);
         m.createNotificationChannel(quiet);
+
+        NotificationChannel ift = new NotificationChannel(CH_IFTAR, "تنبيه قبل الإفطار", NotificationManager.IMPORTANCE_HIGH);
+        ift.setDescription("تنبيه قبل المغرب وفيه دعاء الإفطار");
+        ift.enableVibration(true);
+        m.createNotificationChannel(ift);
 
         NotificationChannel ann = new NotificationChannel(CH_ANNOUNCE, "تنبيهات صوتية", NotificationManager.IMPORTANCE_HIGH);
         ann.setDescription("بتستخدم لو الجهاز مفيهوش صوت عربي");
@@ -143,6 +149,35 @@ public final class Notify {
                 .setContentIntent(open(c, route))
                 .build();
         m.notify(30, n);
+    }
+
+    // تحويل الأرقام لعربية عشان الإشعار يبقى زي باقي التطبيق
+    static String ar(String s) {
+        StringBuilder b = new StringBuilder();
+        for (char ch : s.toCharArray()) {
+            if (ch >= '0' && ch <= '9') b.append((char) ('\u0660' + (ch - '0')));
+            else b.append(ch);
+        }
+        return b.toString();
+    }
+
+    // تنبيه قبل الإفطار: فاضل كام دقيقة، ومعاه دعاء الإفطار الثابت (أبو داود ٢٣٥٧).
+    static void iftar(Context c, int minutes, long at) {
+        NotificationManager m = nm(c);
+        if (m == null) return;
+        String time = DateFormat.getTimeFormat(c).format(new Date(at));
+        String dua = "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ";
+        String line = "فاضل " + ar(String.valueOf(minutes)) + " دقيقة للمغرب · " + time;
+        Notification n = new Notification.Builder(c, CH_IFTAR)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("قرّب الإفطار")
+                .setContentText(line)
+                .setStyle(new Notification.BigTextStyle().bigText(line + "\n\nدعاء الإفطار بعد الفطر:\n" + dua))
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentIntent(open(c, "prayer"))
+                .build();
+        m.notify(41, n);
     }
 
     static PendingIntent stopAdhan(Context c) {
