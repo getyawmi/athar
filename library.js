@@ -13,14 +13,26 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
  // إعدادات القراءة: حجم الخط وأسلوبه، محفوظة على الجهاز
  const SKEY='library.size', FKEY='library.font';
  const SIZES=[16,18,20,22,24,26,28];
- const FONTS={amiri:"'Amiri Quran','Noto Sans Arabic',serif",sans:"'Noto Sans Arabic',system-ui,sans-serif"};
+ // أربع خطوط للقراءة: أميري (خط المصحف)، نسخ، كوفي، وعادي (خط الموبايل).
+ // خطوط نسخ وكوفي ملفاتها مش بتتحمّل غير لما تختارها، والقائمة بتعرض اسم كل خط بخطه
+ // من ملف صغير (٢ كيلو) عشان تعرف تفرق بينهم من غير ما تجرب.
+ const FONTS={
+  amiri:{fam:"'Amiri Quran','Noto Sans Arabic',serif",label:'أميري',full:null,lh:2.08},
+  naskh:{fam:"'Athar Naskh','Noto Sans Arabic',serif",label:'نسخ',full:'Athar Naskh',lh:2.02},
+  kufi:{fam:"'Athar Kufi','Noto Sans Arabic',sans-serif",label:'كوفي',full:'Athar Kufi',lh:2.02},
+  sans:{fam:"'Noto Sans Arabic',system-ui,sans-serif",label:'عادي',full:null,lh:1.95}
+ };
+ const KEYS=Object.keys(FONTS);
  const size=()=>{const v=st.get(SKEY,20);return SIZES.includes(v)?v:20};
  const font=()=>{const v=st.get(FKEY,'amiri');return FONTS[v]?v:'amiri'};
- const styleAttr=()=>`--book-size:${size()}px;--book-font:${FONTS[font()]}`;
+ const styleAttr=()=>`--book-size:${size()}px;--book-font:${FONTS[font()].fam};--book-lh:${FONTS[font()].lh}`;
+ const fontPills=()=>KEYS.map(k=>`<button type="button" class="pill lib-font${k===font()?' on':''}" data-libfont="${k}" aria-pressed="${k===font()}"><span class="lib-font-label f-${k}">${FONTS[k].label}</span></button>`).join('');
  function applyStyle(){
   const el=document.querySelector('.book-reader'); if(!el)return;
+  const f=FONTS[font()];
   el.style.setProperty('--book-size',size()+'px');
-  el.style.setProperty('--book-font',FONTS[font()]);
+  el.style.setProperty('--book-font',f.fam);
+  el.style.setProperty('--book-lh',String(f.lh));
   for(const b of document.querySelectorAll('[data-libfont]'))b.setAttribute('aria-pressed',String(b.dataset.libfont===font()));
   const n=document.querySelector('[data-libsize-note]');
   if(n)n.textContent=String(size()).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
@@ -31,7 +43,12 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
    st.set(SKEY,next); applyStyle(); return true;
   }
   if(b.dataset.libfont){
-   st.set(FKEY,b.dataset.libfont); applyStyle(); return true;
+   const k=b.dataset.libfont; if(!FONTS[k])return true;
+   st.set(FKEY,k);
+   const full=FONTS[k].full;
+   if(full&&document.fonts&&document.fonts.load){try{document.fonts.load('20px "'+full+'"').then(()=>applyStyle()).catch(()=>{})}catch{}}
+   for(const el of document.querySelectorAll('[data-libfont]')){const on=el.dataset.libfont===k;el.setAttribute('aria-pressed',String(on));el.classList.toggle('on',on)}
+   applyStyle(); return true;
   }
   return false;
  }
@@ -80,8 +97,7 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
     <button type="button" class="pill sq" data-libsize="1" aria-label="تكبير الخط">+</button>
    </div>
    <div class="lib-group"><span class="smallnote">الخط</span>
-    <button type="button" class="pill" data-libfont="amiri" aria-pressed="${font()==='amiri'}">أميري</button>
-    <button type="button" class="pill" data-libfont="sans" aria-pressed="${font()==='sans'}">عادي</button>
+    ${fontPills()}
    </div>
   </div>
   <article class="card book-reader" style="${styleAttr()}"><h1 tabindex="-1">${esc(s.h||('فصل '+N(idx+1)))}</h1>

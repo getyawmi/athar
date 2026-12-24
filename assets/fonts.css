@@ -23,3 +23,35 @@
   src: url(./noto-ui.woff2) format('woff2');
   unicode-range: U+20-7e, U+ab, U+b7, U+bb, U+60c, U+61f, U+621-655, U+660-669, U+671, U+2026, U+2212, U+fdfa;
 }
+/* خطوط القراءة في المكتبة: الملفات دي مبتتحمّلش غير لما القارئ يختار الخط فعلاً.
+   «نسخ» و«كوفي» معاهم ملفين صغيرين جدًا (٢ كيلو) بيعرضوا اسم الخط في القائمة نفسها. */
+@font-face {
+  font-family: 'Athar Naskh';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./naskh-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Athar Kufi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./kufi-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Athar Naskh Preview';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./naskh-preview.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Athar Kufi Preview';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./kufi-preview.woff2) format('woff2');
+}
