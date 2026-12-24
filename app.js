@@ -3,7 +3,7 @@ import {inApp,syncNative} from './native.js';
 // الأجزاء التقيلة بتتحمّل عند أول استخدام ليها، مش مع أول فتح للتطبيق.
 const lazy={};
 const load=name=>lazy[name]||(lazy[name]=import(`./${name}.js`));
-let CONTENT,STORIES,SUNNAH,DUAS,FRIDAY,RUQYAH,WIRD_BAQARA,VOICE,J,X,R,P,A,T,L,F,K,Q,O,ADHAN,G,D;
+let CONTENT,STORIES,SUNNAH,DUAS,FRIDAY,RUQYAH,WIRD_BAQARA,VOICE,J,X,R,P,A,T,L,F,K,Q,O,ADHAN,G,D,QS;
 const $=s=>document.querySelector(s), V=$('#view');
 const N=n=>new Intl.NumberFormat('ar-EG',{useGrouping:false}).format(n);
 const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -49,6 +49,7 @@ async function need(...names){
   if(n==='voice'&&!VOICE)VOICE=(await load('voice')).voiceUI(deps());
   if(n==='share'&&!G)G=(await load('share')).shareUI(deps());
   if(n==='dailyayah'&&!D){try{D=await load('daily-ayah')}catch{D=null}}
+  if(n==='quransearch'&&!QS)QS=(await load('quransearch')).quranSearchUI(deps());
  }
 }
 let pendingSura=null;
@@ -85,6 +86,7 @@ function quranIndex(idx){
  const p=bookmark?(bookmark.m==='page'&&bookmark.p?bookmark.p:pageOf(pages,bookmark.s,bookmark.a)):1;
  return `${subhead('book','القرآن الكريم','المصحف كاملًا بالرسم العثماني، مع علامة للعودة إلى موضع القراءة.')}
  <a class="card cat-card khatma-entry" href="#khatma">${swatch('mark','gold')}<div><b>الختمة</b><small>٣٠ جزء بينا كلنا · احجز جزءك واقراه</small></div>${icon('arrow','chev')}</a>
+ <a class="card cat-card" href="#quran/search">${swatch('search','green')}<div><b>بحث في القرآن</b><small>اكتب أي كلمة وتطلعلك كل الآيات اللي فيها</small></div>${icon('arrow','chev')}</a>
  <div class="reader-tools">${bookmark?pill(markHref(),`${icon('mark','chev')} تابع ${bookmark.m==='page'?'من صفحة '+N(bookmark.p):'من '+esc(suras[bookmark.s-1]?.name??'')+' · '+N(bookmark.a)}`,'soft'):''}${audioResume(suras)}</div>
  ${modePills('',p)}
  <label class="searchbar">${icon('search')}<input id="surasearch" type="search" aria-label="ابحث عن سورة بالاسم أو الرقم" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"></label>
@@ -249,7 +251,8 @@ async function render({focus=false}={}){
   if(route==='voice'){await need('voice');html=VOICE.page()}
   if(route==='quran'){
    await need('audio');
-   if(v==='p'){
+   if(v==='search'){await need('quransearch');if(k!==renderId)return;html=QS.page()}
+   else if(v==='p'){
     c=await getCatalog();if(k!==renderId)return;
     html=quranPageView(c,Math.max(1,Math.min(604,Number(ayah)||1)));
    }else{
@@ -260,6 +263,7 @@ async function render({focus=false}={}){
      html=quranSura(S,s,ayah,idx.pages,idx.opener);pendingSura=S;
     }else{
      const idx=await getQuranIndex();
+     c=idx.suras;
      if(k!==renderId)return;
      html=quranIndex(idx);
     }
@@ -275,6 +279,7 @@ async function render({focus=false}={}){
   if(route==='offline')O.after();
   if(route==='khatma')K.after();
   if(route==='home'&&D)D.hydrate();
+  if(route==='quran'&&v==='search'&&QS)QS.after();
   if(route==='reminders')R.after();
   const h=V.querySelector('h1');
   document.title=route==='home'?'أثر':`${h?.textContent??''} | أثر`;
@@ -285,7 +290,7 @@ async function render({focus=false}={}){
 }
 V.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(VOICE&&VOICE.click(b))return;if(K&&K.click(b))return;if(J&&J.click(b))return;if(R&&R.click(b))return;if(P&&P.click(b))return;if(A&&A.click(b))return;if(T&&T.click(b))return;if(F&&F.click(b))return;if(Q&&Q.click(b))return;if(G&&G.click(b))return;if(O&&O.click(b))return;if('retry' in b.dataset){render();return}if(b.dataset.savemark){const [s,a,p]=b.dataset.savemark.split(':').map(Number);const next={s,a,p,m:'page'};if(!st.set('mark',next)){say('لم يتم حفظ العلامة في هذا المتصفح.');return}bookmark=next;for(const el of V.querySelectorAll('[data-savemark]')){el.classList.toggle('primary',el===b);el.setAttribute('aria-pressed',String(el===b))}say(`تم حفظ موضعك في صفحة ${N(p)}.`);return}if(b.dataset.wird){const n=Number(b.dataset.wird);const list=st.get('wird.baqara',[]);const has=list.includes(n);const next=has?list.filter(x=>x!==n):[...list,n].sort((a,b)=>a-b);if(!st.set('wird.baqara',next)){say('لم يتم الحفظ في هذا المتصفح.');return}render();return}if(b.dataset.count){const k=b.dataset.count;const parent=b.closest('.counter');const limit=+(parent.querySelector('[data-limit]').dataset.limit);counts[k]=b.dataset.reset?0:Math.min(limit,(counts[k]??0)+1);parent.outerHTML=counter(k,limit);const n=V.querySelector(`[data-counter="${k}"]`);(b.dataset.reset?n.querySelector('.reset'):n.querySelector('[data-limit]:not(:disabled)')??n.querySelector('.reset')).focus({preventScroll:true});return}if(b.dataset.mark){const [s,a]=b.dataset.mark.split(':').map(Number);const same=bookmark?.s===s&&bookmark?.a===a;const next=same?null:{s,a,m:'ayah'};if(!st.set('mark',next)){say('لم يتم حفظ العلامة في هذا المتصفح.');return}bookmark=next;for(const el of V.querySelectorAll('[data-mark]'))el.setAttribute('aria-pressed',String(!same&&el===b));say(same?'أزيلت علامة القراءة.':'تم حفظ علامة القراءة.');return}if(b.dataset.font){size=Math.max(23,Math.min(43,size+Number(b.dataset.font)));st.set('font',size);document.documentElement.style.setProperty('--read-size',`${size}px`);say(`حجم الخط ${N(size)}`)}});
 V.addEventListener('submit',e=>{if(J)J.submit(e)});
-V.addEventListener('input',e=>{if(P&&P.input&&P.input(e))return});
+V.addEventListener('input',e=>{if(QS&&QS.input&&QS.input(e))return;if(P&&P.input&&P.input(e))return});
 V.addEventListener('change',e=>{if(VOICE&&VOICE.change(e.target))return;if(R&&R.change(e))return;if(P&&P.change(e))return;if(A&&A.change(e))return;if(X&&X.change(e))return});
 const layer=$('#reminder-layer');
 layer.addEventListener('click',e=>{const t=e.target.closest('[data-reminder-close],[data-reminder-preview]');if(!t)return;if(t.hasAttribute('data-reminder-close'))R.close();else R.click(t)});

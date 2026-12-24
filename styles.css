@@ -430,3 +430,8 @@ body.reminder-open{overflow:hidden}
 :root[data-theme=dark] .prayer-list .imsak-row span,:root[data-theme=dark] .prayer-list .imsak-row b{color:#f5cd8b}
 .daily-ayah .ayah-daily{font-size:calc(var(--read-size) * 1.02);line-height:2.15;margin:8px 0 6px}
 .daily-ayah .quote{text-align:center}
+.search-hit{display:block;text-decoration:none;padding:13px 15px}
+.search-hit .quote{font-size:calc(var(--read-size) - 5px);line-height:2.05;margin:0 0 6px}
+.search-hit small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.search-hit mark{background:#f6e3b8;color:inherit;border-radius:5px;padding:0 1px}
+:root[data-theme=dark] .search-hit mark{background:#4b3f22;color:#f7e8c4}
