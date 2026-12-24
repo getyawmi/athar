@@ -461,3 +461,17 @@ body.reminder-open{overflow:hidden}
 
 .verse-row .tafsir-btn{grid-column:1/-1;justify-self:start}
 .verse-row .tafsir{grid-column:1/-1}
+
+.names-intro p{font-size:14.5px;line-height:1.95}
+.names-intro .smallnote{font-size:12px;margin-top:8px}
+details.nm{padding:0}
+details.nm summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;font-weight:800;font-size:17px}
+details.nm summary::-webkit-details-marker{display:none}
+details.nm summary .chev{display:none}
+details.nm summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none}
+details.nm[open] summary::after{transform:rotate(-135deg)}
+.nm-name{color:var(--green)}
+:root[data-theme=dark] .nm-name{color:var(--green-bright)}
+.nm-mean{padding:0 16px;font-size:14.5px;line-height:1.95}
+details.nm .quote{margin:8px 16px 4px;font-size:calc(var(--read-size) - 8px);line-height:2.05}
+details.nm .smallnote{padding:0 16px 14px;margin:0}
