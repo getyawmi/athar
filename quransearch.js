@@ -118,6 +118,23 @@ function hitHTML(text,t,tier){
  return html+esc(text.slice(pos));
 }
 
+// بحث إنجليزي: بيتحمّل فهرس الترجمة مرة واحدة بس أول ما حد يكتب بالإنجليزي.
+let ENROWS=null, ENREADY=null, ENNAMES=[];
+const isLatin=q=>/[a-z]/i.test(String(q||''));
+async function enReady(){
+ if(ENROWS)return true;
+ if(ENREADY)return ENREADY;
+ ENREADY=(async()=>{
+  try{
+   const [a,b]=await Promise.all([fetch('./assets/quran-en/search.json'),fetch('./assets/quran-en/sura-names.json')]);
+   if(!a.ok)throw 0;
+   ENROWS=await a.json();
+   if(b.ok)ENNAMES=await b.json();
+   return true;
+  }catch{ENREADY=null;return false}
+ })();
+ return ENREADY;
+}
 export function quranSearchUI(deps){
  const {icon,subhead,narrow,N}=deps;
  let timer=null, failed=false;
@@ -167,11 +184,30 @@ export function quranSearchUI(deps){
   results(shown.map(r=>`<a class="card search-hit" href="#quran/${r.s}/${r.a}"><p class="quote">${hitHTML(verseText(r.s,r.a),r.toks,r.tier)}</p><small>سورة ${esc(CAT[r.s-1].name)} · الآية ${arNum(r.a)}</small></a>`).join(''));
  }
 
+ function renderEN(q){
+  const words=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
+  if(!words.length){results('');state('Type a word to start searching.');return}
+  const hits=ENROWS.filter(r=>words.every(w=>r[2].toLowerCase().includes(w))).slice(0,LIMIT+1);
+  const total=hits.length;
+  const shown=hits.slice(0,LIMIT);
+  if(!shown.length){results('');state(`No verse contains “${q.trim()}”. Try another word or part of it.`);return}
+  state(total>LIMIT?`${total}+ verses contain “${q.trim()}” — showing the first ${LIMIT}. Narrow the search a little.`:`${total} ${total===1?'verse contains':'verses contain'} “${q.trim()}”.`);
+  const names=ENNAMES;
+  results(shown.map(r=>{
+   const re=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+   const txt=esc(r[2]).replace(re,'<mark>$1</mark>');
+   return `<a class="card search-hit" href="#quran/${r[0]}/${r[1]}"><p class="verse-en">${txt}</p><small>${esc(names[r[0]-1]||('Surah '+r[0]))} · verse ${r[1]}</small></a>`;
+  }).join(''));
+ }
  function input(e){
   if(!e.target||e.target.id!=='qsearch')return false;
   lastQuery=e.target.value;
   clearTimeout(timer);
   timer=setTimeout(async()=>{
+   if(isLatin(lastQuery)){
+    if(!ENROWS){const ok=await enReady();if(!ok){state('The English search needs a connection the first time. After that it works offline.');return}}
+    renderEN(lastQuery);return;
+   }
    if(!ROWS){const ok=await ready();if(!ok)return}
    render(lastQuery);
   },140);

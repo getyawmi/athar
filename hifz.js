@@ -2,7 +2,7 @@
 // مفيش تسجيل ولا حفظ نتيجة: الاختبار لنفسك، والمحفوظ على الجهاز هو آخر سورة وآخر نطاق بس.
 const KEY='hifz';
 const bare=x=>String(x||'').normalize('NFD').replace(/\p{M}/gu,'');
-export function hifzUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getQuranIndex,getSura,external}){
+export function hifzUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getQuranIndex,getSura,external,suraName,isEN}){
  const conf=()=>{const v=st.get(KEY,null);return {s:v&&Number.isInteger(v.s)&&v.s>=1&&v.s<=114?v.s:null,from:v&&Number.isInteger(v.from)?v.from:null,to:v&&Number.isInteger(v.to)?v.to:null,hint:!!(v&&v.hint)}};
  function save(patch){const c={...conf(),...patch};st.set(KEY,c);return c}
  let revealed=new Set();   // أرقام الآيات المكشوفة في السورة الحالية
@@ -36,7 +36,7 @@ export function hifzUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getQ
   const q=(document.getElementById('hifzsearch')?.value||'');
   const nq=bare(q).replace(/[أإآ]/g,'ا').trim();
   const list=indexNames.map((name,i)=>({n:i+1,name,len:indexLen[i]})).filter(s=>!nq||bare(s.name).includes(nq)||String(s.n)===nq);
-  return list.map(s=>`<a href="#hifz/${s.n}" class="sura"><span class="badge">${ar(s.n)}</span>${esc(s.name)}<small>${ar(s.len)} آية</small>${icon('arrow','chev')}</a>`).join('')||'<p class="msg">لا توجد سورة بهذا الاسم أو الرقم.</p>';
+  return list.map(s=>`<a href="#hifz/${s.n}" class="sura"><span class="badge">${ar(s.n)}</span>${esc((isEN&&isEN()&&suraName&&suraName(s.n))||s.name)}<small>${ar(s.len)} آية</small>${icon('arrow','chev')}</a>`).join('')||'<p class="msg">لا توجد سورة بهذا الاسم أو الرقم.</p>';
  }
  function rowsHtml(list,from,to,hint){
   return list.filter(v=>v.n>=from&&v.n<=to).map(v=>{

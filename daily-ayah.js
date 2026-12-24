@@ -1,3 +1,4 @@
+import {isEN} from './i18n.js';
 // آية اليوم: آية واحدة لكل الناس في نفس اليوم، ونصها من المصحف اللي جوه التطبيق بلا أي تعديل.
 // نص القرآن في الكارت وفي الصورة زي ما هو بلا تعديل، والصورة فيها الآية بس.
 // تحت الآية في الكارت بلوك «معنى الآية»: نص التفسير الميسر كامل من غير اختصار،
@@ -146,6 +147,7 @@ export function hydrate(){
   const L=(ay.text||'').length;
   const scale=L<25?1.6:L<60?1.28:L<140?1.06:L<300?0.94:0.8;
   body.innerHTML=`<p class="quote ayah-daily" style="font-size:calc(var(--read-size) * ${scale})">${esc(ay.text)}</p>
+   ${isEN()?'<p class="verse-en" data-ayah-en></p>':''}
    <p class="smallnote">سورة ${esc(ay.name)} · الآية ${arNum(ay.a)}</p>
    <div data-ayah-mean></div>
    <div class="row-btns">
@@ -153,6 +155,13 @@ export function hydrate(){
     <a class="pill" href="#quran/${ay.s}/${ay.a}">اقرأ السورة</a>
    </div>
    <p class="smallnote" data-ayah-msg hidden></p>`;
+  if(isEN()){
+   const slot=body.querySelector('[data-ayah-en]');
+   if(slot)fetch('./assets/quran-en/'+String(ay.s).padStart(3,'0')+'.json').then(r=>r.ok?r.json():null).then(d=>{
+    const t=d&&d.v&&d.v[ay.a-1];
+    if(t)slot.textContent=t;
+   }).catch(()=>{});
+  }
   const msg=t=>{const el=body.querySelector('[data-ayah-msg]');if(el){el.hidden=false;el.textContent=t}};
   // معنى الآية: التفسير الميسر كامل، ولو التحميل فشل (أول زيارة بدون إنترنت) البلوك بيفضل مخفي
   tafsirFor(ay.s).then(d=>{

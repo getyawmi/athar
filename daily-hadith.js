@@ -1,3 +1,4 @@
+import {isEN} from './i18n.js';
 // حديث اليوم: حديث واحد لكل الناس في نفس اليوم، وبيتغيّر كل يوم.
 // المجموعة هي نفس أحاديث التطبيق الصحيحة (٢٨ في صفحة السنة) + أحاديث زيادة في daily-hadith-content.js،
 // وكل حديث معاه شرح مبسط بنفس أسلوب صفحة السنة: ٣ إلى ٥ سطور بلغة سهلة.
@@ -34,6 +35,7 @@ export function card(){
  return `<article class="card daily-hadith" data-hadith-card>
   <div class="row"><h2>حديث اليوم</h2><span class="smallnote">يتغيّر كل يوم</span></div>
   <div data-hadith-body><p class="smallnote">جارٍ تحميل حديث اليوم…</p></div>
+  ${isEN()?'<p class="smallnote ar-note" data-no-i18n>The hadith of the day is in Arabic only for now.</p>':''}
  </article>`;
 }
 

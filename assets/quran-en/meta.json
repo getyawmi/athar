@@ -1,0 +1,9 @@
+{
+ "publisher": "Noor International Center",
+ "via": "QuranEnc.com",
+ "version": "V1.1.2",
+ "updated": "2025-06-24",
+ "fetched": "2026-12-24",
+ "api": "https://quranenc.com/api/translation/sura/english_saheeh/{sura}",
+ "terms": "https://quranenc.com/en/home/about/usage"
+}
