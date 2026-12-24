@@ -385,7 +385,7 @@ V.addEventListener('submit',e=>{if(J)J.submit(e)});
 V.addEventListener('input',e=>{if(HF&&HF.input&&HF.input(e.target))return;if(QS&&QS.input&&QS.input(e))return;if(P&&P.input&&P.input(e))return});
 V.addEventListener('change',e=>{if(HF&&HF.change&&HF.change(e.target))return;if(VOICE&&VOICE.change(e.target))return;if(R&&R.change(e))return;if(P&&P.change(e))return;if(A&&A.change(e))return;if(X&&X.change(e))return});
 const layer=$('#reminder-layer');
-layer.addEventListener('click',e=>{const t=e.target.closest('[data-reminder-close],[data-reminder-preview]');if(!t)return;if(t.hasAttribute('data-reminder-close'))R.close();else R.click(t)});
+layer.addEventListener('click',e=>{if(e.target.closest('[data-quiet-card]')){R.close();return}const t=e.target.closest('[data-reminder-close],[data-reminder-preview]');if(!t)return;if(t.hasAttribute('data-reminder-close'))R.close();else R.click(t)});
 layer.addEventListener('change',e=>R.change(e));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')R.close()});
 window.addEventListener('hashchange',()=>render({focus:true}));applyTheme();render();startClock();need('reminders').then(()=>R.init()).catch(()=>{});if(st.get('voice',{}).unlocked)need('voice').then(()=>VOICE.sync()).catch(()=>{});

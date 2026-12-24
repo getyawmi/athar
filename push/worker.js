@@ -20,7 +20,23 @@ const SLOTS = [
 const enc = s => new TextEncoder().encode(s);
 
 // للاختبار المحلي بس
-export { SLOTS, dueSlots, cairoNow };
+// ===== تنبيهات الشاشة الهادية =====
+// ذكر كل نص ساعة من ٦ الصبح لـ١٠ بالليل، وآية اليوم ٩ الصبح، وحديث اليوم ٨ بالليل.
+// الإشعار نفسه صامت، والقرار النهائي (مقفول؟ ساعات هدوء؟ فاصل الوقت؟) بيتاخد
+// في الـ service worker من إعدادات صاحب الجهاز، فالمرسِل ما بيعرفش إعدادات حد.
+const QUIET = [];
+for (let h = 6; h <= 22; h++) {
+  for (const m of [0, 30]) {
+    if (h === 9 && m === 0) continue;   // آية اليوم واخدة الموعد ده
+    if (h === 20 && m === 0) continue;  // وحديث اليوم واخد الموعد ده
+    QUIET.push({ id: 'quiet-dhikr-' + h + '-' + m, h, m, kind: 'quiet', what: 'dhikr' });
+  }
+}
+QUIET.push({ id: 'quiet-ayah', h: 9, m: 0, kind: 'quiet', what: 'ayah' });
+QUIET.push({ id: 'quiet-hadith', h: 20, m: 0, kind: 'quiet', what: 'hadith' });
+const ALL = SLOTS.concat(QUIET);
+
+export { SLOTS, QUIET, ALL, dueSlots, cairoNow };
 
 function b64u(bytes) {
   let s = '';
@@ -53,6 +69,9 @@ function cairoNow(date = new Date()) {
 }
 
 function payloadFor(slot) {
+  if (slot.kind === 'quiet') {
+    return JSON.stringify({ kind: 'quiet', what: slot.what, tag: 'athar-quiet', at: new Date().toISOString() });
+  }
   return JSON.stringify({ id: slot.id, title: slot.title, body: slot.body, url: slot.url, tag: `athar-${slot.id}`, at: new Date().toISOString() });
 }
 
@@ -136,10 +155,10 @@ async function sendTo(sub, payload, env) {
 }
 
 function dueSlots(minutes, force) {
-  if (force) return SLOTS.filter(s => s.id === force);
+  if (force) return ALL.filter(s => s.id === force);
   // نافذة ١٠ دقايق، وبنبعت عند :00 و :05 بس، عشان لو الجولة اللي في :00
   // اتأخرت أو ضاعت، اللي بعدها تغطيها.
-  return SLOTS.filter(s => {
+  return ALL.filter(s => {
     const since = minutes - (s.h * 60 + s.m);
     return since >= 0 && since < WINDOW_MINUTES && since % 5 === 0;
   });
@@ -173,7 +192,7 @@ export default {
     const url = new URL(request.url);
     const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
     if (url.pathname === '/health') {
-      return json({ ok: true, now: new Date().toISOString(), cairo: cairoNow(), slots: SLOTS.map(s => s.id), hasSub: parseSubs(env.SUBSCRIPTION).length > 0 });
+      return json({ ok: true, now: new Date().toISOString(), cairo: cairoNow(), slots: ALL.map(s => s.id), hasSub: parseSubs(env.SUBSCRIPTION).length > 0 });
     }
     if (url.pathname === '/test') {
       if (!env.TEST_KEY || url.searchParams.get('key') !== env.TEST_KEY) return new Response('not found', { status: 404 });

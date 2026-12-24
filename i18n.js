@@ -272,6 +272,16 @@ export function loadCities(){
  import('./cities.js').then(m=>{CITY=new Map((m.CITIES||[]).map(c=>[c.ar,c.en]))}).catch(()=>{});
 }
 
+Object.assign(D,{
+'على الشاشة بهدوء':'Quiet on-screen reminders','ذكر على الشاشة':'Dhikr on screen',
+'ذكر بيظهر على الشاشة من غير أي صوت، وآية اليوم وحديث اليوم مرة كل واحد في يومه. دوس على الكارت يقفل، ومش بيفتح حاجة تانية.':'A dhikr appears on screen with no sound at all, and the verse and hadith of the day once each. Tap the card to dismiss it; it never opens anything else.',
+'كل ربع ساعة':'every 15 minutes','كل نص ساعة':'every 30 minutes','كل ساعة':'every hour','كل ساعتين':'every 2 hours',
+'ساعات الهدوء':'Quiet hours','شوف شكل الكارت':'Preview the card','ذكر':'Dhikr','إغلاق':'Close',
+'دوس في أي مكان تقفلها.':'Tap anywhere to dismiss.','آية اليوم':'Verse of the day','حديث اليوم':'Hadith of the day',
+'الذكر على الشاشة اتفعّل.':'On-screen dhikr is on.','الذكر على الشاشة اتقفل.':'On-screen dhikr is off.',
+'بيظهر والتطبيق مفتوح، وبيوصل كإشعار صامت على شاشة التليفون والتطبيق مقفول. في ساعات الهدوء مفيش أي حاجة بتظهر خالص. والتنبيهات الصوتية (الأذان والدعاء والصلاة على النبي وأذكار الصباح والمساء) زي ما هي مش اتغيرت.':'It appears while the app is open, and arrives as a silent notification on your phone screen with the app closed. During quiet hours nothing appears at all. The audio alerts (adhan, dua, salawat, morning and evening adhkar) are unchanged.'
+});
+
 const EN_DAYS={'الأحد':'Sunday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الخميس':'Thursday','الجمعة':'Friday','السبت':'Saturday'};
 const EN_MONTHS={'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December'};
 const HIJRI={'محرم':'Muharram','صفر':'Safar','ربيع':'Rabi I','ربيع الأول':'Rabi I','ربيع الآخر':'Rabi II','جمادى':'Jumada I','جمادى الأولى':'Jumada I','جمادى الآخرة':'Jumada II','رجب':'Rajab','شعبان':'Sha‘ban','رمضان':'Ramadan','شوال':'Shawwal','ذو القعدة':'Dhul-Qa‘dah','ذو الحجة':'Dhul-Hijjah'};

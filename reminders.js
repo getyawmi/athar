@@ -2,6 +2,7 @@
 // every 20 seconds and shows the dhikr or the verse that belongs to that time.
 // The phone notification is a bonus where the browser allows it; nothing here
 // talks to a server, so a closed app gets no reminder.
+import * as Q from './quiet.js';
 import {CONTENT} from './content.js';
 import * as Push from './push.js';
 import {computeTimes,ADHAN,PRAYERS,loadSettings,tzOffsetAt} from './prayer.js';
@@ -141,13 +142,35 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     if(changed)st.set(FIRED,{date:today,ids:done});
     if(pick)fire(pick.r);
     prayerTick();
+    quietTick();
     return pick?pick.r:null;
   }
 
+  // ---- الكارت الهادي: ذكر كل نص ساعة، وآية وحديث مرة في اليوم ----
+  async function showQuiet(){
+    const layer=document.getElementById('reminder-layer');
+    if(!layer)return;
+    const c=await Q.content();
+    layer.innerHTML=Q.cardHtml(c);
+    layer.hidden=false;
+    document.body.classList.add('reminder-open');
+    Q.writeState({lastShown:Date.now()});
+  }
+  async function quietTick(){
+    const s=Q.settings(st);
+    if(!s.on)return;
+    if(Q.inQuietHours(s))return;
+    const state=(await Q.readState())||{};
+    if(Date.now()-(state.lastShown||0)<s.every*60*1000)return;
+    const layer=document.getElementById('reminder-layer');
+    if(!layer||!layer.hidden)return;   // مفيش كارت فوق كارت
+    await showQuiet();
+  }
   let poll=null;
   function startPoll(){if(poll)return;poll=setInterval(()=>{if(!document.hidden)tick()},20000)}
   function stopPoll(){if(poll){clearInterval(poll);poll=null}}
   function init(){
+    Q.mirror(Q.settings(st));
     setTimeout(()=>{if(!document.hidden)tick()},2500);
     startPoll();
     document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPoll();else{startPoll();tick()}});
@@ -265,7 +288,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     try{s=await Push.current()}catch{s={state:'unsupported'}}
     box.innerHTML=pushBody(s);
   }
-  function after(){if(!inApp())paintPush()}
+  function after(){if(!inApp())paintPush();Q.mirror(Q.settings(st))}
   // جوه التطبيق المثبَّت، الإشعارات بتيجي من أندرويد نفسه مش من المتصفح
   function nativeNote(){
     return `<p>في التطبيق المثبَّت، التنبيهات دي بتوصل من أندرويد نفسه، فبتفضلي شغالة والتطبيق مقفول، وكمان بعد ما تقفلي الموبايل وتفتحيه تاني.</p><p class="smallnote">المفتاح اللي جنب كل تنبيه بيوقف إشعاره على التليفون كمان. لو الإشعارات مرفوضة من إعدادات أندرويد، اسمحي بيها للتطبيق من إعدادات الموبايل.</p>`;
@@ -277,6 +300,16 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
 <div class="stack">
 <article class="card"><h2>إشعارات والتطبيق مقفول</h2><div id="push-box">${inApp()?nativeNote():'<p class="smallnote">بنتحقق من حالة الإشعارات…</p>'}</div></article>
 ${rows}
+<article class="card"><h2>على الشاشة بهدوء</h2>
+<p>ذكر بيظهر على الشاشة من غير أي صوت، وآية اليوم وحديث اليوم مرة كل واحد في يومه. دوس على الكارت يقفل، ومش بيفتح حاجة تانية.</p>
+<div class="quiet-row"><label class="switch"><input type="checkbox" data-quiet-toggle ${Q.settings(st).on?'checked':''} aria-label="تشغيل الذكر على الشاشة"><span aria-hidden="true"></span></label><div><b>ذكر على الشاشة</b><small>${Q.everyLabel(Q.settings(st).every)}${Q.settings(st).on?'':' · مقفول'}</small></div></div>
+<div class="hifz-tools quiet-tools">
+<label class="hifz-pick">كل <select data-quiet-every aria-label="كل قد إيه">${[15,30,60,120].map(m=>`<option value="${m}" ${Q.settings(st).every===m?'selected':''}>${Q.everyLabel(m)}</option>`).join('')}</select></label>
+<label class="hifz-pick">ساعات الهدوء من <select data-quiet-from aria-label="ساعات الهدوء من">${Array.from({length:24},(_,h)=>`<option value="${h}" ${Q.settings(st).from===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
+<label class="hifz-pick">لـ <select data-quiet-to aria-label="ساعات الهدوء لـ">${Array.from({length:24},(_,h)=>`<option value="${h}" ${Q.settings(st).to===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
+</div>
+<div class="tools"><button class="pill" type="button" data-quiet-preview>شوف شكل الكارت</button></div>
+<p class="smallnote">بيظهر والتطبيق مفتوح، وبيوصل كإشعار صامت على شاشة التليفون والتطبيق مقفول. في ساعات الهدوء مفيش أي حاجة بتظهر خالص. والتنبيهات الصوتية (الأذان والدعاء والصلاة على النبي وأذكار الصباح والمساء) زي ما هي مش اتغيرت.</p></article>
 <article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. ولو فعّلت إشعارات الهاتف، التنبيه بيوصل كمان على شاشة التليفون والتطبيق مقفول.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
 <article class="card"><h2>قبل الصلاة بخمس دقايق</h2><p>بيوصلك تنبيه «اقتربت صلاة الفجر» ومعاه وقت الأذان، قبل كل صلاة بخمس دقايق، محسوب على المدينة والطريقة اللي اخترتها. وقبل الفجر بيقولك كمان إنه آخر وقت السحور (الإمساك). والضغط على التنبيه بيفتح صفحة المواقيت.</p><p class="smallnote">ولو التطبيق مفتوح في وقت الصلاة نفسه، الأذان بيشتغل جوّه التطبيق بالتسجيل اللي اخترته من صفحة المواقيت. الأذان نفسه ما بيشتغلش والتطبيق مقفول.</p></article>
 </div>`);
@@ -288,7 +321,8 @@ ${rows}
   }
 
   function click(b){
-    if(b.closest('[data-reminder-close]')||b.hasAttribute('data-reminder-close')){close();return true}
+    if(b.closest('[data-reminder-close]')||b.hasAttribute('data-reminder-close')||b.closest('[data-quiet-card]')){close();return true}
+    if('quietPreview' in b.dataset){showQuiet();return true}
     if(b.dataset.reminderPreview){const r=byId(b.dataset.reminderPreview);if(r)fire(r);return true}
     if(b.hasAttribute('data-adhan-stop')){stopAdhan();say('تم إيقاف الأذان.');close();return true}
     if(b.hasAttribute('data-adhan-play')){playAdhan().then(ok=>{
@@ -317,6 +351,10 @@ ${rows}
   function change(e){
     const t=e.target;
     if(t.dataset.reminderToggle){const on=!!t.checked;if(!setOn(t.dataset.reminderToggle,on))say('ما قدرناش نحفظ الإعداد.');return true}
+    if('quietToggle' in t.dataset){const ok=Q.save(st,{on:!!t.checked});say(ok?(t.checked?'الذكر على الشاشة اتفعّل.':'الذكر على الشاشة اتقفل.'):'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-quiet-every]')){const ok=Q.save(st,{every:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-quiet-from]')){const ok=Q.save(st,{from:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-quiet-to]')){const ok=Q.save(st,{to:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
     if(t.hasAttribute('data-reminder-salawat')){if(!st.set('salawat-date',t.checked?todayStr():''))say('لم يتم حفظ العلامة في هذا المتصفح.');return true}
     return false;
   }

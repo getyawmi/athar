@@ -534,3 +534,12 @@ details.nm .smallnote{padding:0 16px 14px;margin:0}
 [dir=ltr] .book-reader p,[dir=ltr] .verse,[dir=ltr] .quote{text-align:left}
 [dir=ltr] .sura small{margin-inline-start:auto}
 [dir=ltr] .lib-tools,[dir=ltr] .hifz-tools,[dir=ltr] .reader-tools{justify-content:flex-start}
+
+/* الكارت الهادي: ذكر على الشاشة من غير صوت، ويتقفل بالدوس */
+.quiet-card{cursor:pointer;border-color:var(--green-bright)}
+.quiet-dhikr{font-family:'Amiri Quran','Noto Sans Arabic',serif;font-size:calc(var(--read-size,20px) * .92);line-height:2;margin:8px 0}
+.quiet-hint{opacity:.75}
+.quiet-row{display:flex;align-items:center;gap:11px;margin:10px 0 6px}
+.quiet-row b{display:block;font-size:15px}
+.quiet-row small{display:block;font-size:12px;color:var(--muted)}
+.quiet-tools{gap:10px;flex-wrap:wrap}
