@@ -79,7 +79,7 @@ function run(query){
   const alt=dropAl(t);
   if(alt.join(' ')!==t.join(' '))rows=scan(alt,alt.map(w=>w.replace(/ا/g,'')).filter(Boolean),alt.join(' '));
  }
- // لو البحث أكتر من كلمة وطلع بكلمة واحدة بس، مش بنزوّد نتايج تقريبية عشان ما نلخبطش المستخدم
+ // لو البحث أكثر من كلمة وطلع بكلمة واحدة بس، مش بنزوّد نتايج تقريبية عشان ما نلخبطش المستخدم
  if(t.length>1&&rows.some(r=>r.rank<2))rows=rows.filter(r=>r.rank<2);
  rows.sort((x,y)=>x.rank-y.rank||x.s-y.s||x.a-y.a);
  return {rows,tokens:t};
@@ -140,7 +140,7 @@ export function quranSearchUI(deps){
  let timer=null, failed=false;
 
  function page(){
-  return narrow(`${subhead('search','بحث في القرآن','اكتب كلمة أو أكتر، والبحث بيلاقيها في المصحف كله من غير تشكيل ولا همزات.','green')}
+  return narrow(`${subhead('search','بحث في القرآن','اكتب كلمة أو أكثر، والبحث بيلاقيها في المصحف كله من غير تشكيل ولا همزات.','green')}
   <div class="card">
    <label class="searchbar">${icon('search')}<input id="qsearch" type="search" aria-label="ابحث في آيات القرآن" placeholder="اكتب كلمة… مثل: الصبر" autocomplete="off" enterkeyhint="search"></label>
    <p class="smallnote" id="qstate" role="status" aria-live="polite">بنجهّز البحث… (أول مرة بنحمّل نص المصحف، وبعدها بيشتغل بدون إنترنت)</p>

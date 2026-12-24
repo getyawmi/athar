@@ -67,7 +67,7 @@ export function audioUI({icon,esc,N,st,say,getQuranIndex}){
   a.play().catch(()=>{playing=false;update();waitForNet()});
   savePos();update();
  }
- // السورة خلصت: نكمّل على اللي بعدها بنفس القارئ لحد آخر المصحف
+ // السورة أتممت: نكمّل على اللي بعدها بنفس القارئ لحد آخر المصحف
  async function advance(){
   if(!sura){playing=false;update();return}
   const next=await suraAt(sura.n+1);

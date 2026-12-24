@@ -92,7 +92,7 @@ export function hifzUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getQ
   const rows=[...document.querySelectorAll('.hifz-row')];
   const total=rows.length, shown=rows.filter(r=>revealed.has(key(Number(r.dataset.ayah)))).length;
   el.textContent=shown?`ظهر منها ${ar(shown)} من ${ar(total)} آية`:`${ar(total)} آية مخفية · اضغط على أي آية تكشفها`;
-  if(shown===total&&total>1)say('خلصت السورة كلها. ربنا يثبّت اللي حفظته.');
+  if(shown===total&&total>1)say('أتممت السورة كلها. ربنا يثبّت اللي حفظته.');
  }
  function setRow(row,on){
   const b=row.querySelector('[data-hifz-reveal]');

@@ -117,12 +117,12 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   if(!list.length)return '';
   const rows=list.sort((a,b)=>a-b).map(n=>{
    const me=membersOf(n).find(x=>x.d===myDev());
-   return `<span class="chip${me&&me.done?' is-done':''}"><button type="button" class="chip-go" data-k="juz" data-juz="${n}">الجزء ${N(n)}${me&&me.done?icon('check','chev'):''}</button><button type="button" class="chip-btn" data-k="done" data-juz="${n}" aria-pressed="${me&&me.done?'true':'false'}" aria-label="${me&&me.done?'إلغاء تعليم الخلاص':'علّم قراءتك خلصت'}">${icon('check','chev')}</button><button type="button" class="chip-btn" data-k="release" data-juz="${n}" aria-label="سيب الجزء ${N(n)}">${icon('close','chev')}</button></span>`;
+   return `<span class="chip${me&&me.done?' is-done':''}"><button type="button" class="chip-go" data-k="juz" data-juz="${n}">الجزء ${N(n)}${me&&me.done?icon('check','chev'):''}</button><button type="button" class="chip-btn" data-k="done" data-juz="${n}" aria-pressed="${me&&me.done?'true':'false'}" aria-label="${me&&me.done?'إلغاء تعليم الخلاص':'علّم قراءتك أتممت'}">${icon('check','chev')}</button><button type="button" class="chip-btn" data-k="release" data-juz="${n}" aria-label="سيب الجزء ${N(n)}">${icon('close','chev')}</button></span>`;
   }).join('');
   return `<article class="card">
    <h2>أجزائي</h2>
    <div class="khatma-mine">${rows}</div>
-   <p class="smallnote">دوس على رقم الجزء تفتحه وتقراه. الصح تعلّم إن قراءتك خلصت، والضربة تسيب الجزء لحد تاني.</p>
+   <p class="smallnote">دوس على رقم الجزء تفتحه وتقراه. الصح تعلّم إن قراءتك أتممت، والضربة تسيب الجزء لحد تاني.</p>
   </article>`;
  }
  function setup(){
@@ -182,8 +182,8 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   const full=list.length>=MAX;
   if(me){
    return `<div class="card juz-claim" id="juz-claim">
-    <div class="row"><b>إنت في الجزء ده</b><span class="juz-badge${me.done?' is-full':''}">${me.done?'قراءتك خلصت':`${N(list.length)}/${N(MAX)}`}</span></div>
-    <div class="row-btns"><button type="button" class="pill ${me.done?'':'primary'}" data-k="done" data-juz="${n}" aria-pressed="${me.done?'true':'false'}">${me.done?'رجّعها مفتوحة':'علّم قراءتي خلصت'}</button><button type="button" class="pill" data-k="release" data-juz="${n}">سيب الجزء</button></div>
+    <div class="row"><b>إنت في الجزء ده</b><span class="juz-badge${me.done?' is-full':''}">${me.done?'قراءتك أتممت':`${N(list.length)}/${N(MAX)}`}</span></div>
+    <div class="row-btns"><button type="button" class="pill ${me.done?'':'primary'}" data-k="done" data-juz="${n}" aria-pressed="${me.done?'true':'false'}">${me.done?'أعد فتحها':'علّم قراءتي أتممت'}</button><button type="button" class="pill" data-k="release" data-juz="${n}">سيب الجزء</button></div>
    </div>`;
   }
   if(full){

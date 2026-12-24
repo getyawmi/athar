@@ -21,11 +21,11 @@ const D={
 'الفهرس':'Contents','كل الأقسام':'All sections','الآن':'Now','فصل':'Chapter','محلية':'Local','على الجهاز':'On this device',
 'الآية السابقة':'Previous verse','الآية التالية':'Next verse','ابدأ القراءة':'Start reading','اقرأ':'Read',
 'تصغير الخط':'Smaller text','تكبير':'Bigger','المصدر:':'Source:','ال':'-',
-'رجّعها مفتوحة':'Open it again','تعديل':'Edit','خلّصت':'Done','خلصت':'Done',
+'أعد فتحها':'Open it again','تعديل':'Edit','أتممت':'Done','أتممت':'Done',
 'المشاركة بتفتح تطبيقات جهازك، ولو مش متاحة بتلاقي نسخ اللينك وواتساب وتيليجرام.':'Sharing opens your apps; if none is available you can copy the link or use WhatsApp or Telegram.',
 // المزيد
 'كل أقسام أثر في مكان واحد.':'Every part of Athar in one place.',
-'الختمة':'Khatma','٣٠ جزء بينا كلنا':'30 juz together','الصيام':'Fasting','سجلّ الصيام والقضاء':'Fasting and make-up log',
+'الختمة':'Khatma','٣٠ جزء نتشاركها':'30 juz together','الصيام':'Fasting','سجلّ الصيام والقضاء':'Fasting and make-up log',
 'القبلة':'Qibla','اتجاه الكعبة من مكانك':'The Kaaba direction from where you are',
 'التنزيل ودون إنترنت':'Download and offline','تثبيت التطبيق وتنزيل الصوت':'Install the app and download audio',
 'رحلة رمضان':'Ramadan journey','٣٠ يوم من الخير':'30 days of good',
@@ -114,9 +114,9 @@ const D={
 // القرآن والفهرس
 'القرآن الكريم':'The Quran','المصحف كاملًا':'The full Quran',
 'المصحف كاملًا بالرسم العثماني، مع علامة للعودة إلى موضع القراءة.':'The full Quran in the Uthmani script, with a bookmark to return to where you were.',
-'بحث في القرآن':'Search the Quran','اكتب أي كلمة وتطلعلك كل الآيات اللي فيها':'Type any word and see every verse that contains it',
+'بحث في القرآن':'Search the Quran','اكتب أي كلمة لتظهر لك كل الآيات التي فيها':'Type any word and see every verse that contains it',
 'ابحث في آيات القرآن':'Search the verses of the Quran','ابحث عن سورة بالاسم أو الرقم':'Search for a surah by name or number',
-'اكتب كلمة أو أكتر، والبحث بيلاقيها في المصحف كله من غير تشكيل ولا همزات.':'Type one or more words; the search covers the whole Quran, ignoring diacritics and hamza forms.',
+'اكتب كلمة أو أكثر، والبحث بيلاقيها في المصحف كله من غير تشكيل ولا همزات.':'Type one or more words; the search covers the whole Quran, ignoring diacritics and hamza forms.',
 'اكتب كلمة… مثل: الصبر':'Type a word… e.g. patience','٦٢٣٦ آية جاهزة. اكتب أي كلمة أو جزء من آية.':'6,236 verses ready. Type any word or part of a verse.',
 'محتاجة اتصال بالإنترنت أول مرة عشان البحث يحمّل نص المصحف. بعد كده بيشتغل بدون إنترنت.':'The first search needs a connection to load the text; after that it works offline.',
 'مفيش نتايج':'No results','نتيجة':'result','نتائج':'results','صفحة':'page','صفحات':'pages',
@@ -148,7 +148,7 @@ const D={
 'اختار سورة وامتحن حفظك':'Pick a surah and test yourself','من آية':'From verse','إلى آية':'To verse',
 'اخفِ الكل':'Hide all','أظهر الكل':'Show all','أول كلمة كتلميح':'First word as a hint','اضغط لتكشف':'Tap to reveal',
 'كمّل من حيث وقفت':'Continue where you left off','كل السور':'All surahs','اقرأ السورة':'Read the surah',
-'اختبر حفظك':'Test your memory','خلصت السورة كلها. ربنا يثبّت اللي حفظته.':'You finished the surah. May Allah keep it firm.',
+'اختبر حفظك':'Test your memory','أتممت السورة كلها. ربنا يثبّت اللي حفظته.':'You finished the surah. May Allah keep it firm.',
 // التنزيل ودون إنترنت
 'التنزيل ودون إنترنت':'Download and offline','ثبّت أثر على الشاشة، ونزّل اللي بيحتاج إنترنت قبل ما تقطع.':'Install Athar on your screen and download what needs a connection before you go offline.',
 'المتصفح بيدعم التثبيت بزرار واحد.':'This browser supports one-tap install.','مثبَّت':'Installed',
@@ -194,8 +194,8 @@ const D={
 // ===== دفعة تانية من النصوص =====
 Object.assign(D,{
 'رحلة رمضان · 30 يوم':'Ramadan journey · 30 days',
-'مش مهم عملت إيه.. المهم سبت إيه وراك':'What matters is what you leave behind',
-'ابدأ رحلة رمضان':'Start the Ramadan journey','ثبّت التطبيق على تليفونك':'Install Athar on your phone',
+'ليس المهم ما عملتَ، بل ما تركتَه وراءك':'What matters is what you leave behind',
+'ابدأ رحلة رمضان':'Start the Ramadan journey','ثبّت التطبيق على هاتفك':'Install Athar on your phone',
 'التاريخ الهجري':'Hijri date','الصلاة القادمة':'Next prayer','تتغير كل يوم':'Changes every day','يتغيّر كل يوم':'Changes every day',
 'شارك الصورة':'Share the image','اقرأ السورة':'Read the surah','شرح مبسط':'Simple explanation','باقي الأحاديث':'More hadiths',
 'التاريخ الهجري محسوب على تقويم أم القرى داخل المتصفح، وقد يختلف يومًا عن تقويم بلدك.':'The Hijri date is computed in your browser from the Umm al-Qura calendar and may differ by a day from your country’s calendar.',
@@ -242,7 +242,7 @@ Object.assign(D,{
 'تلاوة جزء عمّ (العفاسي)':'Juz Amma recitation (Alafasy)',
 // الختمة
 'اسمك إيه؟':'What’s your name?','أول اسم بس، هو اللي هيظهر جنب الجزء اللي هتاخده.':'First name only; it appears next to the juz you take.',
-'يلا نبدأ':'Let’s start','٣٠ جزء بينا كلنا · احجز جزءك واقراه':'30 juz together · reserve your juz and read it',
+'يلا نبدأ':'Let’s start','٣٠ جزء نتشاركها · احجز جزءك واقراه':'30 juz together · reserve your juz and read it',
 'اختار سورة، خبّي الآيات، وامتحن نفسك':'Pick a surah, hide the verses and test yourself',
 // المصحف
 'آية آية':'Verse by verse','صفحة المصحف':'Quran page','استمع للسورة':'Listen to the surah',
