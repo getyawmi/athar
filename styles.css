@@ -176,9 +176,10 @@ body.reminder-open{overflow:hidden}
 .toc a:hover{text-decoration:underline}
 .reader-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .book-reader h1{font-size:22px;font-weight:800;margin-bottom:10px}
-.book-reader p{font-family:'Amiri Quran','Noto Sans Arabic',serif;font-size:21px;line-height:2.15;margin:9px 0;overflow-wrap:break-word}
+.book-reader{--book-size:20px;--book-font:'Amiri Quran','Noto Sans Arabic',serif}
+.book-reader p{font-family:var(--book-font);font-size:var(--book-size);line-height:2.15;margin:9px 0;overflow-wrap:break-word}
 .book-reader .cites{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
-@media(max-width:690px){.book-reader p{font-size:19px;line-height:2.05}.dhikr-chips{gap:5px}.chip{font-size:11px;padding:6px 9px}}
+@media(max-width:690px){.book-reader p{line-height:2.05}.dhikr-chips{gap:5px}.chip{font-size:11px;padding:6px 9px}}
 
 /* ===== الصيام ===== */
 .fast-today small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
@@ -482,3 +483,11 @@ details.nm .smallnote{padding:0 16px 14px;margin:0}
 .names-weak .smallnote{font-size:12px;line-height:1.9;margin:6px 0 12px}
 .weak-grid{display:flex;flex-wrap:wrap;gap:7px}
 .weak-name{font-size:13.5px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:4px 11px}
+
+.lib-tools{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:11px;align-items:center}
+.lib-group{display:flex;align-items:center;gap:6px}
+.lib-group .smallnote{margin:0}
+.lib-tools .pill{min-height:38px;font-size:12.5px;padding:0 12px}
+.lib-tools .pill.sq{min-width:38px;padding:0;justify-content:center;font-size:17px;font-weight:700}
+.lib-tools .pill[aria-pressed=true]{background:var(--light);border-color:var(--green-bright);font-weight:800}
+.lib-size-note{min-width:26px;text-align:center;font-weight:700;color:var(--ink)}

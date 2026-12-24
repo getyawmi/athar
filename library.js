@@ -10,6 +10,31 @@ function full(b){
 }
 export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say}){
  const posKey=id=>'book.'+id;
+ // إعدادات القراءة: حجم الخط وأسلوبه، محفوظة على الجهاز
+ const SKEY='library.size', FKEY='library.font';
+ const SIZES=[16,18,20,22,24,26,28];
+ const FONTS={amiri:"'Amiri Quran','Noto Sans Arabic',serif",sans:"'Noto Sans Arabic',system-ui,sans-serif"};
+ const size=()=>{const v=st.get(SKEY,20);return SIZES.includes(v)?v:20};
+ const font=()=>{const v=st.get(FKEY,'amiri');return FONTS[v]?v:'amiri'};
+ const styleAttr=()=>`--book-size:${size()}px;--book-font:${FONTS[font()]}`;
+ function applyStyle(){
+  const el=document.querySelector('.book-reader'); if(!el)return;
+  el.style.setProperty('--book-size',size()+'px');
+  el.style.setProperty('--book-font',FONTS[font()]);
+  for(const b of document.querySelectorAll('[data-libfont]'))b.setAttribute('aria-pressed',String(b.dataset.libfont===font()));
+  const n=document.querySelector('[data-libsize-note]');
+  if(n)n.textContent=String(size()).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+ }
+ function click(b){
+  if(b.dataset.libsize){
+   const cur=size(), i=SIZES.indexOf(cur), next=SIZES[Math.max(0,Math.min(SIZES.length-1,i+Number(b.dataset.libsize)))];
+   st.set(SKEY,next); applyStyle(); return true;
+  }
+  if(b.dataset.libfont){
+   st.set(FKEY,b.dataset.libfont); applyStyle(); return true;
+  }
+  return false;
+ }
  function position(id){const p=st.get(posKey(id),null);return p&&Number.isInteger(p.s)?p.s:null}
  function savePosition(id,s){st.set(posKey(id),{s})}
  function bookCard(id){
@@ -48,12 +73,23 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
   const s=b.sections[idx];
   savePosition(b.id,idx);
   return narrow(`<div class="reader-bar"><a class="pill" href="#library/book/${b.id}">${icon('right','chev')} الفهرس</a><span class="smallnote">${esc(b.title)} · ${N(idx+1)} من ${N(b.sections.length)}</span></div>
-  <article class="card book-reader"><h1 tabindex="-1">${esc(s.h||('فصل '+N(idx+1)))}</h1>
+  <div class="lib-tools">
+   <div class="lib-group"><span class="smallnote">حجم الخط</span>
+    <button type="button" class="pill sq" data-libsize="-1" aria-label="تصغير الخط">−</button>
+    <span class="smallnote lib-size-note" data-libsize-note>${N(size())}</span>
+    <button type="button" class="pill sq" data-libsize="1" aria-label="تكبير الخط">+</button>
+   </div>
+   <div class="lib-group"><span class="smallnote">الخط</span>
+    <button type="button" class="pill" data-libfont="amiri" aria-pressed="${font()==='amiri'}">أميري</button>
+    <button type="button" class="pill" data-libfont="sans" aria-pressed="${font()==='sans'}">عادي</button>
+   </div>
+  </div>
+  <article class="card book-reader" style="${styleAttr()}"><h1 tabindex="-1">${esc(s.h||('فصل '+N(idx+1)))}</h1>
    ${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}
    ${s.ex?`<div class="explain"><b>شرح مبسط</b><p>${esc(s.ex)}</p></div>`:''}
    <div class="cites">${external(b.source.url,'المصدر: '+b.source.label)}<span class="smallnote">${esc(b.edition)}</span></div>
   </article>
   <div class="pagination">${idx>0?pill(`#library/book/${b.id}/${idx-1}`,`${icon('right','chev')} الفصل السابق`):'<span></span>'}${idx<b.sections.length-1?pill(`#library/book/${b.id}/${idx+1}`,`الفصل التالي ${icon('arrow','chev')}`):pill('#library/book/'+b.id,'الفهرس')}</div>`);
  }
- return {page};
+ return {page,click};
 }
