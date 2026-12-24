@@ -592,3 +592,15 @@ html[dir=ltr] .sl-score{direction:ltr}
 .tj-rule h2{font-size:18px}
 .tj-num{width:26px;height:26px;border-radius:50%;background:var(--light);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:12.5px}
 .tj-ex{font-size:24px;line-height:2;margin:6px 0 2px}
+
+/* أقسام التجويد */
+.tj-sec{margin-top:18px}
+.tj-sec-title{font-size:17px;font-weight:800;margin-bottom:9px;padding-inline-start:10px;border-inline-start:4px solid #235449;line-height:1.4}
+.tj-rule h3{font-size:17.5px;font-weight:800}
+
+/* فهرس التجويد */
+.tj-index{margin-bottom:14px}
+.tj-idx-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tj-idx{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:100px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;min-height:38px}
+.tj-idx:hover{filter:brightness(.96)}
+.tj-sec{scroll-margin-top:14px}
