@@ -7,7 +7,7 @@ const AR_ONLY=new Set(['library','kids','prophets','dhikr','duas','sunnah','name
 let L='ar';
 const D={
 // القايمة السفلية والهيدر
-'الرئيسية':'Home','القرآن':'Quran','الصيام':'Fasting','زكاة الفطر':'Zakat al-Fitr','حاسبة زكاة الفطر':'Zakat al-Fitr calculator','الأذكار':'Dhikr','المزيد':'More',
+'الرئيسية':'Home','القرآن':'Quran','الصيام':'Fasting','زكاة الفطر':'Zakat al-Fitr','حاسبة زكاة الفطر':'Zakat al-Fitr calculator','ليلة القدر':'Laylat al-Qadr','علاماتها ودعاؤها وخطة العشر الأواخر':'Its signs, its dua, and a plan for the last ten nights','الأذكار':'Dhikr','المزيد':'More',
 'أثر':'Athar','رفيقك في الشهر الكريم':'Your companion in the blessed month',
 'تفعيل الوضع الليلي':'Switch to dark mode','تفعيل الوضع النهاري':'Switch to light mode',
 'ثبّت التطبيق':'Get the app','سياسة الخصوصية':'Privacy policy',
