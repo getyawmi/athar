@@ -1,4 +1,5 @@
 import {METHODS,PRAYERS,ADHAN,HL_LABEL,adhanCreditLine,computeTimes,nextPrayer,fmt,loadSettings,saveSettings} from './prayer.js';
+import {CITIES,searchCities} from './cities.js';
 import {inApp,syncNative} from './native.js';
 export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
  let settings=loadSettings(st), adhanEl=null;
@@ -68,10 +69,12 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    </label>
    <p class="smallnote">${esc(M.note)} زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'والعشاء بعد المغرب ٩٠ دقيقة':'وزاوية العشاء '+M.isha+'°'}.</p>
    ${t.highLat?`<p class="smallnote hl-attr">${esc(HL_LABEL[t.highLat]||'تقدير لخطوط العرض العالية')}.</p>`:(miss.length?highLatNote(miss):'')}
+   <label class="field"><span>دوّري على مدينتك</span>
+    <input type="search" data-prayer="city-q" placeholder="اكتبي اسم المدينة بالعربي أو بالإنجليزي، مثل برلين أو Berlin" autocomplete="off" enterkeyhint="search">
+   </label>
+   <div class="city-results" data-prayer="city-results" hidden></div>
    <div class="row-btns">
-    <button type="button" class="pill" data-prayer="geo">استخدم موقعي الحالي</button>
-    <button type="button" class="pill" data-prayer="cairo">القاهرة</button>
-    <button type="button" class="pill" data-prayer="makkah-city">مكة المكرمة</button><a class="pill" href="#qibla">القبلة</a>
+    <button type="button" class="pill" data-prayer="geo">استخدم موقعي الحالي</button><a class="pill" href="#qibla">القبلة</a>
    </div>
    <p class="smallnote">الحساب يجري داخل التطبيق من مواضع الشمس (الميل والانحراف) وتحويلها إلى توقيت محلي، ولا يُرسل موقعك إلى أي خادم. راجعنا الحساب على طريقة الهيئة المصرية العامة للمساحة، ويمكنك مقارنته بـ${external('https://aladhan.com/prayer-times-api','خدمة مواقيت مستقلة')} أو بأذان مسجدك.</p>
   </article>
@@ -102,7 +105,30 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];
   return adhanCreditLine(a);
  }
+ function input(e){
+  const el=e.target.closest('[data-prayer="city-q"]');
+  if(!el)return false;
+  const box=document.querySelector('[data-prayer="city-results"]');
+  if(!box)return true;
+  const q=el.value.trim();
+  const list=q?searchCities(q,8):[];
+  if(!list.length){
+   box.hidden=false;
+   box.innerHTML=q?'<p class="smallnote">مفيش مدينة بالاسم ده. جرّبي اسم تاني، أو استخدمي موقعك الحالي.</p>':'';
+   if(!q)box.hidden=true;
+   return true;
+  }
+  box.hidden=false;
+  box.innerHTML=list.map(c=>`<button type="button" class="city-pick" data-city="${esc(c.ar)}"><b>${esc(c.ar)}</b><small>${esc(c.en)}</small></button>`).join('');
+  return true;
+ }
  function click(b){
+  const city=b.closest('[data-city]');
+  if(city){
+   const c=CITIES.find(x=>x.ar===city.dataset.city);
+   if(c){settings=Object.assign({},settings,{lat:c.lat,lng:c.lng,label:c.ar});saveSettings(st,settings);syncNative(st);document.getElementById('view').innerHTML=page();say('تم اختيار '+c.ar+'.')}
+   return true;
+  }
   const act=b.dataset.prayer;
   if(!act)return false;
   if(act==='geo'){
@@ -153,5 +179,5 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   }
   return false;
  }
- return {homeCard,page,click,change,countdownText};
+ return {homeCard,page,click,change,input,countdownText};
 }
