@@ -21,12 +21,25 @@ export const SCHEDULE=[
 const VERSES=[[2,152],[13,28],[14,7],[2,186],[65,3],[94,5],[16,97],[3,139],[2,216],[39,53]];
 
 const SETTINGS='reminders', FIRED='reminders-fired', WINDOW=10*60*1000;
+// دعاء الإفطار الثابت: أبو داود ٢٣٥٧، حسّنه الألباني. والدعاء المشهور «اللهم لك صمت وعلى رزقك أفطرت» ضعيف فمش موجود.
+export const IFTAR_DUA='ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ';
 
 export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,getSura,say,render}){
   const dayKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
   const dayIndex=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
   const timeLabel=r=>{try{return new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(2000,0,1,r.h,r.m))}catch{return `${r.h}:${String(r.m).padStart(2,'0')}`}};
   const byId=id=>SCHEDULE.find(r=>r.id===id);
+  const IFTAR='iftar';
+  const iftarSet=()=>{const v=st.get(IFTAR,{})||{};return {on:v.on!==false,mins:Number.isFinite(v.mins)?v.mins:10}};
+  const saveIftar=patch=>{const cur=iftarSet();return st.set(IFTAR,{on:patch.on===undefined?cur.on:!!patch.on,mins:patch.mins===undefined?cur.mins:Number(patch.mins)})};
+  function iftarAt(now){
+    const t=prayerToday(now).times, mg=t&&t.maghrib;
+    if(!mg)return null;
+    return new Date(mg.getTime()-iftarSet().mins*60000);
+  }
+  function iftarReminder(at){
+    return {id:'iftar',h:at.getHours(),m:at.getMinutes(),title:'قرّب الإفطار',line:`فاضل ${N(Math.max(1,Math.round((prayerToday(at).times.maghrib-at)/60000)))} دقيقة للمغرب.`,kind:'iftar',link:'#prayer',linkLabel:'مواقيت الصلاة'};
+  }
   const isOn=id=>{const s=st.get(SETTINGS,{})||{};return s[id]!==false};
   const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
   const salawatDone=()=>st.get('salawat-date','')===todayStr();
@@ -48,12 +61,18 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
 
   function nextReminder(){
     const now=new Date();
+    let best=null;
     for(const r of SCHEDULE){
       if(!isOn(r.id))continue;
       const t=new Date(now);t.setHours(r.h,r.m,0,0);
-      if(t>now)return r;
+      if(t>now&&(!best||t<best.t))best={r,t};
     }
-    return null;
+    const ifs=iftarSet();
+    if(ifs.on){
+      const at=iftarAt(now);
+      if(at&&at>now&&(!best||at<best.t))best={r:iftarReminder(at),t:at};
+    }
+    return best?best.r:null;
   }
 
   function overlay(r,inner){
@@ -69,6 +88,13 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   }
 
   async function bodyFor(r){
+    if(r.kind==='iftar'){
+      const mg=prayerToday(new Date()).times.maghrib;
+      return `<p class="smallnote">${mg?`المغرب النهارده ${esc(clockLabel(mg))} بتوقيت جهازك.`:'راجع مواقيت الصلاة في صفحة المواقيت.'}</p>
+      <p class="quote">${esc(IFTAR_DUA)}</p>
+      <div class="cites"><a href="https://sunnah.com/abudawud:2357" target="_blank" rel="noopener noreferrer">سنن أبي داود ٢٣٥٧، حسّنه الألباني</a><a href="#prayer" data-reminder-close>المواقيت</a></div>
+      <p class="smallnote">الدعاء ده بيتقال بعد الفطر. والدعاء المشهور «اللهم لك صمت وعلى رزقك أفطرت» ضعّفه الألباني (أبو داود ٢٣٥٨) فسبناه.</p>`;
+    }
     if(r.kind==='adhkar'){
       const item=adhkarItem(r.group);
       return item?`<p class="quote">${esc(item.text)}</p>${sources(item)}`:'';
@@ -137,6 +163,15 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
       if(diff<0)continue;
       if(diff<=WINDOW){if(!pick||diff>pick.diff)pick={r,diff}}
       else{done.push(r.id);changed=true}
+    }
+    const ifs=iftarSet();
+    if(ifs.on&&!done.includes('iftar')){
+      const at=iftarAt(now), mg=prayerToday(now).times.maghrib;
+      if(at&&mg){
+        const diff=now-at;
+        if(diff>=0&&now<mg){if(!pick||diff>pick.diff)pick={r:iftarReminder(at),diff}}
+        else if(diff>WINDOW){done.push('iftar');changed=true}
+      }
     }
     if(pick){done.push(pick.r.id);changed=true}
     if(changed)st.set(FIRED,{date:today,ids:done});
@@ -310,6 +345,12 @@ ${rows}
 </div>
 <div class="tools"><button class="pill" type="button" data-quiet-preview>شوف شكل الكارت</button></div>
 <p class="smallnote">بيظهر والتطبيق مفتوح، وبيوصل كإشعار صامت على شاشة التليفون والتطبيق مقفول. في ساعات الهدوء مفيش أي حاجة بتظهر خالص. والتنبيهات الصوتية (الأذان والدعاء والصلاة على النبي وأذكار الصباح والمساء) زي ما هي مش اتغيرت.</p></article>
+<article class="card"><h2>تنبيه قبل الإفطار</h2>
+<p>تنبيه قبل المغرب بالوقت اللي تختاره، وفيه دعاء الإفطار الثابت.</p>
+<div class="quiet-row"><label class="switch"><input type="checkbox" data-iftar-toggle ${iftarSet().on?'checked':''} aria-label="تشغيل تنبيه الإفطار"><span aria-hidden="true"></span></label><div><b>تنبيه قبل الإفطار</b><small>${iftarSet().on?`قبل المغرب بـ${N(iftarSet().mins)} دقيقة`:'مقفول'}</small></div></div>
+<div class="hifz-tools"><label class="hifz-pick">قبل المغرب بـ <select data-iftar-mins aria-label="قبل المغرب بكام دقيقة">${[5,10,15,20,30].map(m=>`<option value="${m}" ${iftarSet().mins===m?'selected':''}>${N(m)} دقيقة</option>`).join('')}</select></label></div>
+<div class="tools"><button class="pill" type="button" data-reminder-preview="iftar">شوف شكله</button></div>
+<p class="smallnote">بيوصل جوه التطبيق والتطبيق مفتوح، وكإشعار على شاشة التليفون لو الإشعارات مفعّلة. ولو التطبيق مقفول تمامًا، الإشعار بييجي من تطبيق أندرويد المثبَّت بعد ما تحدّثيه.</p></article>
 <article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. ولو فعّلت إشعارات الهاتف، التنبيه بيوصل كمان على شاشة التليفون والتطبيق مقفول.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
 <article class="card"><h2>قبل الصلاة بخمس دقايق</h2><p>بيوصلك تنبيه «اقتربت صلاة الفجر» ومعاه وقت الأذان، قبل كل صلاة بخمس دقايق، محسوب على المدينة والطريقة اللي اخترتها. وقبل الفجر بيقولك كمان إنه آخر وقت السحور (الإمساك). والضغط على التنبيه بيفتح صفحة المواقيت.</p><p class="smallnote">ولو التطبيق مفتوح في وقت الصلاة نفسه، الأذان بيشتغل جوّه التطبيق بالتسجيل اللي اخترته من صفحة المواقيت. الأذان نفسه ما بيشتغلش والتطبيق مقفول.</p></article>
 </div>`);
@@ -323,7 +364,10 @@ ${rows}
   function click(b){
     if(b.closest('[data-reminder-close]')||b.hasAttribute('data-reminder-close')||b.closest('[data-quiet-card]')){close();return true}
     if('quietPreview' in b.dataset){showQuiet();return true}
-    if(b.dataset.reminderPreview){const r=byId(b.dataset.reminderPreview);if(r)fire(r);return true}
+    if(b.dataset.reminderPreview){
+      if(b.dataset.reminderPreview==='iftar'){const at=iftarAt(new Date());if(at)fire(iftarReminder(at));return true}
+      const r=byId(b.dataset.reminderPreview);if(r)fire(r);return true
+    }
     if(b.hasAttribute('data-adhan-stop')){stopAdhan();say('تم إيقاف الأذان.');close();return true}
     if(b.hasAttribute('data-adhan-play')){playAdhan().then(ok=>{
       if(!ok){say('المتصفح منع التشغيل. جرّب من صفحة المواقيت.');return}
@@ -351,6 +395,8 @@ ${rows}
   function change(e){
     const t=e.target;
     if(t.dataset.reminderToggle){const on=!!t.checked;if(!setOn(t.dataset.reminderToggle,on))say('ما قدرناش نحفظ الإعداد.');return true}
+    if('iftarToggle' in t.dataset){const ok=saveIftar({on:!!t.checked});say(ok?(t.checked?'تنبيه الإفطار اتفعّل.':'تنبيه الإفطار اتقفل.'):'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-iftar-mins]')){const ok=saveIftar({mins:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
     if('quietToggle' in t.dataset){const ok=Q.save(st,{on:!!t.checked});say(ok?(t.checked?'الذكر على الشاشة اتفعّل.':'الذكر على الشاشة اتقفل.'):'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
     if(t.matches&&t.matches('[data-quiet-every]')){const ok=Q.save(st,{every:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
     if(t.matches&&t.matches('[data-quiet-from]')){const ok=Q.save(st,{from:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}

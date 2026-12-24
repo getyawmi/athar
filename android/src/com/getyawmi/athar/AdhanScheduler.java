@@ -58,6 +58,8 @@ public final class AdhanScheduler {
             if (off != null) e.putString("offsets", off.toString());
             JSONObject quiet = o.optJSONObject("quiet");
             if (quiet != null) e.putString("quiet", quiet.toString());
+            JSONObject iftar = o.optJSONObject("iftar");
+            if (iftar != null) e.putString("iftar", iftar.toString());
             e.putLong("synced_at", System.currentTimeMillis());
             e.apply();
             QuietScheduler.apply(c);
@@ -131,8 +133,14 @@ public final class AdhanScheduler {
             if (raw != null && raw.length() > 0) rem = new JSONObject(raw);
         } catch (Exception ignored) { }
 
+        JSONObject iftar = null;
+        try {
+            String rawIftar = p.getString("iftar", "");
+            if (rawIftar != null && rawIftar.length() > 0) iftar = new JSONObject(rawIftar);
+        } catch (Exception ignored) { }
+
         for (int d = 0; d < DAYS; d++) {
-            for (int k = 0; k < 40; k++) cancel(c, d * 100 + k);
+            for (int k = 0; k < 45; k++) cancel(c, d * 100 + k);
         }
 
         int[] offMin = new int[5];
@@ -167,6 +175,12 @@ public final class AdhanScheduler {
                 if (at > now) set(c, am, exact, d * 100 + i, at, AlarmReceiver.KIND_ADHAN, i, adhan, "");
                 long warn = at - WARN_MINUTES * 60L * 1000L;
                 if (warn > now) set(c, am, exact, d * 100 + 10 + i, warn, AlarmReceiver.KIND_WARN, i, adhan, "");
+            }
+            if (iftar != null && iftar.optBoolean("on", true) && !Double.isNaN(h[3])) {
+                int mins = Math.max(0, Math.min(60, iftar.optInt("mins", 10)));
+                long maghribAt = midnight + Math.round(h[3] * 3600000.0) + offMin[3] * 60000L;
+                long iftarAt = maghribAt - mins * 60000L;
+                if (iftarAt > now) set(c, am, exact, d * 100 + 40, iftarAt, AlarmReceiver.KIND_IFTAR, mins, adhan, "");
             }
             for (int i = 0; i < SALAWAT_HOURS.length; i++) {
                 Calendar t = (Calendar) day.clone();

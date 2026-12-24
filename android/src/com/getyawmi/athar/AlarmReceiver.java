@@ -13,6 +13,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     public static final String KIND_ADHKAR = "adhkar";
     public static final String KIND_SALAWAT = "salawat";
     public static final String KIND_QUIET = "quiet";
+    public static final String KIND_IFTAR = "iftar";
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
@@ -73,6 +74,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                     }
                 }
             }).start();
+        } else if (KIND_IFTAR.equals(kind)) {
+            Notify.iftar(ctx, intent.getIntExtra("slot", 10), at);
         } else if (KIND_SALAWAT.equals(kind)) {
             if (Speech.enabled(ctx, Speech.KEY_SALAWAT)) {
                 Speech.saySalawat(ctx);
