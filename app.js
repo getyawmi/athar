@@ -113,7 +113,7 @@ function bindTafsir(s){
   const n=Number((row.id||'').replace('ayah-',''));
   if(!n||row.querySelector('[data-tafsir]'))continue;
   const btn=document.createElement('button');
-  btn.type='button';btn.className='tafsir-btn';btn.dataset.tafsir=n;btn.setAttribute('aria-expanded','false');btn.textContent='تفسير';
+  btn.type='button';btn.className='tafsir-btn';btn.dataset.tafsir=n;btn.setAttribute('aria-expanded','false');btn.textContent='معنى الآية';btn.setAttribute('aria-label','معنى الآية');
   const box=document.createElement('div');
   box.className='tafsir';box.id=`tafsir-${n}`;box.hidden=true;
   row.appendChild(btn);row.appendChild(box);
@@ -131,6 +131,13 @@ function bindTafsir(s){
   try{const d=await tafsirFor(s);box.textContent=d.v[n-1]||'';box.dataset.filled='1'}
   catch{box.textContent='التفسير محتاج اتصال بالإنترنت أول مرة.'}
  });
+ // الآية اللي جاية من كارت «آية اليوم»: بنفتح معناها على طول
+ const parts=(location.hash.slice(1)||'').split('/');
+ const target=parts[0]==='quran'&&parts.length>2?Number(parts[2]):0;
+ if(Number.isInteger(target)&&target>0){
+  const btn0=reader.querySelector(`[data-tafsir="${target}"]`);
+  if(btn0&&btn0.getAttribute('aria-expanded')==='false')btn0.click();
+ }
 }
 function quranPageView(c,p){
  const pages=c.pages,cur=pages[p-1],ay=ayahsOf(c,p);

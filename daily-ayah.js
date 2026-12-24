@@ -1,5 +1,7 @@
 // آية اليوم: آية واحدة لكل الناس في نفس اليوم، ونصها من المصحف اللي جوه التطبيق بلا أي تعديل.
-// مفيش تفسير ولا تعليق في الكارت ولا في الصورة: نص القرآن وبس، مع اسم السورة ورقم الآية واسم أثر.
+// نص القرآن في الكارت وفي الصورة زي ما هو بلا تعديل، والصورة فيها الآية بس.
+// تحت الآية في الكارت بلوك «معنى الآية»: نص التفسير الميسر كامل من غير اختصار،
+// ونفس التفسير موجود تحت كل آية في القارئ.
 // الاختيار من المصحف كله: ٦٢٣٦ آية، بترتيب المصحف، من غير أي فلتر ولا انتقاء بموضوع،
 // فكل الناس بتشوف نفس الآية في نفس اليوم، والآية بتتغيّر كل يوم.
 const TOTAL=6236;
@@ -10,6 +12,15 @@ function dayNumber(){
  const start=Date.UTC(2024,0,1);
  const today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
  return Math.max(0,Math.floor((today-start)/86400000));
+}
+// التفسير الميسر لكل آية، نفس ملفات التفسير اللي في القارئ (assets/tafsir/NNN.json)
+const tafCache=new Map();
+function tafsirFor(s){
+ if(tafCache.has(s))return tafCache.get(s);
+ const p3=String(s).padStart(3,'0');
+ const pr=fetch(`./assets/tafsir/${p3}.json`).then(r=>{if(!r.ok)throw new Error('tafsir');return r.json()});
+ tafCache.set(s,pr);
+ return pr;
 }
 async function index(){
  if(IDX)return IDX;
@@ -136,12 +147,21 @@ export function hydrate(){
   const scale=L<25?1.6:L<60?1.28:L<140?1.06:L<300?0.94:0.8;
   body.innerHTML=`<p class="quote ayah-daily" style="font-size:calc(var(--read-size) * ${scale})">${esc(ay.text)}</p>
    <p class="smallnote">سورة ${esc(ay.name)} · الآية ${arNum(ay.a)}</p>
+   <div data-ayah-mean></div>
    <div class="row-btns">
     <button type="button" class="pill primary" data-ayah-share>شارك الصورة</button>
     <a class="pill" href="#quran/${ay.s}/${ay.a}">اقرأ السورة</a>
    </div>
    <p class="smallnote" data-ayah-msg hidden></p>`;
   const msg=t=>{const el=body.querySelector('[data-ayah-msg]');if(el){el.hidden=false;el.textContent=t}};
+  // معنى الآية: التفسير الميسر كامل، ولو التحميل فشل (أول زيارة بدون إنترنت) البلوك بيفضل مخفي
+  tafsirFor(ay.s).then(d=>{
+   const t=((d&&d.v)||[])[ay.a-1];
+   const box=body.querySelector('[data-ayah-mean]');
+   if(!t||!box)return;
+   box.innerHTML=`<div class="explain ayah-mean"><b>معنى الآية</b><p>${esc(t)}</p></div>
+    <p class="smallnote">التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن طريق QuranEnc.com</p>`;
+  }).catch(()=>{});
   body.querySelector('[data-ayah-share]').addEventListener('click',async()=>{
    try{
     const blob=await makeImage(ay);

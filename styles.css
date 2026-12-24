@@ -455,3 +455,9 @@ body.reminder-open{overflow:hidden}
 .daily-hadith .explain p{font-size:14px}
 .daily-hadith .cites{margin-top:6px}
 .daily-hadith .row-btns{margin-top:9px}
+
+.ayah-mean{margin-top:10px}
+.ayah-mean p{font-size:14px;line-height:1.95}
+
+.verse-row .tafsir-btn{grid-column:1/-1;justify-self:start}
+.verse-row .tafsir{grid-column:1/-1}
