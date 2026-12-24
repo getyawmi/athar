@@ -6,10 +6,10 @@ export function namesUI({icon,subhead,narrow,esc,N}){
  let idx=null;
  function index(){if(!idx)idx=fetch('./assets/quran/index.json').then(r=>r.json());return idx}
  function page(){
-  return narrow(`${subhead('star','أسماء الله الحسنى',`${an(NAMES.length)} اسمًا، كل اسم مع معناه ودليله من القرآن.`,'gold')}
+  return narrow(`${subhead('star','أسماء الله الحسنى',`${an(NAMES.length)} اسمًا، كل اسم مع معناه ودليله من القرآن والسنة.`,'gold')}
   <article class="card names-intro">
    <p>قال رسول الله ﷺ: «إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمًا، مِائَةً إِلَّا وَاحِدًا، مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ» — رواه البخاري ومسلم.</p>
-   <p class="smallnote">الصفحة دي فيها الأسماء اللي جاءت في القرآن بدليل صريح، ${an(NAMES.length)} اسمًا، وكل اسم تحته الآية اللي فيه. والأسماء اللي مش جاءت في القرآن بنص صريح سيبنَاها بره لحد ما نراجع دليلها.</p>
+   <p class="smallnote">الصفحة دي فيها ${an(NAMES.length)} اسمًا، كل اسم بدليله: آية من القرآن، أو حديث صحيح من البخاري ومسلم أو غيرهما من كتب السنة المعتمدة. والأسماء اللي ملهاش دليل صريح في القرآن ولا في حديث صحيح سيبنَاها بره.</p>
   </article>
   <div class="searchbar">${icon('beads','chev')}<input type="search" id="namesearch" placeholder="دوّر على اسم" aria-label="بحث في أسماء الله الحسنى"></div>
   <div class="stack" id="nameslist">${list(NAMES)}</div>`);
@@ -20,7 +20,8 @@ export function namesUI({icon,subhead,narrow,esc,N}){
    <summary><span class="nm-name">${esc(x.name)}</span>${icon('arrow','chev')}</summary>
    <p class="nm-mean">${esc(x.mean)}</p>
    <div class="quote nm-verse"><p>${esc(x.text)}</p></div>
-   <p class="smallnote" data-ref="${x.s}:${x.a}">سورة ${esc(suraName(x.s))} · الآية ${an(x.a)}</p>
+   ${x.h?`<p class="smallnote nm-src"><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.h)}</a></p>`
+     :`<p class="smallnote" data-ref="${x.s}:${x.a}">سورة ${esc(suraName(x.s))} · الآية ${an(x.a)}</p>`}
   </details>`).join('');
  }
  let names=null;

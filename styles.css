@@ -475,3 +475,4 @@ details.nm[open] summary::after{transform:rotate(-135deg)}
 .nm-mean{padding:0 16px;font-size:14.5px;line-height:1.95}
 details.nm .quote{margin:8px 16px 4px;font-size:calc(var(--read-size) - 8px);line-height:2.05}
 details.nm .smallnote{padding:0 16px 14px;margin:0}
+.nm-src a{color:var(--green-bright);text-underline-offset:4px}
