@@ -17,7 +17,7 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
   return narrow(`${subhead('lamp','صور تشاركها',`${N(SHARE.length)} صورة بأحاديث وآيات وأذكار وأدعية ومواعيد، كل واحدة بمصدرها. حمّلها أو شاركها.`,'gold')}
   <div class="share-filters" role="tablist">${chips}</div>
   <div class="share-grid">${tiles}</div>
-  <p class="smallnote">كل صورة فيها مصدرها مكتوب عليها. الصور بتتحمّل وأنت بتفتح الصفحة، ومش متحطّة جوه التطبيق.</p>`);
+  <p class="smallnote">كل صورة مكتوب عليها مصدرها. والصور تُحمَّل عند فتح الصفحة، وليست محفوظة داخل التطبيق.</p>`);
  }
 
  function detail(cat,i){
@@ -26,8 +26,8 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
   const idx=Number(i);
   if(!Number.isInteger(idx)||idx<0||idx>=list.length)return grid(c);
   const s=list[idx];
-  const prev=idx>0?`<a class="pill soft" href="#gallery/${c}/${idx-1}">${icon('right','chev')} اللي قبلها</a>`:'<span></span>';
-  const next=idx<list.length-1?`<a class="pill soft" href="#gallery/${c}/${idx+1}">اللي بعدها ${icon('arrow','chev')}</a>`:'<span></span>';
+  const prev=idx>0?`<a class="pill soft" href="#gallery/${c}/${idx-1}">${icon('right','chev')} السابقة</a>`:'<span></span>';
+  const next=idx<list.length-1?`<a class="pill soft" href="#gallery/${c}/${idx+1}">التالية ${icon('arrow','chev')}</a>`:'<span></span>';
   const save=native
    ?`<button type="button" class="pill primary" data-save="${s.id}">حفظ في الجهاز</button>`
    :`<a class="pill primary" href="${file(s.id)}" download="athar-${s.id}.jpg" data-dl="${s.id}">حفظ في الجهاز</a>`;
@@ -46,7 +46,7 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
     <a class="pill soft" href="https://wa.me/?text=${encodeURIComponent(`«${s.text}»\n${s.src}\n${abs(s.id)}`)}" target="_blank" rel="noopener">واتساب</a>
     <a class="pill soft" href="https://t.me/share/url?url=${encodeURIComponent(abs(s.id))}&text=${encodeURIComponent(`«${s.text}» — ${s.src}`)}" target="_blank" rel="noopener">تيليجرام</a>
    </div>
-   <p class="smallnote">${native?'الصورة بتتحفظ في مجلد التنزيلات على جهازك.':'المشاركة بتفتح تطبيقات جهازك، ولو مش متاحة بتلاقي نسخ اللينك وواتساب وتيليجرام.'}</p>
+   <p class="smallnote">${native?'الصورة بتتحفظ في مجلد التنزيلات على جهازك.':'المشاركة تفتح تطبيقات جهازك، وإن لم تكن متاحة فستجد نسخ الرابط وواتساب وتيليجرام.'}</p>
    <div class="share-nav">${prev}${pill(`#gallery/${c}`,`كل ${catName(c)}`,'soft')}${next}</div>
   </article>`);
  }
@@ -76,7 +76,7 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
     say('الصورة اتنزّلت في مجلد التنزيلات.');
    }catch(err){
     window.open(file(id),'_blank','noopener');
-    say('لو مفيش تحميل تلقائي، اضغط مطوّل على الصورة واختار «حفظ الصورة».');
+    say('إن لم يبدأ التحميل تلقائيًا، فاضغط مطولًا على الصورة واختر «حفظ الصورة».');
    }
   });
  }
@@ -102,16 +102,16 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
    }catch(e){}
   }
   const alt=document.querySelector('.share-alt');
-  if(alt){alt.hidden=!alt.hidden;if(!alt.hidden)say('اختار تطبيق أو انسخ اللينك.');return}
+  if(alt){alt.hidden=!alt.hidden;if(!alt.hidden)say('اختر تطبيقًا أو انسخ الرابط.');return}
   location.href='https://wa.me/?text='+encodeURIComponent(text);
  }
 
  async function copyLink(id){
   const url=abs(id);
-  try{await navigator.clipboard.writeText(url);say('اتنسخ لينك الصورة.')}
+  try{await navigator.clipboard.writeText(url);say('تم نسخ رابط الصورة.')}
   catch(e){
    const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();
-   try{document.execCommand('copy');say('اتنسخ لينك الصورة.')}catch(_){say('مش قدرنا ننسخ، اضغط مطوّل على الصورة وانسخ لينك.')}
+   try{document.execCommand('copy');say('تم نسخ رابط الصورة.')}catch(_){say('لم نتمكن من النسخ، اضغط مطولًا على الصورة وانسخ الرابط.')}
    t.remove();
   }
  }

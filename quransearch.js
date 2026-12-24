@@ -143,7 +143,7 @@ export function quranSearchUI(deps){
   return narrow(`${subhead('search','بحث في القرآن','اكتب كلمة أو أكثر، والبحث بيلاقيها في المصحف كله من غير تشكيل ولا همزات.','green')}
   <div class="card">
    <label class="searchbar">${icon('search')}<input id="qsearch" type="search" aria-label="ابحث في آيات القرآن" placeholder="اكتب كلمة… مثل: الصبر" autocomplete="off" enterkeyhint="search"></label>
-   <p class="smallnote" id="qstate" role="status" aria-live="polite">بنجهّز البحث… (أول مرة بنحمّل نص المصحف، وبعدها بيشتغل بدون إنترنت)</p>
+   <p class="smallnote" id="qstate" role="status" aria-live="polite">نُجهّز البحث… (أول مرة يُحمَّل نص المصحف، وبعدها يعمل دون إنترنت)</p>
   </div>
   <div class="stack" id="qresults"></div>
   <p class="smallnote">البحث على نص المصحف كله (٦٢٣٦ آية) بالرسم العثماني من مشروع تنزيل، زي باقي المصحف في أثر.</p>`);
@@ -156,8 +156,8 @@ export function quranSearchUI(deps){
   if(ROWS)return true;
   if(READY)return READY;
   READY=(async()=>{
-   try{CAT=await deps.getCatalog()}catch(e){failed=true;state('محتاجة اتصال بالإنترنت أول مرة عشان البحث يحمّل نص المصحف. بعد كده بيشتغل بدون إنترنت.');READY=null;return false}
-   if(!CAT||!CAT.length){failed=true;state('تعذّر تحميل نص المصحف. جرّبي تاني بعد شوية.');READY=null;return false}
+   try{CAT=await deps.getCatalog()}catch(e){failed=true;state('يحتاج البحث إلى اتصال بالإنترنت أول مرة ليحمّل نص المصحف. وبعد ذلك يعمل دون إنترنت.');READY=null;return false}
+   if(!CAT||!CAT.length){failed=true;state('تعذّر تحميل نص المصحف. جرّب مرة أخرى بعد قليل.');READY=null;return false}
    const rows=[];
    for(const s of CAT){
     for(let i=0;i<s.v.length;i++){
@@ -173,13 +173,13 @@ export function quranSearchUI(deps){
 
  function render(q){
   const t=tokens(q);
-  if(!t.length){results('');state('اكتب كلمة عشان تبدأ البحث.');return}
+  if(!t.length){results('');state('اكتب كلمة لتبدأ البحث.');return}
   const found=run(q);
   const rows=found.rows;
-  if(!rows.length){results('');state(`مفيش آية فيها «${q.trim()}». جرّبي كلمة تانية أو جزء منها.`);return}
+  if(!rows.length){results('');state(`مفيش آية فيها «${q.trim()}». جرّب كلمة أخرى أو جزءًا منها.`);return}
   const shown=rows.slice(0,LIMIT);
   state(rows.length>LIMIT
-   ?`${N(rows.length)} آية فيها «${q.trim()}» — بنعرض أول ${N(LIMIT)}. ضيّقي البحث شوية.`
+   ?`${N(rows.length)} آية فيها «${q.trim()}» — نعرض أول ${N(LIMIT)}. ضيّق البحث قليلًا.`
    :`${N(rows.length)} ${rows.length===1?'آية':'آية'} فيها «${q.trim()}».`);
   results(shown.map(r=>`<a class="card search-hit" href="#quran/${r.s}/${r.a}"><p class="quote">${hitHTML(verseText(r.s,r.a),r.toks,r.tier)}</p><small>سورة ${esc(CAT[r.s-1].name)} · الآية ${arNum(r.a)}</small></a>`).join(''));
  }

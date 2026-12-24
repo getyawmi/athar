@@ -67,7 +67,7 @@ export function audioUI({icon,esc,N,st,say,getQuranIndex}){
   a.play().catch(()=>{playing=false;update();waitForNet()});
   savePos();update();
  }
- // السورة أتممت: نكمّل على اللي بعدها بنفس القارئ لحد آخر المصحف
+ // السورة أتممت: نكمّل على التالية بنفس القارئ لحد آخر المصحف
  async function advance(){
   if(!sura){playing=false;update();return}
   const next=await suraAt(sura.n+1);
@@ -139,7 +139,7 @@ export function audioUI({icon,esc,N,st,say,getQuranIndex}){
    <label class="audio-reciter"><span class="smallnote">القارئ</span>
     <select data-audio="reciter">${RECITERS.map(r=>`<option value="${r.id}" ${r.id===reciter?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
    </label>
-   <p class="smallnote audio-credit">التلاوات متدفقة من <a href="https://everyayah.com/" target="_blank" rel="noopener noreferrer">everyayah.com</a> ولا تُحمَّل داخل التطبيق. التلاوة بتكمّل لوحدها للسورة اللي بعدها. اختر قارئًا آخر من القائمة.</p>
+   <p class="smallnote audio-credit">التلاوات متدفقة من <a href="https://everyayah.com/" target="_blank" rel="noopener noreferrer">everyayah.com</a> ولا تُحمَّل داخل التطبيق. التلاوة بتكمّل لوحدها للسورة التالية. اختر قارئًا آخر من القائمة.</p>
   </div>`;
  }
  return {bar,bind,click,change,stop};

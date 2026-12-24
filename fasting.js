@@ -54,11 +54,11 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
  function rulesCard(){
   return `<article class="card" id="fasting-rules">
    <div class="row"><h2>أحكام الصيام</h2><span class="smallnote">بدليل من القرآن والسنة</span></div>
-   <p class="smallnote">اللي محتاجه الصائم في رمضان: اللي بيفطّر، واللي ما بيفطّرش، والأعذار، والكفارة. تحت كل حكم دليله، والنص القرآني والحديث منقولين بلفظهم.</p>
+   <p class="smallnote">ما يحتاجه الصائم في رمضان: ما يُفطر وما لا يُفطر، والأعذار، والكفارة. وتحت كل حكم دليله، والنص القرآني والحديث منقولان بلفظهما.</p>
    <div class="stack rules">
     ${FASTING_RULES.map(sec=>`<details class="rule-sec"><summary>${esc(sec.title)}</summary>${sec.items.map(ruleItem).join('')}</details>`).join('')}
    </div>
-   <p class="smallnote">المسائل اللي فيها خلاف بين أهل العلم مش موجودة هنا عن قصد (زي الحجامة والقطرة والحقن، والحامل والمرضع، والكبير اللي ما يقدرش). ولو عندك حالة خاصة اسألي أهل العلم.</p>
+   <p class="smallnote">المسائل التي فيها خلاف بين أهل العلم ليست موجودة هنا عن قصد (مثل الحجامة والقطرة والحقن، والحامل والمرضع، والكبير الذي لا يستطيع). وإن كانت لديك حالة خاصة فاسأل أهل العلم.</p>
   </article>`;
  }
  const fasted=()=>Object.values(s.log).filter(v=>v==='fasted').length;
@@ -81,7 +81,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
  }
  function page(){
   const t=todayIso(), today=s.log[t]||'none';
-  return narrow(`${subhead('star','الصيام','سجلّك الشخصي: صمتِ اليوم ولا لأ، وعدد الأيام، واللي عليك من قضاء.','gold')}
+  return narrow(`${subhead('star','الصيام','سجلّك الشخصي: هل صمت اليوم، وعدد الأيام، وما عليك من قضاء.','gold')}
   <article class="card fast-today">
    <small>اليوم · ${new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}</small>
    <div class="row-btns fast-btns">
@@ -100,7 +100,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
    </div>
    <div class="cal-week">${WEEK.map(w=>`<span>${w}</span>`).join('')}</div>
    <div class="cal-grid">${grid()}</div>
-   <p class="smallnote">اضغطي على أي يوم لتغيير علامته: مرة صمت، ومرة أفطرت، ومرة مسح. الأيام اللي جاية مش بتتعلّم.</p>
+   <p class="smallnote">اضغط أي يوم لتغيير علامته: مرة صمت، ومرة أفطرت، ومرة مسح. والأيام القادمة لا تُعلَّم.</p>
    <div class="cal-legend"><span><i class="cal-dot fasted"></i> صمت</span><span><i class="cal-dot broke"></i> أفطرت</span><span><i class="cal-dot is-today"></i> اليوم</span></div>
   </article>
   <article class="card">
@@ -111,7 +111,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
     <li><span>عليّ قضاء</span><b>${N(s.owed)}</b></li>
    </ul>
    <div class="row-btns"><button type="button" class="pill" data-owed="1">+ يوم قضاء</button><button type="button" class="pill" data-owed="-1">− يوم</button><button type="button" class="pill" data-owed="0">تصفير القضاء</button></div>
-   <p class="smallnote">ده سجلّ شخصي للمتابعة، مش فتوى. أحكام القضاء تختلف بحسب العذر (سفر، مرض، حمل)، ولو مش متأكدة اسألي أهل العلم. السجل محفوظ على جهازك بس.</p>
+   <p class="smallnote">هذا سجلّ شخصي للمتابعة، وليس فتوى. وأحكام القضاء تختلف بحسب العذر (سفر، مرض، حمل)، وإن لم تكن متأكدًا فاسأل أهل العلم. والسجل محفوظ على جهازك فقط.</p>
   </article>`);
  }
  function refresh(){const v=document.getElementById('view');if(v&&v.querySelector('.fast-today'))v.innerHTML=page()}
@@ -123,7 +123,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
    refresh();return true;
   }
   if(b.dataset.fast){const t=todayIso();const v=b.dataset.fast;if(v==='none')delete s.log[t];else s.log[t]=v;save();refresh();say(v==='fasted'?'تم تسجيل صيام اليوم.':v==='broke'?'تم تسجيل الفطر اليوم.':'تم مسح علامة اليوم.');return true}
-  if(b.dataset.fastDay){const k=b.dataset.fastDay;if(k>todayIso()){say('ما ينفعش تعلّمي يوم لسه ما جاش.');return true}const cur=s.log[k];const next=cur===undefined?'fasted':cur==='fasted'?'broke':undefined;if(next)s.log[k]=next;else delete s.log[k];save();refresh();return true}
+  if(b.dataset.fastDay){const k=b.dataset.fastDay;if(k>todayIso()){say('لا يمكن تعليم يوم لم يأت بعد.');return true}const cur=s.log[k];const next=cur===undefined?'fasted':cur==='fasted'?'broke':undefined;if(next)s.log[k]=next;else delete s.log[k];save();refresh();return true}
   if(b.dataset.sadaqa){
    const id=b.dataset.sadaqa,t=todayIso();
    if(!SADAQAT.some(x=>x.id===id))return true;

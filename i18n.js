@@ -22,7 +22,7 @@ const D={
 'الآية السابقة':'Previous verse','الآية التالية':'Next verse','ابدأ القراءة':'Start reading','اقرأ':'Read',
 'تصغير الخط':'Smaller text','تكبير':'Bigger','المصدر:':'Source:','ال':'-',
 'أعد فتحها':'Open it again','تعديل':'Edit','أتممت':'Done','أتممت':'Done',
-'المشاركة بتفتح تطبيقات جهازك، ولو مش متاحة بتلاقي نسخ اللينك وواتساب وتيليجرام.':'Sharing opens your apps; if none is available you can copy the link or use WhatsApp or Telegram.',
+'المشاركة تفتح تطبيقات جهازك، وإن لم تكن متاحة فستجد نسخ الرابط وواتساب وتيليجرام.':'Sharing opens your apps; if none is available you can copy the link or use WhatsApp or Telegram.',
 // المزيد
 'كل أقسام أثر في مكان واحد.':'Every part of Athar in one place.',
 'الختمة':'Khatma','٣٠ جزء نتشاركها':'30 juz together','الصيام':'Fasting','سجلّ الصيام والقضاء':'Fasting and make-up log',
@@ -79,15 +79,15 @@ const D={
 'بصوت الشيخ سليمان الشويهي بعد ما الأذان يخلص.':'In the voice of Sheikh Sulaiman al-Shuwaish after the adhan.',
 // القبلة
 'اتجاه الكعبة':'Kaaba direction','اتجاه الكعبة من مكانك، بالدرجات، وبالبوصلة لو الموبايل فيها حساس اتجاه.':'The Kaaba direction from your place, in degrees, with a compass if your phone has a heading sensor.',
-'البوصلة شغالة، والسهم بيدور مع الموبايل.':'The compass is live; the arrow turns with your phone.',
+'البوصلة تعمل، والسهم يدور مع الهاتف.':'The compass is live; the arrow turns with your phone.',
 'البوصلة متوقفة. لو المتصفح مش بيسمح بالحساس، استخدمي الرقم فوق مع بوصلة عادية: خلي الشمال قصادك، ولفّي':'The compass is not available. If the browser blocks the sensor, use the number above with an ordinary compass: face north and turn',
-'° ناحية اليمين.':'° to the right.','المتصفح رفض إذن البوصلة.':'The browser refused the compass permission.',
-'المتصفح مش بيبعت حساس الاتجاه. استخدمي الرقم مع بوصلة عادية.':'This browser does not send heading data. Use the number with an ordinary compass.',
+'° إلى اليمين.':'° to the right.','المتصفح رفض إذن البوصلة.':'The browser refused the compass permission.',
+'المتصفح لا يرسل حساس الاتجاه. استخدم الرقم مع بوصلة عادية.':'This browser does not send heading data. Use the number with an ordinary compass.',
 'تعذّر تشغيل البوصلة في هذا المتصفح.':'The compass could not start in this browser.',
 'هذا المتصفح لا يدعم هذا الإذن.':'This browser does not support that permission.',
 'لم نتمكن من طلب الإذن.':'We could not request permission.',
 // السبحة
-'اختر الذكر':'Choose the dhikr','اختر الذكر اللي بتعدّه، وكل ذكر بيحفظ عدّه لوحده على جهازك.':'Pick the dhikr you are counting; each one keeps its own count on your device.',
+'اختر الذكر':'Choose the dhikr','اختر الذكر الذي تعده، وكل ذكر يحفظ عدّه وحده على جهازك.':'Pick the dhikr you are counting; each one keeps its own count on your device.',
 'عدد الذكر':'Count','عدّاد الذكر':'Dhikr counter','إعادة العدّ':'Reset the count','تم تصفير العدّ.':'Count reset.',
 'سبحان الله':'SubhanAllah','الحمد لله':'Alhamdulillah','لا إله إلا الله':'La ilaha illa Allah','الله أكبر':'Allahu akbar',
 'أستغفر الله':'Astaghfirullah','سبحان الله وبحمده':'SubhanAllah wa bihamdih','لا حول ولا قوة إلا بالله':'La hawla wa la quwwata illa billah',
@@ -118,7 +118,7 @@ const D={
 'ابحث في آيات القرآن':'Search the verses of the Quran','ابحث عن سورة بالاسم أو الرقم':'Search for a surah by name or number',
 'اكتب كلمة أو أكثر، والبحث بيلاقيها في المصحف كله من غير تشكيل ولا همزات.':'Type one or more words; the search covers the whole Quran, ignoring diacritics and hamza forms.',
 'اكتب كلمة… مثل: الصبر':'Type a word… e.g. patience','٦٢٣٦ آية جاهزة. اكتب أي كلمة أو جزء من آية.':'6,236 verses ready. Type any word or part of a verse.',
-'محتاجة اتصال بالإنترنت أول مرة عشان البحث يحمّل نص المصحف. بعد كده بيشتغل بدون إنترنت.':'The first search needs a connection to load the text; after that it works offline.',
+'يحتاج البحث إلى اتصال بالإنترنت أول مرة ليحمّل نص المصحف. وبعد ذلك يعمل دون إنترنت.':'The first search needs a connection to load the text; after that it works offline.',
 'مفيش نتايج':'No results','نتيجة':'result','نتائج':'results','صفحة':'page','صفحات':'pages',
 'النص القرآني: مشروع تنزيل':'Quran text: Tanzil Project','النص: مشروع تنزيل':'Text: Tanzil Project',
 'مصدر النص والرخصة: مشروع تنزيل':'Text source and licence: Tanzil Project','بيانات السور والأجزاء':'Surah and juz data',
@@ -132,12 +132,12 @@ const D={
 'تعذّر فتح نص الآية الآن.':'Could not open the verse text now.',
 'حديث اليوم':'Hadith of the day','سؤال بسيط قبل ما اليوم يكمل.':'A small question before the day ends.',
 // الختمة
-'٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، واللي حجز الجزء هو اللي يفتحه ويقراه.':'Thirty juz shared between us: each juz holds 10 readers, and whoever reserves a juz opens and reads it.',
-'الجزء ده كمل، فيه ١٠ قرّاء.':'This juz is full with 10 readers.','الجزء ده مش معاك.':'This juz is not yours.',
+'٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، ومن حجز الجزء فهو الذي يفتحه ويقرؤه.':'Thirty juz shared between us: each juz holds 10 readers, and whoever reserves a juz opens and reads it.',
+'اكتمل هذا الجزء، فيه ١٠ قرّاء.':'This juz is full with 10 readers.','هذا الجزء ليس معك.':'This juz is not yours.',
 'الجزء لوحده من أوله لآخره.':'The juz on its own, from start to end.','مكتمل':'Complete','اتوصّلت المجموعة.':'Group connected.',
 'اكتب اسمك الأول.':'Write your first name.','من غير اسم':'Without a name','مثلًا: سارة':'For example: Sarah',
 'مفيش اسم بالبحث ده.':'No name matches that search.','دوّر على اسم':'Search a name','اكتب اسمك الأول.':'Write your first name.',
-'الرابط مش صحيح. لازم يبدأ بـ https:// وينتهي بـ /exec':'The link is not valid. It must start with https:// and end with /exec',
+'الرابط غير صحيح. يجب أن يبدأ بـ https:// وينتهي بـ /exec':'The link is not valid. It must start with https:// and end with /exec',
 'الشبكة واقفة. هنحاول نكمّل أول ما ترجع.':'The network is down. We will continue when it is back.',
 'لا يوجد كود متاح الآن. اضغط «اعرض الكود» مرة أخرى.':'No code available now. Tap “show the code” again.',
 'لا يوجد كود متاح الآن. جرّب تفعيل الإشعارات مرة أخرى.':'No code available now. Try enabling notifications again.',
@@ -148,7 +148,7 @@ const D={
 'اختار سورة وامتحن حفظك':'Pick a surah and test yourself','من آية':'From verse','إلى آية':'To verse',
 'اخفِ الكل':'Hide all','أظهر الكل':'Show all','أول كلمة كتلميح':'First word as a hint','اضغط لتكشف':'Tap to reveal',
 'كمّل من حيث وقفت':'Continue where you left off','كل السور':'All surahs','اقرأ السورة':'Read the surah',
-'اختبر حفظك':'Test your memory','أتممت السورة كلها. ربنا يثبّت اللي حفظته.':'You finished the surah. May Allah keep it firm.',
+'اختبر حفظك':'Test your memory','أتممت السورة كلها. أسأل الله أن يثبّت ما حفظته.':'You finished the surah. May Allah keep it firm.',
 // التنزيل ودون إنترنت
 'التنزيل ودون إنترنت':'Download and offline','ثبّت أثر على الشاشة، ونزّل ما يحتاج إنترنت قبل أن تنقطع.':'Install Athar on your screen and download what needs a connection before you go offline.',
 'المتصفح بيدعم التثبيت بزرار واحد.':'This browser supports one-tap install.','مثبَّت':'Installed',
@@ -181,8 +181,8 @@ const D={
 'غدًا':'Tomorrow','آخر ٧ أيام':'Last 7 days','الشهر السابق':'Previous month','كل الأيام':'All days','التاريخ والساعة':'Date and time',
 // الصيام
 'صمت':'Fasted','أفطرت':'Broke the fast','تم تسجيل صيام اليوم.':'Today’s fast is recorded.','تم تسجيل الفطر اليوم.':'Today as not fasted is recorded.',
-'تم مسح علامة اليوم.':'Today’s mark cleared.','ما ينفعش تعلّمي يوم لسه ما جاش.':'You cannot mark a day that has not come yet.',
-'صفحة اليوم':'Today','سجلّك الشخصي: صمتِ اليوم ولا لأ، وعدد الأيام، واللي عليك من قضاء.':'Your log: whether you fasted today, the number of days, and what you owe in make-up fasts.',
+'تم مسح علامة اليوم.':'Today’s mark cleared.','لا يمكن تعليم يوم لم يأت بعد.':'You cannot mark a day that has not come yet.',
+'صفحة اليوم':'Today','سجلّك الشخصي: هل صمت اليوم، وعدد الأيام، وما عليك من قضاء.':'Your log: whether you fasted today, the number of days, and what you owe in make-up fasts.',
 'الصدق في الصيام':'Truthfulness while fasting','بركة السحور':'The blessing of suhoor','تعجيل الإفطار':'Breaking the fast early',
 'عند الإفطار':'At iftar','+ يوم قضاء':'+ make-up day','− يوم':'− day',
 // عام
@@ -241,7 +241,7 @@ Object.assign(D,{
 'الأذان (5 تسجيلات)':'Adhan (5 recordings)','غير محفوظ':'Not saved','تنزيل':'Download','مسح':'Clear',
 'تلاوة جزء عمّ (العفاسي)':'Juz Amma recitation (Alafasy)',
 // الختمة
-'اسمك إيه؟':'What’s your name?','أول اسم بس، هو اللي هيظهر جنب الجزء اللي هتاخده.':'First name only; it appears next to the juz you take.',
+'اسمك إيه؟':'What’s your name?','الاسم الأول فقط هو الذي سيظهر بجانب الجزء الذي تأخذه.':'First name only; it appears next to the juz you take.',
 'يلا نبدأ':'Let’s start','٣٠ جزء نتشاركها · احجز جزءك واقراه':'30 juz together · reserve your juz and read it',
 'اختار سورة، خبّي الآيات، وامتحن نفسك':'Pick a surah, hide the verses and test yourself',
 // المصحف
@@ -250,7 +250,7 @@ Object.assign(D,{
 'محمد صديق المنشاوي (مرتّل)':'Muhammad Siddiq al-Minshawi (murattal)','عبد الباسط عبد الصمد (مرتّل)':'Abdul Basit Abdus-Samad (murattal)',
 'عبد الرحمن السديس':'Abdurrahman al-Sudais','المنشاوي (مجوّد)':'Al-Minshawi (mujawwad)','الحصري (مجوّد)':'Al-Husary (mujawwad)',
 'ياسر الدوسري':'Yasser al-Dosari','التلاوات متدفقة من':'Recitations stream from',
-'ولا تُحمَّل داخل التطبيق. التلاوة بتكمّل لوحدها للسورة اللي بعدها. اختر قارئًا آخر من القا':'They are not downloaded inside the app. Recitation continues on its own to the next surah. Choose another reciter from the list',
+'ولا تُحمَّل داخل التطبيق. التلاوة بتكمّل لوحدها للسورة التالية. اختر قارئًا آخر من القا':'They are not downloaded inside the app. Recitation continues on its own to the next surah. Choose another reciter from the list',
 'فهرس السور':'Surah index','+ تكبير':'+ Bigger','− تصغير':'− Smaller','السورة السابقة':'Previous surah','السورة التالية':'Next surah',
 'التفسير: التفسير الميسر — صادر عن مجمع الملك فهد لطباعة المصحف الشريف، عن طريق QuranEnc.com':'Tafsir: al-Tafsir al-Muyassar — King Fahd Complex for the Printing of the Holy Quran, via QuranEnc.com',
 'البحث على نص المصحف كله (6236 آية) بالرسم العثماني من مشروع تنزيل، زي باقي المصحف في أثر.':'Search covers the whole Quran text (6,236 verses) in the Uthmani script from the Tanzil Project, the same text as the rest of the Quran in Athar.',
@@ -260,14 +260,14 @@ Object.assign(D,{
 
 
 Object.assign(D,{
-'الموقع بيتحفظ على جهازك وبس، وبيستخدم كمان في مواقيت الصلاة. لو رفضتي الإذن، اختاري مدينة من الأزرار.':'Your location is saved on your device only and is also used for prayer times. If you decline, pick a city from the buttons.',
+'الموقع يُحفظ على جهازك فقط، ويُستخدم كذلك في مواقيت الصلاة. وإن رفضت الإذن، فاختر مدينة من الأزرار.':'Your location is saved on your device only and is also used for prayer times. If you decline, pick a city from the buttons.',
 'العدّاد أداة للمتابعة فقط، ولا يُحدّد عددًا واجبًا. يُحفظ على جهازك ولا يُرسل لأي مكان، ويبدأ من جديد كل يوم.':'The counter is only a helper; it does not set a required number. It is saved on your device, never sent anywhere, and starts again each day.',
 'عندما يبلغ الوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. وإن فعّلت إشعارات الهاتف، وصل التنبيه كذلك على شاشة الهاتف والتطبيق مغلق.':'When the clock reaches the set time and the app is open, a card with the dhikr or verse appears. If you allow phone notifications, the reminder also reaches your phone screen with the app closed.',
 'يصلك تنبيه «اقتربت صلاة الفجر» ومعه وقت الأذان، قبل كل صلاة بخمس دقائق، محسوبًا على المدينة والطريقة التي اخترتها. وقبل الفجر يخبرك كذلك بأنه آخر وقت السحور (الإمساك). والضغط على التنبيه يفتح صفحة المواقيت.':'You get an “a prayer is approaching” alert with the adhan time, five minutes before each prayer, calculated for the city and method you chose. Before Fajr it also tells you that suhoor time (imsak) is ending. Tapping the reminder opens the prayer times page.',
 'وإذا كان التطبيق مفتوحًا في وقت الصلاة نفسه، عمل الأذان داخله بالتسجيل الذي اخترته من صفحة المواقيت. أما الأذان نفسه فلا يعمل والتطبيق مغلق.':'If the app is open at the prayer time itself, the adhan plays inside the app with the recording you chose on the prayer times page. The adhan does not play while the app is closed.',
 'كتب المكتبة والحكايات والأذكار والقرآن المكتوب كلها داخل التطبيق، وتُحفظ على جهازك أول مرة تفتحها، وبعد ذلك تعمل دون إنترنت.':'The library books, stories, dhikr and the written Quran are all inside the app. They are saved on your device the first time you open them, and then work offline.',
-'ولا تُحمَّل داخل التطبيق. التلاوة بتكمّل لوحدها للسورة اللي بعدها. اختر قارئًا آخر من القائمة.':'They are not downloaded inside the app. Recitation continues on its own to the next surah. Choose another reciter from the list.',
-'الاختبار لنفسك: مفيش نتيجة بتتسجل ولا حد بيشوفها. آخر سورة ونطاق بس هما اللي بيتحفظوا على جهازك.':'This test is for you: no score is recorded and nobody sees it. Only your last surah and range are saved on your device.',
+'ولا تُحمَّل داخل التطبيق. التلاوة بتكمّل لوحدها للسورة التالية. اختر قارئًا آخر من القائمة.':'They are not downloaded inside the app. Recitation continues on its own to the next surah. Choose another reciter from the list.',
+'الاختبار لنفسك: لا تُسجَّل نتيجة ولا يراها أحد. وآخر سورة ونطاق هما فقط ما يُحفظ على جهازك.':'This test is for you: no score is recorded and nobody sees it. Only your last surah and range are saved on your device.',
 'النص: مشروع تنزيلبيانات السور والأجزاء':'Text: Tanzil Project · Surah and juz data',
 'ثبّت أثر':'Install Athar','القاهرة':'Cairo','المصحف':'Quran'
 });

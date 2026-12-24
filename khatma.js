@@ -109,7 +109,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
     <li><span>مكتملين</span><b>${N(c.full)}</b></li>
     <li><span>فاضلين</span><b>${N(c.free)}</b></li>
    </ul>
-   <p class="smallnote">${N(c.reads)} قراءة اتعلّمت خلص لحد دلوقتي.</p>
+   <p class="smallnote">${N(c.reads)} قراءة أُتمّت حتى الآن.</p>
   </article>`;
  }
  function mineCard(){
@@ -129,9 +129,9 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   const code='https://github.com/getyawmi/athar/blob/main/apps-script/Code.gs';
   return `<details class="card khatma-setup">
    <summary>توصيل المجموعة</summary>
-   <p class="smallnote">الختمة المشتركة محتاجة رابط مجموعة. لحد ما يتحفظ هنا، كل اللي بتعمله محفوظ على الجهاز ده بس.</p>
+   <p class="smallnote">الختمة المشتركة تحتاج رابط مجموعة. وإلى أن يُحفظ هنا، فكل ما تفعله محفوظ على هذا الجهاز فقط.</p>
    <ol class="khatma-steps">
-    <li>افتح <a href="https://script.new" target="_blank" rel="noopener noreferrer">script.new</a> بحساب جوجل، وامسح اللي في المحرر.</li>
+    <li>افتح <a href="https://script.new" target="_blank" rel="noopener noreferrer">script.new</a> بحساب جوجل، وامسح ما في المحرر.</li>
     <li>دوس «انسخ كود المجموعة» تحت، والصقه في المحرر.</li>
     <li>من فوق: <b>Deploy</b> ← <b>New deployment</b> ← الترس ← <b>Web app</b>. خلّي <b>Execute as</b> = Me، و<b>Who has access</b> = Anyone، وبعدين Deploy ووافق على الصلاحيات.</li>
     <li>انسخ رابط الـ Web app (بينتهي بـ <code dir="ltr">/exec</code>)، والصقه هنا.</li>
@@ -144,11 +144,11 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
  }
  function grid(){
   const name=myName(), connected=!!api();
-  const banner=connected?'':`<div class="card khatma-note"><b>${icon('info','chev')} وضع الجهاز</b><p>المجموعة لسه مش متوصّلة، فاللي بتعمله هنا مش هيشوفه حد تاني.</p></div>`;
-  if(!name)return narrow(`${subhead('book','الختمة','٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، واللي حجز الجزء هو اللي يفتحه ويقراه.','green')}${banner}
+  const banner=connected?'':`<div class="card khatma-note"><b>${icon('info','chev')} وضع الجهاز</b><p>المجموعة لم تتصل بعد، فما تفعله هنا لن يراه أحد آخر.</p></div>`;
+  if(!name)return narrow(`${subhead('book','الختمة','٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، ومن حجز الجزء فهو الذي يفتحه ويقرؤه.','green')}${banner}
    <article class="card">
     <h2>اسمك إيه؟</h2>
-    <p class="smallnote">أول اسم بس، هو اللي هيظهر جنب الجزء اللي هتاخده.</p>
+    <p class="smallnote">الاسم الأول فقط هو الذي سيظهر بجانب الجزء الذي تأخذه.</p>
     <label class="searchbar" for="khatma-name"><input id="khatma-name" type="text" maxlength="24" autocomplete="given-name" placeholder="مثلًا: سارة" value=""></label>
     <button type="button" class="pill primary" data-k="save-name">يلا نبدأ</button>
    </article>
@@ -157,7 +157,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
     <p class="smallnote">لما تخلّص جزءك أو تخلّص المصحف: أدعية من القرآن والسنة الصحيحة تناسب اللحظة.</p>
    </article>${connected?'':setup()}`);
   const upd=stamp?new Date(stamp).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
-  return narrow(`${subhead('book','الختمة','٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، واللي حجز الجزء هو اللي يفتحه ويقراه.','green')}${banner}
+  return narrow(`${subhead('book','الختمة','٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، ومن حجز الجزء فهو الذي يفتحه ويقرؤه.','green')}${banner}
    ${progress()}
    <article class="card">
     <div class="row khatma-head"><h2>الأجزاء</h2><span class="smallnote">${name?`إنت: ${esc(name)}`:'من غير اسم'}</span></div>
@@ -167,7 +167,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
      ${upd?`<span class="smallnote">آخر تحديث ${upd}</span>`:''}
     </div>
     ${err?`<p class="form-error">${esc(err)}</p>`:''}
-    <p class="smallnote">دوس على أي جزء يفتحلك الجزء نفسه من أول آية لآخر آية. الجزء الواحد بياخد ${N(MAX)} أشخاص، ولما يكمل بيظهر «مكتمل» ومحدش يقدر يحجز فيه تاني.</p>
+    <p class="smallnote">اضغط أي جزء ليُفتح الجزء نفسه من أول آية إلى آخر آية. والجزء الواحد يأخذ ${N(MAX)} أشخاص، وعند اكتماله يظهر «مكتمل» ولا يستطيع أحد الحجز فيه بعد ذلك.</p>
    </article>
    <article class="card">
     <div class="row"><h2>دعاء ختم القرآن</h2>${pill('#khatmdua','افتح الدعاء')}</div>
@@ -200,7 +200,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   const m=meta&&meta[n];
   const head=subhead('book',`الجزء ${N(n)}`,m?`من ${esc(m.sura)} · آية ${N(m.a)} — الجزء لوحده من أوله لآخره.`:'الجزء لوحده من أوله لآخره.');
   const tools=`<div class="row-btns juz-tools">${pill('#khatma',`${icon('right','chev')} كل الأجزاء`)}${n>1?pill(`#khatma/${n-1}`,`${icon('right','chev')} الجزء ${N(n-1)}`,'soft'):''}${n<JUZ?pill(`#khatma/${n+1}`,`الجزء ${N(n+1)} ${icon('arrow','chev')}`,'soft'):''}</div>`;
-  if(!m)return narrow(`${head}<div class="card"><p class="msg">مش قادرين نفتح الجزء ده دلوقتي.</p></div>`);
+  if(!m)return narrow(`${head}<div class="card"><p class="msg">لا يمكن فتح هذا الجزء الآن.</p></div>`);
   const next=meta[n+1]||null;
   let c;
   try{
@@ -273,8 +273,8 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
    }
    const data=await call({op,juz:extra.juz,dev:myDev(),name:op==='claim'?myName():undefined});
    absorb(data);
-   if(data.note==='full')say('الجزء ده كمل، فيه ١٠ قرّاء.');
-   else if(data.note==='notyours')say('الجزء ده مش معاك.');
+   if(data.note==='full')say('اكتمل هذا الجزء، فيه ١٠ قرّاء.');
+   else if(data.note==='notyours')say('هذا الجزء ليس معك.');
   }catch(e){err=e.message||'تعذّر الحفظ'}
   finally{busy=false}
  }
@@ -300,7 +300,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
    const raw=(input?input.value:'').trim();
    let url='';
    try{const u=new URL(raw);if(u.protocol==='https:')url=u.href}catch{}
-   if(!url){say('الرابط مش صحيح. لازم يبدأ بـ https:// وينتهي بـ /exec');return true}
+   if(!url){say('الرابط غير صحيح. يجب أن يبدأ بـ https:// وينتهي بـ /exec');return true}
    st.set(KEY_API,url);
    state=null;err='';
    say('اتوصّلت المجموعة.');
@@ -321,12 +321,12 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   if(k==='refresh'){if(!api()){state=local();paint();return true}sync().then(()=>paint());return true}
   if(k==='juz'){openJuz(juz);return true}
   if(k==='claim'){
-   act('claim',{juz}).then(()=>{repaintBar(juz);say(`الجزء ${N(juz)} بقى معاك.`)});
+   act('claim',{juz}).then(()=>{repaintBar(juz);say(`الجزء ${N(juz)} صار معك.`)});
    return true;
   }
   if(k==='done'){
    const me=membersOf(juz).find(x=>x.d===myDev());
-   if(!me){say('الجزء ده مش معاك.');return true}
+   if(!me){say('هذا الجزء ليس معك.');return true}
    const back=!!me.done;
    act(back?'undo':'done',{juz}).then(()=>{repaintBar(juz);say(back?`رجعنا الجزء ${N(juz)} مفتوح.`:`تمّت قراءة الجزء ${N(juz)}.`)});
    return true;
@@ -335,7 +335,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
    const now=Date.now();
    if(!(relJuz===juz&&now<relUntil)){
     relJuz=juz;relUntil=now+6000;
-    say(`متأكد إنك عايز تسيب الجزء ${N(juz)}؟ اضغط تاني في ٦ ثواني.`);
+    say(`أتريد ترك الجزء ${N(juz)}؟ اضغط مرة أخرى خلال ٦ ثوانٍ.`);
     return true;
    }
    relJuz=0;relUntil=0;

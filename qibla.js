@@ -31,8 +31,8 @@ export function qiblaUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
     <button type="button" class="pill" data-qibla="cairo">القاهرة</button>
     <button type="button" class="pill" data-qibla="makkah">مكة</button>
    </div>
-   <p class="smallnote" id="qibla-state">${heading===null?('البوصلة متوقفة. لو المتصفح مش بيسمح بالحساس، استخدمي الرقم فوق مع بوصلة عادية: خلي الشمال قصادك، ولفّي '+N(Math.round(b))+'° ناحية اليمين.'):'البوصلة شغالة، والسهم بيدور مع الموبايل.'}</p>
-   <p class="smallnote">الموقع بيتحفظ على جهازك وبس، وبيستخدم كمان في مواقيت الصلاة. لو رفضتي الإذن، اختاري مدينة من الأزرار.</p>
+   <p class="smallnote" id="qibla-state">${heading===null?('البوصلة متوقفة. إن كان المتصفح لا يسمح بالحساس، فاستخدم الرقم أعلاه مع بوصلة عادية: اجعل الشمال أمامك، ثم استدر '+N(Math.round(b))+'° إلى اليمين.'):'البوصلة تعمل، والسهم يدور مع الهاتف.'}</p>
+   <p class="smallnote">الموقع يُحفظ على جهازك فقط، ويُستخدم كذلك في مواقيت الصلاة. وإن رفضت الإذن، فاختر مدينة من الأزرار.</p>
   </article>`);
  }
  function paint(){
@@ -58,12 +58,12 @@ export function qiblaUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
    window.addEventListener('deviceorientationabsolute',onOrient,true);
    window.addEventListener('deviceorientation',onOrient,true);
    listening=true;
-   const st=document.getElementById('qibla-state'); if(st)st.textContent='البوصلة شغالة، والسهم بيدور مع الموبايل.';
+   const st=document.getElementById('qibla-state'); if(st)st.textContent='البوصلة تعمل، والسهم يدور مع الهاتف.';
   };
   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
    DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')start();else say('المتصفح رفض إذن البوصلة.')}).catch(()=>say('تعذّر تشغيل البوصلة في هذا المتصفح.'));
   }else start();
-  setTimeout(()=>{if(heading===null)say('المتصفح مش بيبعت حساس الاتجاه. استخدمي الرقم مع بوصلة عادية.')},1500);
+  setTimeout(()=>{if(heading===null)say('المتصفح لا يرسل حساس الاتجاه. استخدم الرقم مع بوصلة عادية.')},1500);
   return true;
  }
  function click(b){

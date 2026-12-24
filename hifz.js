@@ -28,7 +28,7 @@ export function hifzUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getQ
   ${c.s?`<a class="card cat-card" href="#hifz/${c.s}">${swatch('book','gold')}<div><b>كمّل من حيث وقفت</b><small>سورة ${esc(indexNames[c.s-1]||'')}${c.from?` · من آية ${ar(c.from)} لآية ${ar(c.to||indexLen[c.s-1]||'')}`:''}</small></div>${icon('arrow','chev')}</a>`:''}
   <label class="searchbar">${icon('search')}<input id="hifzsearch" type="search" aria-label="ابحث عن سورة بالاسم أو الرقم" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off"></label>
   <div class="suras" id="hifzsuras">${suraList()}</div>
-  <p class="smallnote">الاختبار لنفسك: مفيش نتيجة بتتسجل ولا حد بيشوفها. آخر سورة ونطاق بس هما اللي بيتحفظوا على جهازك.</p>
+  <p class="smallnote">الاختبار لنفسك: لا تُسجَّل نتيجة ولا يراها أحد. وآخر سورة ونطاق هما فقط ما يُحفظ على جهازك.</p>
   <div class="cites">${external('https://tanzil.net/','النص: مشروع تنزيل')}</div>`);
  }
  let indexNames=[], indexLen=[];
@@ -92,7 +92,7 @@ export function hifzUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,getQ
   const rows=[...document.querySelectorAll('.hifz-row')];
   const total=rows.length, shown=rows.filter(r=>revealed.has(key(Number(r.dataset.ayah)))).length;
   el.textContent=shown?`ظهر منها ${ar(shown)} من ${ar(total)} آية`:`${ar(total)} آية مخفية · اضغط على أي آية تكشفها`;
-  if(shown===total&&total>1)say('أتممت السورة كلها. ربنا يثبّت اللي حفظته.');
+  if(shown===total&&total>1)say('أتممت السورة كلها. أسأل الله أن يثبّت ما حفظته.');
  }
  function setRow(row,on){
   const b=row.querySelector('[data-hifz-reveal]');

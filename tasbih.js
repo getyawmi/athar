@@ -24,7 +24,7 @@ export function tasbihUI({icon,subhead,narrow,esc,N,st,say}){
  const count=id=>s.counts[id]||0;
  function page(){
   const a=DHIKR.find(d=>d.id===s.active)||DHIKR[0];
-  return narrow(`${subhead('beads','السبحة','اختر الذكر اللي بتعدّه، وكل ذكر بيحفظ عدّه لوحده على جهازك.','gold')}
+  return narrow(`${subhead('beads','السبحة','اختر الذكر الذي تعده، وكل ذكر يحفظ عدّه وحده على جهازك.','gold')}
   <article class="card tasbih">
    <div class="dhikr-chips" role="group" aria-label="اختر الذكر">
     ${DHIKR.map(d=>`<button type="button" class="chip ${d.id===a.id?'is-active':''}" data-dhikr="${d.id}">${esc(d.text)}</button>`).join('')}
