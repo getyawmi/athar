@@ -586,3 +586,10 @@ details.nm .smallnote{padding:0 16px 14px;margin:0}
 .sl-score b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .sl-score span{font-size:12px;color:var(--muted);font-weight:700}
 html[dir=ltr] .sl-score{direction:ltr}
+
+/* دعاء ختم القرآن */
+.kd-list{display:grid;gap:12px;margin-top:6px}
+.kd-item{border-top:1px solid var(--line);padding-top:10px}
+.kd-item:first-child{border-top:0;padding-top:0}
+.kd-item .quote{font-size:21px;line-height:2.05;margin:2px 0 4px}
+.kd-mean{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:3px}
