@@ -282,6 +282,12 @@ Object.assign(D,{
 'بيظهر والتطبيق مفتوح، وبيوصل كإشعار صامت على شاشة التليفون والتطبيق مقفول. في ساعات الهدوء مفيش أي حاجة بتظهر خالص. والتنبيهات الصوتية (الأذان والدعاء والصلاة على النبي وأذكار الصباح والمساء) زي ما هي مش اتغيرت.':'It appears while the app is open, and arrives as a silent notification on your phone screen with the app closed. During quiet hours nothing appears at all. The audio alerts (adhan, dua, salawat, morning and evening adhkar) are unchanged.'
 });
 
+Object.assign(D,{
+'نزّل تطبيق أندرويد':'Download the Android app','نسخة أندرويد (APK)':'Android version (APK)','صفحة التنزيل':'Download page',
+'أثر مفتوح من النسخة المثبَّتة. صفحة التنزيل فيها آخر نسخة أندرويد لو حبيت تحدّثها.':'Athar is open from the installed version. The download page has the latest Android build if you want to update.',
+'المتصفح بيدعم التثبيت بزرار واحد، وفيه كمان نسخة أندرويد (APK) من صفحة التنزيل.':'This browser supports one-tap install; the Android version (APK) is on the download page too.'
+});
+
 const EN_DAYS={'الأحد':'Sunday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الخميس':'Thursday','الجمعة':'Friday','السبت':'Saturday'};
 const EN_MONTHS={'يناير':'January','فبراير':'February','مارس':'March','أبريل':'April','مايو':'May','يونيو':'June','يوليو':'July','أغسطس':'August','سبتمبر':'September','أكتوبر':'October','نوفمبر':'November','ديسمبر':'December'};
 const HIJRI={'محرم':'Muharram','صفر':'Safar','ربيع':'Rabi I','ربيع الأول':'Rabi I','ربيع الآخر':'Rabi II','جمادى':'Jumada I','جمادى الأولى':'Jumada I','جمادى الآخرة':'Jumada II','رجب':'Rajab','شعبان':'Sha‘ban','رمضان':'Ramadan','شوال':'Shawwal','ذو القعدة':'Dhul-Qa‘dah','ذو الحجة':'Dhul-Hijjah'};
