@@ -32,7 +32,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
  const sadDayCount=k=>{const l=sad.log[k];return Array.isArray(l)?l.filter(id=>SADAQAT.some(x=>x.id===id)).length:0};
  function sadWeek(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=iso(d);const n=sadDayCount(k);out.push(`<div class="sad-day${n?' has':''}"><span>${WEEK[d.getDay()]}</span><b>${N(n)}</b></div>`)}return out.join('')}
  function sadCard(){return `<article class="card" id="sadaqat">
-   <div class="row"><h2>الصدقات</h2><span class="smallnote">النهارده ${N(sadCount())} من ${N(SADAQAT.length)}</span></div>
+   <div class="row"><h2>الصدقات</h2><span class="smallnote">اليوم ${N(sadCount())} من ${N(SADAQAT.length)}</span></div>
    <p class="smallnote">سجِّل ما فعلته اليوم من الصدقات: اضغط على ما فعلته فيُسجَّل على جهازك، وجنب كل نوع دليله.</p>
    <div class="sad-list">${SADAQAT.map(x=>{const on=sadDone(x.id);return `<button type="button" class="sad-item${on?' on':''}" data-sadaqa="${x.id}" aria-pressed="${on}"><span class="sad-tick">${on?icon('check','chev'):''}</span><span class="sad-body"><b>${esc(x.label)}</b><small>«${esc(x.q)}» — ${external(x.url,x.ref)}</small></span></button>`}).join('')}</div>
    <div class="sad-week" aria-label="آخر ٧ أيام">${sadWeek()}</div>
@@ -81,9 +81,9 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
  }
  function page(){
   const t=todayIso(), today=s.log[t]||'none';
-  return narrow(`${subhead('star','الصيام','سجلّك الشخصي: صمتِ النهارده ولا لأ، وعدد الأيام، واللي عليك من قضاء.','gold')}
+  return narrow(`${subhead('star','الصيام','سجلّك الشخصي: صمتِ اليوم ولا لأ، وعدد الأيام، واللي عليك من قضاء.','gold')}
   <article class="card fast-today">
-   <small>النهارده · ${new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}</small>
+   <small>اليوم · ${new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date())}</small>
    <div class="row-btns fast-btns">
     <button type="button" class="pill ${today==='fasted'?'primary':''}" data-fast="fasted" aria-pressed="${today==='fasted'}">صمت</button>
     <button type="button" class="pill ${today==='broke'?'primary':''}" data-fast="broke" aria-pressed="${today==='broke'}">أفطرت</button>
@@ -101,7 +101,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
    <div class="cal-week">${WEEK.map(w=>`<span>${w}</span>`).join('')}</div>
    <div class="cal-grid">${grid()}</div>
    <p class="smallnote">اضغطي على أي يوم لتغيير علامته: مرة صمت، ومرة أفطرت، ومرة مسح. الأيام اللي جاية مش بتتعلّم.</p>
-   <div class="cal-legend"><span><i class="cal-dot fasted"></i> صمت</span><span><i class="cal-dot broke"></i> أفطرت</span><span><i class="cal-dot is-today"></i> النهارده</span></div>
+   <div class="cal-legend"><span><i class="cal-dot fasted"></i> صمت</span><span><i class="cal-dot broke"></i> أفطرت</span><span><i class="cal-dot is-today"></i> اليوم</span></div>
   </article>
   <article class="card">
    <h2>الحساب</h2>
@@ -130,7 +130,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
    const list=new Set(sadList());
    if(list.has(id))list.delete(id);else list.add(id);
    if(list.size)sad.log[t]=[...list];else delete sad.log[t];
-   sadSave();refresh();say(list.has(id)?'اتسجّلت الصدقة النهارده.':'اتشالت من النهارده.');return true;
+   sadSave();refresh();say(list.has(id)?'اتسجّلت الصدقة اليوم.':'اتشالت من اليوم.');return true;
   }
   if(b.dataset.owed!==undefined){
    if(b.dataset.owed==='0')s.owed=0; else s.owed=Math.max(0,s.owed+Number(b.dataset.owed));

@@ -90,7 +90,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   async function bodyFor(r){
     if(r.kind==='iftar'){
       const mg=prayerToday(new Date()).times.maghrib;
-      return `<p class="smallnote">${mg?`المغرب النهارده ${esc(clockLabel(mg))} بتوقيت جهازك.`:'راجع مواقيت الصلاة في صفحة المواقيت.'}</p>
+      return `<p class="smallnote">${mg?`المغرب اليوم ${esc(clockLabel(mg))} بتوقيت جهازك.`:'راجع مواقيت الصلاة في صفحة المواقيت.'}</p>
       <p class="quote">${esc(IFTAR_DUA)}</p>
       <div class="cites"><a href="https://sunnah.com/abudawud:2357" target="_blank" rel="noopener noreferrer">سنن أبي داود ٢٣٥٧، حسّنه الألباني</a><a href="#prayer" data-reminder-close>المواقيت</a></div>
       <p class="smallnote">الدعاء ده بيتقال بعد الفطر. والدعاء المشهور «اللهم لك صمت وعلى رزقك أفطرت» ضعّفه الألباني (أبو داود ٢٣٥٨) فسبناه.</p>`;
@@ -104,7 +104,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
       return item?`<p class="smallnote">${esc(item.title)}</p><p class="quote">${esc(item.text)}</p>${sources(item)}`:'';
     }
     if(r.kind==='salawat'){
-      return `<label class="reminder-check"><input type="checkbox" data-reminder-salawat ${salawatDone()?'checked':''}> <span>أيوه، صلّيت النهارده</span></label><p class="smallnote">علامة شخصية على جهازك، وبتتجدّد كل يوم.</p>`;
+      return `<label class="reminder-check"><input type="checkbox" data-reminder-salawat ${salawatDone()?'checked':''}> <span>أيوه، صلّيت اليوم</span></label><p class="smallnote">علامة شخصية على جهازك، وبتتجدّد كل يوم.</p>`;
     }
     if(r.kind==='verse'){
       try{

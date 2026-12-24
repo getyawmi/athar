@@ -23,15 +23,15 @@ export function salahUI({icon,subhead,narrow,esc,N,st,say,isEN}){
   src:'Sources: Sahih al-Bukhari 46 and 528.'
  };
  const AR={
-  title:'الصلوات الخمس',desc:'علامة لكل صلاة، يوم بيوم. وبتتحفظ على جهازك بس.',
-  today:'النهارده',of:'من',done:'صلّيتها',tap:'دوسي على الصلاة لما تصلّيها.',
-  week:'آخر سبعة أيام',weekHint:'الرقم تحت كل يوم هو عدد الصلوات اللي علّمتيها من الخمسة.',
+  title:'الصلوات الخمس',desc:'علامة لكل صلاة، يومًا بيوم. وتُحفظ على جهازك فقط.',
+  today:'اليوم',of:'من',done:'صلّيتها',tap:'سجّل الصلاة عند أدائها.',
+  week:'آخر سبعة أيام',weekHint:'الرقم تحت كل يوم هو عدد الصلوات المسجّلة من الخمس.',
   virtue:'فضلها',
-  h1:'خمس صلوات في اليوم والليلة، مفيش غيرهم إلا اللي تتطوّعي بيه.',
-  h2:'الصلوات الخمس زي نهر على بابك بتغتسلي فيه خمس مرات في اليوم: مفيش حاجة من الدرن بتفضل.',
-  note:'ده سجلّ شخصي للمتابعة، مش حكم شرعي. ولو فاتتك صلاة، الرجوع إنك تصلّيها وتستغفري، وتفاصيل القضاء بتختلف بين أهل العلم فاسألي حد منهم عن حالتك.',
+  h1:'خمس صلوات في اليوم والليلة، لا فرض غيرها، وما زاد فهو تطوّع.',
+  h2:'الصلوات الخمس كالنهر على بابك تغتسل فيه خمس مرات في اليوم: لا يبقى من الدرن شيء.',
+  note:'هذا سجلّ شخصي للمتابعة، وليس حكمًا شرعيًا. وإن فاتتك صلاة فالرجوع إلى أدائها والاستغفار، وتفاصيل القضاء تختلف بين أهل العلم فاسأل أحدهم عن حالتك.',
   saved:'السجل محفوظ على جهازك.',
-  cleared:'اتمسحت علامات النهارده.',
+  cleared:'مُسحت علامات اليوم.',
   src:'المصادر: صحيح البخاري ٤٦ و٥٢٨.'
  };
  const T=()=>isEN()?EN:AR;
@@ -52,7 +52,7 @@ export function salahUI({icon,subhead,narrow,esc,N,st,say,isEN}){
    <p class="smallnote">${t.tap}</p>
    <div class="sl-grid">${PRAYERS.map(p=>{const on=has(day,p.id);return `<button type="button" class="sl-cell${on?' on':''}" data-sl="${p.id}" aria-pressed="${on}"><span class="sl-tick">${on?icon('check','chev'):''}</span><b>${esc(isEN()?p.en:p.ar)}</b></button>`}).join('')}</div>
    <div class="sl-bar"><i id="sl-fill" style="width:${n*20}%"></i></div>
-   <div class="row-btns"><button type="button" class="pill" data-sl-clear>${isEN()?'Clear today':'مسح النهارده'}</button></div>
+   <div class="row-btns"><button type="button" class="pill" data-sl-clear>${isEN()?'Clear today':'مسح اليوم'}</button></div>
   </article>
   <article class="card">
    <div class="row"><h2>${t.week}</h2></div>

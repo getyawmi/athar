@@ -17,7 +17,7 @@ function nextFor(m,d){
 }
 const OCC=[
  {id:'ashura',m:1,d:10,ar:'عاشوراء',en:'Ashura',arDate:'١٠ محرم',enDate:'10 Muharram',
-  arV:'صيام يوم عاشوراء بيكفّر سنة اللي فاتت، والنهارده اللي نجّى الله فيه موسى عليه السلام.',enV:'Fasting Ashura wipes out the previous year, and it is the day Allah saved Musa.',
+  arV:'صيام يوم عاشوراء يكفّر سنة مضت، وهو اليوم الذي نجّى الله فيه موسى عليه السلام.',enV:'Fasting Ashura wipes out the previous year, and it is the day Allah saved Musa.',
   arR:'مسلم ١١٦٢ · البخاري ٢٠٠٤',enR:'Muslim 1162 · Al-Bukhari 2004'},
  {id:'arafah',m:12,d:9,ar:'يوم عرفة',en:'The day of Arafah',arDate:'٩ ذو الحجة',enDate:'9 Dhul-Hijjah',
   arV:'صيام يوم عرفة لغير الحاج بيكفّر سنتين: سنة ماضية وسنة جاية.',enV:'Fasting Arafah, for one not on Hajj, wipes out two years: the past and the coming.',
@@ -26,13 +26,13 @@ const OCC=[
   arV:'يوم النحر، فيه صلاة العيد والأضحية، والله أمر نبيه بالصلاة والنحر.',enV:'The day of sacrifice: the Eid prayer and the udhiyah, and Allah commanded His Prophet to pray and sacrifice.',
   arR:'الكوثر ٢',enR:'Al-Kawthar 2'},
  {id:'ten',m:12,d:1,ar:'عشر ذي الحجة',en:'The first ten of Dhul-Hijjah',arDate:'١–١٠ ذو الحجة',enDate:'1-10 Dhul-Hijjah',
-  arV:'ما فيش أيام العمل الصالح فيها أحبّ إلى الله من العشر دي.',enV:'No days are dearer to Allah for good deeds than these ten.',
+  arV:'ما من أيام أحبّ إلى الله فيها العمل الصالح من هذه العشر.',enV:'No days are dearer to Allah for good deeds than these ten.',
   arR:'البخاري ٩٦٩',enR:'Al-Bukhari 969'},
  {id:'newyear',m:1,d:1,ar:'أول السنة الهجرية',en:'The Hijri new year',arDate:'١ محرم',enDate:'1 Muharram',
-  arV:'مفيش دليل على تخصيص أول محرم بعبادة معيّنة، وأفضل الصيام بعد رمضان شهر الله المحرم.',enV:'There is no evidence for a special act of worship on 1 Muharram; the best fasting after Ramadan is in the month of Allah, Muharram.',
+  arV:'لا دليل على تخصيص أول محرم بعبادة معيّنة، وأفضل الصيام بعد رمضان شهر الله المحرم.',enV:'There is no evidence for a special act of worship on 1 Muharram; the best fasting after Ramadan is in the month of Allah, Muharram.',
   arR:'مسلم ١١٦٣',enR:'Muslim 1163'},
  {id:'qadr',m:9,d:27,ar:'ليلة القدر (أرجى الليالي)',en:'Laylat al-Qadr (the most hoped-for night)',arDate:'٢٧ رمضان',enDate:'27 Ramadan',
-  arV:'ليلة القدر في العشر الأواخر من رمضان، وأرجى لياليها الليالي الوترية. والليلة دي مش مؤكدة إنها ٢٧، دي اللي بنرجّحها ونطلبها كلها.',enV:'Laylat al-Qadr is in the last ten nights of Ramadan, most hoped for on the odd nights. It is not certain to be the 27th; that is the night most often hoped for, and we seek all ten.',
+  arV:'ليلة القدر في العشر الأواخر من رمضان، وأرجى لياليها الوترية. وليست مؤكدة في السابعة والعشرين، بل هي أرجى الليالي، ونطلبها في العشر كلها.',enV:'Laylat al-Qadr is in the last ten nights of Ramadan, most hoped for on the odd nights. It is not certain to be the 27th; that is the night most often hoped for, and we seek all ten.',
   arR:'البخاري ٢٠١٧',enR:'Al-Bukhari 2017'}
 ];
 const HARAM=[
@@ -49,11 +49,11 @@ export function hijriUI({icon,subhead,narrow,esc,N,isEN}){
   quran:'“The number of months with Allah is twelve… so do not wrong yourselves in them.” (At-Tawbah 36)'
  };
  const AR={
-  title:'المناسبات الهجرية',desc:'مناسبات السنة الهجرية، وفاضل كام يوم عليها، وفضل كل واحدة من القرآن والسنة الصحيحة.',
-  note:'التواريخ محسوبة بتقويم أم القرى من المتصفح نفسه. والتاريخ الفعلي بيختلف بحسب رؤية الهلال في كل بلد، فيوم فوق أو تحت حاجة طبيعية.',
-  today:'النهارده',days:n=>n===0?'النهارده':n===1?'بكرة':`باقي ${N(n)} يوم`,
-  haram:'الأشهر الحرم',haramNote:'ربنا حرّم أربعة شهور: ذو القعدة وذو الحجة ومحرم ورجب. والظلم فيهم أشد، والصيام والعمل الصالح فيهم مطلوب.',
-  haramNow:'إحنا في',haramNot:'إحنا مش في شهر حرام دلوقتي. اللي جاي',
+  title:'المناسبات الهجرية',desc:'مناسبات السنة الهجرية، وكم بقي لكل منها، وفضلها من القرآن والسنة الصحيحة.',
+  note:'التواريخ محسوبة بتقويم أم القرى من المتصفح نفسه. والتاريخ الفعلي يختلف بحسب رؤية الهلال في كل بلد، فيوم فوق أو تحت أمر طبيعي.',
+  today:'اليوم',days:n=>n===0?'اليوم':n===1?'غدًا':`باقي ${N(n)} يوم`,
+  haram:'الأشهر الحرم',haramNote:'حرّم الله أربعة أشهر: ذو القعدة وذو الحجة ومحرم ورجب. والظلم فيها أشد، والصيام والعمل الصالح فيها مطلوب.',
+  haramNow:'نحن في',haramNot:'لسنا في شهر حرام الآن. القادم',
   quran:'«إِنَّ عِدَّةَ الشُّهُورِ عِندَ اللَّهِ اثْنَا عَشَرَ شَهْرًا... فَلَا تَظْلِمُوا فِيهِنَّ أَنفُسَكُمْ» (التوبة ٣٦)'
  };
  const T=()=>isEN()?EN:AR;

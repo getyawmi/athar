@@ -5,12 +5,12 @@ const SURAH=["بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّ�
 const SURAH_EN=["Indeed, We sent it [i.e., the Qur’ān] down during the Night of Decree.", "And what can make you know what is the Night of Decree?", "The Night of Decree is better than a thousand months.", "The angels and the Spirit [i.e., Gabriel] descend therein by permission of their Lord for every matter.[1955]", "Peace it is[1956] until the emergence of dawn."];
 const PLAN=[
  {id:'quran',ar:'ورد قرآن كل يوم',en:'A portion of Quran every day',arD:'ولو صفحة واحدة، من غير انقطاع.',enD:'Even one page, without a break.'},
- {id:'qiyam',ar:'قيام الليل ولو ركعتين',en:'Night prayer, even two rak‘ahs',arD:'مهما كنت تعبان، ركعتين خفيفتين.',enD:'However tired you are, two light rak‘ahs.'},
+ {id:'qiyam',ar:'قيام الليل ولو ركعتين',en:'Night prayer, even two rak‘ahs',arD:'مهما بلغ التعب، ركعتان خفيفتان.',enD:'However tired you are, two light rak‘ahs.'},
  {id:'dua',ar:'دعاء العفو كل ليلة',en:'The forgiveness dua each night',arD:'«اللهم إنك عفو تحب العفو فاعف عني».',enD:'“Allahumma innaka ‘afuwwun tuhibbul-‘afwa fa‘fu ‘anni.”'},
  {id:'sadaqa',ar:'صدقة كل ليلة',en:'A charity each night',arD:'ولو جنيه، والأفضل تسرّها.',enD:'Even a pound, and better to keep it private.'},
  {id:'imam',ar:'تصلي مع الإمام لحد ما يخلص',en:'Pray with the imam until he finishes',arD:'التراويح أو التهجد، في المسجد أو على النت.',enD:'Taraweeh or tahajjud, in the mosque or online.'},
- {id:'itikaf',ar:'اعتكاف لو تقدر',en:'I‘tikaf if you can',arD:'ولو ساعة في المسجد بنية الاعتكاف.',enD:'Even an hour in the mosque with the intention.'},
- {id:'plan27',ar:'تجهيز ليلة ٢٧ من بدري',en:'Prepare for the 27th ahead of time',arD:'نظّمي يومك عشان تكون فاضي بالليل.',enD:'Clear your day so the night is free.'}
+ {id:'itikaf',ar:'اعتكاف إن أمكن',en:'I‘tikaf if you can',arD:'أو ساعة في المسجد بنية الاعتكاف.',enD:'Even an hour in the mosque with the intention.'},
+ {id:'plan27',ar:'تجهيز ليلة ٢٧ من بدري',en:'Prepare for the 27th ahead of time',arD:'رتّب يومك حتى يفرغ ليلك للعبادة.',enD:'Clear your day so the night is free.'}
 ];
 export function qadrUI({icon,subhead,narrow,esc,N,st,say,isEN}){
  const EN={
@@ -33,19 +33,19 @@ export function qadrUI({icon,subhead,narrow,esc,N,st,say,isEN}){
  };
  const AR={
   title:'ليلة القدر',desc:'خير من ألف شهر: علاماتها من الصحيح، ودعاؤها، وخطة عملية للعشر الأواخر.',
-  virtue:'فضلها',virtueNote:'السورة كاملة، بالنص القرآني اللي في الموقع.',
+  virtue:'فضلها',virtueNote:'السورة كاملة، بالنص القرآني المكتوب في التطبيق.',
   when:'متى نلتمسها',when1:'تحرَّوها في الوتر من العشر الأواخر من رمضان.',
-  when2:'الصحابة اتُروا بها في السبع الأواخر، فمن كان متحرّيها فليتحرّها فيها.',
+  when2:'رأى الصحابة ليلة القدر في السبع الأواخر، فمن كان متحرّيها فليتحرّها فيها.',
   when3:'من قامها إيمانًا واحتسابًا غُفر له ما تقدّم من ذنبه.',
-  nights:'الليالي العشر',nightsHint:'دوسي على الليلة لما تقومي فيها.',
+  nights:'الليالي العشر',nightsHint:'سجّل الليلة عند قيامك فيها.',
   odd:'وتر',even:'شفع',nightLabel:'ليلة',
-  signs:'علاماتها',signs1:'من العلامات اللي قالها النبي ﷺ: إن الشمس تطلع صبيحة يومها بيضاء لا شعاع لها.',
-  signs2:'والعلامات مش شرط، واللي ما شافتهاش ما تقلقش. إحنا ذكرنا اللي في الصحيحين بس، والعلامات المشهورة التانية فيها كلام عند أهل العلم فسبناها.',
-  dua:'دعاؤها',duaIntro:'عائشة سألت النبي ﷺ: لو عرفت أي ليلة هي، أقول فيها إيه؟ فعلّمها الدعاء ده.',
+  signs:'علاماتها',signs1:'من العلامات التي ذكرها النبي ﷺ: أن الشمس تطلع صبيحة يومها بيضاء لا شعاع لها.',
+  signs2:'والعلامات ليست شرطًا، ومن لم يرها فلا يقلق. ذكرنا ما ثبت في الصحيحين فقط، والعلامات المشهورة الأخرى فيها كلام عند أهل العلم فتركناها.',
+  dua:'دعاؤها',duaIntro:'سألت عائشة النبي ﷺ: لو عرفت أي ليلة هي، ماذا أقول فيها؟ فعلّمها هذا الدعاء.',
   duaNote:'سنن ابن ماجه ٣٨٥٠، صحّحه الألباني ودار السلام. وفي الترمذي ٣٥١٣ بزيادة «كريم»: «عفوٌّ كريم»، وحسّنه الترمذي وصحّحه الألباني.',
-  plan:'خطة العشر الأواخر',planHint:'الخطة دي ترتيب عملي مش عبادة في حد ذاتها. وأدلة قيام الليلة والدعاء والاعتكاف في الكروت اللي فوق.',
+  plan:'خطة العشر الأواخر',planHint:'هذه الخطة ترتيب عملي وليست عبادة في ذاتها. وأدلة قيام الليلة والدعاء والاعتكاف في البطاقات أعلاه.',
   progress:n=>`${N(n)} من ${N(PLAN.length)}`,
-  done:'الخطة بتتحفظ على جهازك.',
+  done:'تُحفظ الخطة على جهازك.',
   itikafRef:'كان رسول الله ﷺ يعتكف العشر الأواخر من رمضان.',
   src:'المصادر: صحيح البخاري، صحيح مسلم، سنن ابن ماجه، جامع الترمذي.'
  };
@@ -81,7 +81,7 @@ export function qadrUI({icon,subhead,narrow,esc,N,st,say,isEN}){
    <p class="quote">${SURAH.map(v=>`«${esc(v)}»`).join(' ')}</p>
    ${en?`<div class="lq-trans">${SURAH_EN.map(v=>`<p>${esc(v)}</p>`).join('')}</div>`:''}
    <p class="rule-ref">${link('https://quran.com/97',en?'Surah al-Qadr 97':'سورة القدر ٩٧')}</p>
-   <p class="smallnote">${en?'Translation of the meaning: Noor International Center (QuranEnc).':'السورة كاملة، بالنص القرآني اللي في الموقع.'}</p>
+   <p class="smallnote">${en?'Translation of the meaning: Noor International Center (QuranEnc).':'السورة كاملة، بالنص القرآني المكتوب في التطبيق.'}</p>
   </article>
   <article class="card zk-evid">
    <h2>${t.when}</h2>

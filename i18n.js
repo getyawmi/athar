@@ -182,12 +182,12 @@ const D={
 // الصيام
 'صمت':'Fasted','أفطرت':'Broke the fast','تم تسجيل صيام اليوم.':'Today’s fast is recorded.','تم تسجيل الفطر اليوم.':'Today as not fasted is recorded.',
 'تم مسح علامة اليوم.':'Today’s mark cleared.','ما ينفعش تعلّمي يوم لسه ما جاش.':'You cannot mark a day that has not come yet.',
-'صفحة اليوم':'Today','سجلّك الشخصي: صمتِ النهارده ولا لأ، وعدد الأيام، واللي عليك من قضاء.':'Your log: whether you fasted today, the number of days, and what you owe in make-up fasts.',
+'صفحة اليوم':'Today','سجلّك الشخصي: صمتِ اليوم ولا لأ، وعدد الأيام، واللي عليك من قضاء.':'Your log: whether you fasted today, the number of days, and what you owe in make-up fasts.',
 'الصدق في الصيام':'Truthfulness while fasting','بركة السحور':'The blessing of suhoor','تعجيل الإفطار':'Breaking the fast early',
 'عند الإفطار':'At iftar','+ يوم قضاء':'+ make-up day','− يوم':'− day',
 // عام
 'مفيش نتايج':'No results','تعذّر الاتصال':'Connection failed','جارٍ التنزيل…':'Downloading…',
-'مفيش ملاحظات':'No notes','اتسجّلت الصدقة النهارده.':'Today’s charity is recorded.','اتشالت من النهارده.':'Removed from today.',
+'مفيش ملاحظات':'No notes','اتسجّلت الصدقة اليوم.':'Today’s charity is recorded.','اتشالت من اليوم.':'Removed from today.',
 'أضف':'Add','بحث':'Search','عرض':'View','المزيد من':'More from'
 };
 
