@@ -171,7 +171,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
     const s=loadSettings(st);
     const tz=-now.getTimezoneOffset()/60;
     let times={};
-    try{times=computeTimes(now,{lat:s.lat,lng:s.lng,tz,method:s.method}).times}catch{}
+    try{times=computeTimes(now,{lat:s.lat,lng:s.lng,tz,method:s.method,offsets:s.offsets||{}}).times}catch{}
     prayerCache={key,times};
     return prayerCache;
   }

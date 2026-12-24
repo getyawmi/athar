@@ -420,3 +420,8 @@ body.reminder-open{overflow:hidden}
 .city-pick{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:46px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:0 13px;text-align:right}
 .city-pick b{font-size:14px;font-weight:800}
 .city-pick small{font-size:11px;color:var(--muted);direction:ltr}
+.adv{margin:10px 0 4px;border:1px solid var(--line);border-radius:13px;padding:10px 12px;background:var(--light)}
+.adv summary{cursor:pointer;font-size:13px;font-weight:800;min-height:32px;display:flex;align-items:center}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:8px}
+.adv-grid .field span{font-size:12px}
+.adv-grid input{min-height:44px;text-align:center;direction:ltr}

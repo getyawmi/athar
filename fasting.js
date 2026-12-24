@@ -12,15 +12,15 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
  const save=()=>st.set(KEY,s);
  const SADAQAT=[
   {id:'money',label:'صدقة بالمال',q:'الَّذِينَ يُنفِقُونَ أَمْوَالَهُم بِاللَّيْلِ وَالنَّهَارِ سِرًّا وَعَلَانِيَةً',ref:'البقرة ٢٧٤',url:'https://quran.com/2/274'},
-  {id:'food',label:'أطعمت حد',q:'وَيُطْعِمُونَ الطَّعَامَ عَلَىٰ حُبِّهِ مِسْكِينًا وَيَتِيمًا وَأَسِيرًا',ref:'الإنسان ٨',url:'https://quran.com/76/8'},
-  {id:'water',label:'سقيت حد ميه',q:'وإفراغك من دلوك في دلو أخيك لك صدقة',ref:'الترمذي ١٩٥٦، حسن',url:'https://sunnah.com/tirmidhi:1956'},
-  {id:'smile',label:'ابتسمت في وش أخوك',q:'تبسُّمك في وجه أخيك لك صدقة',ref:'الترمذي ١٩٥٦، حسن',url:'https://sunnah.com/tirmidhi:1956'},
-  {id:'harm',label:'شلت أذى عن الطريق',q:'ويُميط الأذى عن الطريق صدقة',ref:'البخاري ٢٩٨٩، ومسلم ١٩١٤',url:'https://sunnah.com/bukhari:2989'},
+  {id:'food',label:'إطعام الطعام',q:'وَيُطْعِمُونَ الطَّعَامَ عَلَىٰ حُبِّهِ مِسْكِينًا وَيَتِيمًا وَأَسِيرًا',ref:'الإنسان ٨',url:'https://quran.com/76/8'},
+  {id:'water',label:'سقاية الماء',q:'وإفراغك من دلوك في دلو أخيك لك صدقة',ref:'الترمذي ١٩٥٦، حسن',url:'https://sunnah.com/tirmidhi:1956'},
+  {id:'smile',label:'التبسّم في وجه أخيك',q:'تبسُّمك في وجه أخيك لك صدقة',ref:'الترمذي ١٩٥٦، حسن',url:'https://sunnah.com/tirmidhi:1956'},
+  {id:'harm',label:'إماطة الأذى عن الطريق',q:'ويُميط الأذى عن الطريق صدقة',ref:'البخاري ٢٩٨٩، ومسلم ١٩١٤',url:'https://sunnah.com/bukhari:2989'},
   {id:'word',label:'كلمة طيبة',q:'والكلمة الطيبة صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
-  {id:'fair',label:'عدلت بين اتنين',q:'يعدل بين الاثنين صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
-  {id:'help',label:'عاونت حد في حاجته',q:'ويعين الرجل على دابته فيحمل عليها أو يرفع عليها متاعه صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
-  {id:'silence',label:'سكتّ عن كلام وحش',q:'كلُّ معروفٍ صدقة',ref:'البخاري ٦٠٢١',url:'https://sunnah.com/bukhari:6021'},
-  {id:'dhikr',label:'سبّحت وحمدت',q:'كل تسبيحة صدقة، كل تحميدة صدقة، وكل تهليلة صدقة، وكل تكبيرة صدقة',ref:'مسلم ٧٢٠',url:'https://sunnah.com/muslim:720'}
+  {id:'fair',label:'العدل بين اثنين',q:'يعدل بين الاثنين صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
+  {id:'help',label:'إعانة المسلم في حاجته',q:'ويعين الرجل على دابته فيحمل عليها أو يرفع عليها متاعه صدقة',ref:'البخاري ٢٩٨٩',url:'https://sunnah.com/bukhari:2989'},
+  {id:'silence',label:'كل معروف صدقة',q:'كلُّ معروفٍ صدقة',ref:'البخاري ٦٠٢١',url:'https://sunnah.com/bukhari:6021'},
+  {id:'dhikr',label:'التسبيح والتحميد والتهليل والتكبير',q:'كل تسبيحة صدقة، كل تحميدة صدقة، وكل تهليلة صدقة، وكل تكبيرة صدقة',ref:'مسلم ٧٢٠',url:'https://sunnah.com/muslim:720'}
  ];
  function loadSad(){const raw=st.get(SKEY,null)||{};const log=raw&&typeof raw.log==='object'&&raw.log?raw.log:{};return {log}}
  let sad=loadSad();
@@ -32,10 +32,10 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
  function sadWeek(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=iso(d);const n=sadDayCount(k);out.push(`<div class="sad-day${n?' has':''}"><span>${WEEK[d.getDay()]}</span><b>${N(n)}</b></div>`)}return out.join('')}
  function sadCard(){return `<article class="card" id="sadaqat">
    <div class="row"><h2>الصدقات</h2><span class="smallnote">النهارده ${N(sadCount())} من ${N(SADAQAT.length)}</span></div>
-   <p class="smallnote">عملت إيه النهارده من الصدقات؟ دوسي على اللي عملتيه، وبيتسجّل على الجهاز. وجنب كل نوع دليله.</p>
+   <p class="smallnote">سجِّل ما فعلته اليوم من الصدقات: اضغط على ما فعلته فيُسجَّل على جهازك، وجنب كل نوع دليله.</p>
    <div class="sad-list">${SADAQAT.map(x=>{const on=sadDone(x.id);return `<button type="button" class="sad-item${on?' on':''}" data-sadaqa="${x.id}" aria-pressed="${on}"><span class="sad-tick">${on?icon('check','chev'):''}</span><span class="sad-body"><b>${esc(x.label)}</b><small>«${esc(x.q)}» — ${external(x.url,x.ref)}</small></span></button>`}).join('')}</div>
    <div class="sad-week" aria-label="آخر ٧ أيام">${sadWeek()}</div>
-   <p class="smallnote">آخر ٧ أيام، ورقم كل يوم هو عدد الصدقات المسجّلة فيه. الأنواع اللي فوق كلها ثابتة بدليل من القرآن أو حديث صحيح.</p>
+   <p class="smallnote">آخر سبعة أيام، والرقم عند كل يوم هو عدد الصدقات المسجَّلة فيه. والأنواع المذكورة أعلاه ثابتة بدليل من القرآن أو حديث صحيح.</p>
   </article>`}
 
  const fasted=()=>Object.values(s.log).filter(v=>v==='fasted').length;

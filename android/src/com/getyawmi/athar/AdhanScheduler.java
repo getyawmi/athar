@@ -53,6 +53,8 @@ public final class AdhanScheduler {
             if (o.has("adhan")) e.putString("adhan", normalizeAdhan(o.optString("adhan", "cc0")));
             JSONObject rem = o.optJSONObject("reminders");
             if (rem != null) e.putString("reminders", rem.toString());
+            JSONObject off = o.optJSONObject("offsets");
+            if (off != null) e.putString("offsets", off.toString());
             e.putLong("synced_at", System.currentTimeMillis());
             e.apply();
         } catch (Exception ignored) { }
@@ -129,6 +131,16 @@ public final class AdhanScheduler {
             for (int k = 0; k < 40; k++) cancel(c, d * 100 + k);
         }
 
+        int[] offMin = new int[5];
+        try {
+            String rawOff = p.getString("offsets", "");
+            if (rawOff != null && rawOff.length() > 0) {
+                JSONObject jo = new JSONObject(rawOff);
+                String[] okeys = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
+                for (int i = 0; i < 5; i++) offMin[i] = Math.max(-60, Math.min(60, jo.optInt(okeys[i], 0)));
+            }
+        } catch (Exception ignored) { }
+
         long now = System.currentTimeMillis();
         Calendar base = Calendar.getInstance();
         base.set(Calendar.HOUR_OF_DAY, 0);
@@ -145,7 +157,7 @@ public final class AdhanScheduler {
                     day.get(Calendar.DAY_OF_MONTH), lat, lng, tz, method);
             for (int i = 0; i < h.length; i++) {
                 if (Double.isNaN(h[i])) continue;
-                long at = midnight + Math.round(h[i] * 3600000.0);
+                long at = midnight + Math.round(h[i] * 3600000.0) + offMin[i] * 60000L;
                 if (at > now) set(c, am, exact, d * 100 + i, at, AlarmReceiver.KIND_ADHAN, i, adhan, "");
                 long warn = at - WARN_MINUTES * 60L * 1000L;
                 if (warn > now) set(c, am, exact, d * 100 + 10 + i, warn, AlarmReceiver.KIND_WARN, i, adhan, "");

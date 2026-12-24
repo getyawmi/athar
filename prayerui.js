@@ -13,9 +13,9 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
  const SALAWAT_ADHAN='اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ';
  function today(){
   const now=new Date();
-  const t=computeTimes(now,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});
+  const t=computeTimes(now,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method,offsets:settings.offsets||{}});
   const tomorrow=new Date(now.getTime()+86400000);
-  const t2=computeTimes(tomorrow,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});
+  const t2=computeTimes(tomorrow,{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method,offsets:settings.offsets||{}});
   return {now,t:t2?t.times:t.times,next:nextPrayer(now,t.times),tomorrowTimes:t2.times};
  }
  function label(key){return (PRAYERS.find(p=>p[0]===key)||['',''])[1]}
@@ -50,7 +50,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   const miss=missingNames(t);
   const M=METHODS.find(m=>m.id===settings.method)||METHODS[0];
   let at=next.at,key=next.key,tomorrow=false;
-  if(!at){const tm=computeTimes(new Date(Date.now()+86400000),{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method});at=tm.times[key];tomorrow=true}
+  if(!at){const tm=computeTimes(new Date(Date.now()+86400000),{lat:settings.lat,lng:settings.lng,tz:tzOffset(),method:settings.method,offsets:settings.offsets||{}});at=tm.times[key];tomorrow=true}
   return narrow(`${subhead('moon','مواقيت الصلاة','محسوبة فلكيًا على جهازك بحسب موقعك، ومعها الطريقة والمكان حتى تراجعها.','blue')}
   <article class="card next-prayer">
    <div><small>الصلاة القادمة</small><b>${label(key)}</b><span class="next-time">${at?fmt(at)+(tomorrow?' · غدًا':''):(miss.length?miss.join(' و')+' '+(miss.length>1?'مالهمش':'مالهوش')+' علامة في الفترة دي':'—')}</span></div>
@@ -69,6 +69,10 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    </label>
    <p class="smallnote">${esc(M.note)} زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'والعشاء بعد المغرب ٩٠ دقيقة':'وزاوية العشاء '+M.isha+'°'}.</p>
    ${t.highLat?`<p class="smallnote hl-attr">${esc(HL_LABEL[t.highLat]||'تقدير لخطوط العرض العالية')}.</p>`:(miss.length?highLatNote(miss):'')}
+   <details class="adv"><summary>إعدادات متقدمة</summary>
+    <p class="smallnote">تعديل يدوي بالدقايق لكل صلاة: رقم بالسالب بيقدّم الوقت، وبالموجب بيأخّره. التعديل بيتحفظ على جهازك، ومسؤوليته عليك، والأرقام دي مش ناتجة عن طريقة حساب معتمدة.</p>
+    <div class="adv-grid">${['fajr','dhuhr','asr','maghrib','isha'].map(k=>`<label class="field"><span>${label(k)}</span><input type="number" inputmode="numeric" step="1" min="-60" max="60" data-prayer="offset" data-key="${k}" value="${Number((settings.offsets||{})[k]||0)}"></label>`).join('')}</div>
+   </details>
    <label class="field"><span>دوّري على مدينتك</span>
     <input type="search" data-prayer="city-q" placeholder="اكتبي اسم المدينة بالعربي أو بالإنجليزي، مثل برلين أو Berlin" autocomplete="off" enterkeyhint="search">
    </label>
@@ -165,6 +169,15 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
  function change(e){
   const el=e.target.closest('[data-prayer]');
   if(!el)return false;
+  if(el.dataset.prayer==='offset'){
+   const k=el.dataset.key;
+   const v=Math.max(-60,Math.min(60,Math.round(Number(el.value)||0)));
+   const off=Object.assign({},settings.offsets||{});off[k]=v;
+   settings=Object.assign({},settings,{offsets:off});saveSettings(st,settings);syncNative(st);
+   setTimeout(()=>{const v=document.getElementById('view');if(!v)return;v.innerHTML=page();const d=document.querySelector('details.adv');if(d)d.open=true},0);
+   say('تم حفظ تعديل '+label(k)+'.');
+   return true;
+  }
   if(el.dataset.prayer==='method'){
    settings=Object.assign({},settings,{method:el.value});saveSettings(st,settings);syncNative(st);
    document.getElementById('view').innerHTML=page();say('تم تغيير طريقة الحساب.');

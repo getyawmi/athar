@@ -87,6 +87,12 @@ export function computeTimes(date, opts){
  for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']) times[k]=h[k]===null?null:hoursToDate(date,h[k]);
  times.sunset=times.maghrib;
  if(M.hl==='diyanet')diyanetHighLat(times);
+ const off=opts.offsets||{};
+ for(const k of ['fajr','dhuhr','asr','maghrib','isha']){
+  const m=Number(off[k]||0);
+  if(times[k]&&m)times[k]=new Date(times[k].getTime()+m*60000);
+ }
+ times.sunset=times.maghrib;
  return {times,method:M,decl,eqt};
 }
 
@@ -114,7 +120,7 @@ export function adhanCreditLine(a){
  return `تسجيل ${a.who}، رخصة ${a.lic}`;
 }
 
-const DEFAULT={lat:30.0444,lng:31.2357,label:'القاهرة، مصر',method:'egypt'};
+const DEFAULT={lat:30.0444,lng:31.2357,label:'القاهرة، مصر',method:'egypt',offsets:{}};
 export function loadSettings(st){return Object.assign({},DEFAULT,st.get('prayer',{})||{})}
 export function saveSettings(st,obj){return st.set('prayer',obj)}
 export {DEFAULT};
