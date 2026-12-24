@@ -476,3 +476,9 @@ details.nm[open] summary::after{transform:rotate(-135deg)}
 details.nm .quote{margin:8px 16px 4px;font-size:calc(var(--read-size) - 8px);line-height:2.05}
 details.nm .smallnote{padding:0 16px 14px;margin:0}
 .nm-src a{color:var(--green-bright);text-underline-offset:4px}
+
+.names-weak{margin-top:22px;border:1px dashed var(--line);border-radius:18px;padding:16px;background:transparent}
+.names-weak h2{font-size:17px;font-weight:800;color:var(--muted)}
+.names-weak .smallnote{font-size:12px;line-height:1.9;margin:6px 0 12px}
+.weak-grid{display:flex;flex-wrap:wrap;gap:7px}
+.weak-name{font-size:13.5px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:4px 11px}

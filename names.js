@@ -3,16 +3,22 @@ import {NAMES} from './names-content.js';
 export function namesUI({icon,subhead,narrow,esc,N}){
  const AR='٠١٢٣٤٥٦٧٨٩';
  const an=n=>String(n).replace(/[0-9]/g,d=>AR[+d]);
+ const UNPROVEN=['الخافض','الرافع','المعز','المذل','العدل','الجليل','الباعث','المحصي','المبدئ','المعيد','المميت','الواجد','الماجد','القادر','الوالي','المنتقم','المقسط','المغني','المانع','الضار','النافع','الهادي','الباقي','الرشيد','الصبور'];
  let idx=null;
  function index(){if(!idx)idx=fetch('./assets/quran/index.json').then(r=>r.json());return idx}
  function page(){
-  return narrow(`${subhead('star','أسماء الله الحسنى',`${an(NAMES.length)} اسمًا، كل اسم مع معناه ودليله من القرآن والسنة.`,'gold')}
+  return narrow(`${subhead('star','أسماء الله الحسنى',`${an(NAMES.length)} اسمًا ثابتًا بدليل من القرآن أو السنة، وقائمة منفصلة بأسماء القائمة المشهورة اللي ملهاش دليل.`,'gold')}
   <article class="card names-intro">
    <p>قال رسول الله ﷺ: «إِنَّ لِلَّهِ تِسْعَةً وَتِسْعِينَ اسْمًا، مِائَةً إِلَّا وَاحِدًا، مَنْ أَحْصَاهَا دَخَلَ الْجَنَّةَ» — رواه البخاري ومسلم.</p>
    <p class="smallnote">الصفحة دي فيها ${an(NAMES.length)} اسمًا، كل اسم بدليله: آية من القرآن، أو حديث صحيح من البخاري ومسلم أو غيرهما من كتب السنة المعتمدة. والأسماء اللي ملهاش دليل صريح في القرآن ولا في حديث صحيح سيبنَاها بره.</p>
   </article>
   <div class="searchbar">${icon('beads','chev')}<input type="search" id="namesearch" placeholder="دوّر على اسم" aria-label="بحث في أسماء الله الحسنى"></div>
-  <div class="stack" id="nameslist">${list(NAMES)}</div>`);
+  <div class="stack" id="nameslist">${list(NAMES)}</div>
+  <section class="names-weak">
+   <h2>أسماء في القائمة المشهورة</h2>
+   <p class="smallnote">الأسماء دي من قائمة التسعة والتسعين المشهورة اللي رواها الترمذي، وإسنادها ضعيف، وملهاش دليل صريح في القرآن ولا في حديث صحيح، فمش بنعرضها كأسماء ثابتة لله سبحانه، وبنذكرها هنا للأمانة بس.</p>
+   <div class="weak-grid">${UNPROVEN.map(n=>`<span class="weak-name">${esc(n)}</span>`).join('')}</div>
+  </section>`);
  }
  function list(arr){
   if(!arr.length)return '<p class="msg">مفيش اسم بالبحث ده.</p>';
