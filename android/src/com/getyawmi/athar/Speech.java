@@ -31,6 +31,8 @@ public final class Speech {
 
     public static String warnLine(int slot) {
         int i = Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, slot));
+        // الفجر هو آخر وقت السحور، فالتنبيه بيذكر الإمساك كمان.
+        if (i == 0) return "اقترب الإمساك، آخر وقت السحور، وصلاة الفجر.";
         return "اقتربت صلاة " + PrayerTimes.NAMES[i] + ".";
     }
 

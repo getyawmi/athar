@@ -164,8 +164,8 @@ public final class Notify {
         String time = DateFormat.getTimeFormat(c).format(new Date(at));
         Notification n = new Notification.Builder(c, silent ? CH_WARN_SILENT : CH_WARN)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle("اقتربت صلاة " + name)
-                .setContentText("باقي خمس دقائق على الأذان · " + time)
+                .setContentTitle(slot == 0 ? "الإمساك (آخر وقت السحور) وصلاة الفجر" : "اقتربت صلاة " + name)
+                .setContentText(slot == 0 ? "باقي خمس دقائق · " + time : "باقي خمس دقائق على الأذان · " + time)
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open(c, "prayer"))
