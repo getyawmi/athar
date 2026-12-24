@@ -1,3 +1,4 @@
+import {FASTING_RULES} from './fasting-content.js';
 // سجل الصيام: علامة اليوم، عدد الأيام، والقضاء. يُحفظ على الجهاز.
 const KEY='layali.fasting';
 const SKEY='layali.sadaqat';
@@ -38,6 +39,28 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
    <p class="smallnote">آخر سبعة أيام، والرقم عند كل يوم هو عدد الصدقات المسجَّلة فيه. والأنواع المذكورة أعلاه ثابتة بدليل من القرآن أو حديث صحيح.</p>
   </article>`}
 
+ function ruleItem(x){
+  const ref=x.kind==='quran'
+   ?`<a href="${x.ref.href}">${esc(x.ref.label)}</a>`
+   :esc(x.ref.label);
+  return `<div class="rule-item">
+   <b>${esc(x.t)}</b>
+   <p class="quote">«${esc(x.q)}»</p>
+   ${x.who?`<p class="rule-who">${esc(x.who)}</p>`:''}
+   ${x.ex?`<p class="rule-ex">${esc(x.ex)}</p>`:''}
+   <p class="rule-ref">الدليل: ${ref}</p>
+  </div>`;
+ }
+ function rulesCard(){
+  return `<article class="card" id="fasting-rules">
+   <div class="row"><h2>أحكام الصيام</h2><span class="smallnote">بدليل من القرآن والسنة</span></div>
+   <p class="smallnote">اللي محتاجه الصائم في رمضان: اللي بيفطّر، واللي ما بيفطّرش، والأعذار، والكفارة. تحت كل حكم دليله، والنص القرآني والحديث منقولين بلفظهم.</p>
+   <div class="stack rules">
+    ${FASTING_RULES.map(sec=>`<details class="rule-sec"><summary>${esc(sec.title)}</summary>${sec.items.map(ruleItem).join('')}</details>`).join('')}
+   </div>
+   <p class="smallnote">المسائل اللي فيها خلاف بين أهل العلم مش موجودة هنا عن قصد (زي الحجامة والقطرة والحقن، والحامل والمرضع، والكبير اللي ما يقدرش). ولو عندك حالة خاصة اسألي أهل العلم.</p>
+  </article>`;
+ }
  const fasted=()=>Object.values(s.log).filter(v=>v==='fasted').length;
  const broke=()=>Object.values(s.log).filter(v=>v==='broke').length;
  function monthLabel(y,m){return new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(new Date(y,m,1))}
@@ -67,6 +90,7 @@ export function fastingUI({icon,subhead,narrow,pill,esc,N,st,say,external}){
     <button type="button" class="pill" data-fast="none" aria-pressed="${today==='none'}">مسح</button>
    </div>
   </article>
+  ${rulesCard()}
   ${sadCard()}
   <article class="card">
    <div class="cal-head">
