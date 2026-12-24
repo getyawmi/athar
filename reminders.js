@@ -12,7 +12,7 @@ export const SCHEDULE=[
   {id:'morning',h:5,m:0,title:'أذكار الصباح',line:'أذكار الصباح جاهزة، ابدأ بيها يومك.',kind:'adhkar',group:'morning',link:'#dhikr/morning',linkLabel:'افتح أذكار الصباح'},
   {id:'dhikr',h:13,m:0,title:'ذكر في نص اليوم',line:'دقيقة ذكر في نص اليوم.',kind:'dhikr',link:'#dhikr',linkLabel:'كل الأذكار'},
   {id:'salawat',h:14,m:0,title:'هل صليت على النبي اليوم؟',line:'سؤال بسيط قبل ما اليوم يكمل.',kind:'salawat',link:'#daily',linkLabel:'صفحة اليوم'},
-  {id:'verse',h:16,m:0,title:'آية العصر',line:'آية قصيرة تقراها وتفكّر فيها.',kind:'verse',link:'#quran',linkLabel:'افتح القرآن'},
+  {id:'verse',h:16,m:0,title:'آية العصر',line:'آية قصيرة تقرأها وتتفكّر فيها.',kind:'verse',link:'#quran',linkLabel:'افتح القرآن'},
   {id:'evening',h:17,m:0,title:'أذكار المساء',line:'أذكار المساء جاهزة.',kind:'adhkar',group:'evening',link:'#dhikr/evening',linkLabel:'افتح أذكار المساء'}
 ];
 
@@ -93,7 +93,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
       return `<p class="smallnote">${mg?`المغرب اليوم ${esc(clockLabel(mg))} بتوقيت جهازك.`:'راجع مواقيت الصلاة في صفحة المواقيت.'}</p>
       <p class="quote">${esc(IFTAR_DUA)}</p>
       <div class="cites"><a href="https://sunnah.com/abudawud:2357" target="_blank" rel="noopener noreferrer">سنن أبي داود ٢٣٥٧، حسّنه الألباني</a><a href="#prayer" data-reminder-close>المواقيت</a></div>
-      <p class="smallnote">الدعاء ده بيتقال بعد الفطر. والدعاء المشهور «اللهم لك صمت وعلى رزقك أفطرت» ضعّفه الألباني (أبو داود ٢٣٥٨) فسبناه.</p>`;
+      <p class="smallnote">هذا الدعاء يُقال بعد الفطر. والدعاء المشهور «اللهم لك صمت وعلى رزقك أفطرت» ضعّفه الألباني (أبو داود ٢٣٥٨) فتركناه.</p>`;
     }
     if(r.kind==='adhkar'){
       const item=adhkarItem(r.group);
@@ -212,14 +212,14 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   }
 
   function permissionLine(){
-    if(!('Notification' in window))return '<p class="smallnote">المتصفح ده ما بيدعمش إشعارات الهاتف. التنبيه هيظهر جوّه التطبيق بس.</p>';
+    if(!('Notification' in window))return '<p class="smallnote">هذا المتصفح لا يدعم إشعارات الهاتف. وسيظهر التنبيه داخل التطبيق فقط.</p>';
     if(Notification.permission==='granted')return '<p class="smallnote">إشعارات الهاتف مفعّلة على المتصفح ده.</p>';
-    if(Notification.permission==='denied')return '<p class="smallnote">إشعارات الهاتف مرفوضة من إعدادات المتصفح. تقدر تسمح بيها من إعدادات الموقع.</p>';
+    if(Notification.permission==='denied')return '<p class="smallnote">إشعارات الهاتف مرفوضة من إعدادات المتصفح. ويمكن السماح بها من إعدادات الموقع.</p>';
     return '<button class="pill" type="button" data-reminder-permission>اسمح بإشعارات الهاتف</button>';
   }
 
   // ---- الأذان لما التطبيق مفتوح ----
-  // التنبيه على التليفون قبل الصلاة بخمس دقايق بييجي من الـ worker. هنا بس:
+  // التنبيه على التليفون قبل الصلاة بخمس دقائق بييجي من الـ worker. هنا بس:
   // لو التطبيق مفتوح في وقت الصلاة نفسه، بيشغّل الأذان بالصوت اللي اختارته.
   const PRAYER_FIRED='prayer-fired';
   let prayerCache=null, adhanEl=null;
@@ -263,7 +263,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
 <section class="reminder-card" role="dialog" aria-modal="true" aria-labelledby="adhan-title">
   <div class="reminder-head"><span class="reminder-time">${icon('moon','chev')}${esc(clockLabel(at))}</span><button class="circle" type="button" data-reminder-close aria-label="إغلاق">${icon('close')}</button></div>
   <h2 id="adhan-title">حان الآن وقت صلاة ${esc(name)}</h2>
-  <p class="smallnote">${ok?'الأذان شغّال دلوقتي.':'المتصفح منع التشغيل التلقائي. اضغط تشغيل الأذان.'}</p>
+  <p class="smallnote">${ok?'الأذان يعمل الآن.':'منع المتصفح التشغيل التلقائي. اضغط تشغيل الأذان.'}</p>
   <div class="tools">${ok?'':'<button class="pill primary" type="button" data-adhan-play>تشغيل الأذان</button>'}<button class="pill" type="button" data-adhan-stop>إيقاف الأذان</button><a class="pill" href="#prayer" data-reminder-close>صفحة المواقيت</a></div>
   <p class="smallnote" id="after-adhan-hint" ${ok?'':'hidden'}>لما الأذان يخلص، الصلاة على النبي ﷺ وبعدها الدعاء.</p>
   <div class="after-adhan" id="after-adhan" ${ok?'hidden':''}>
@@ -273,9 +273,9 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
    <div class="cites"><a href="https://sunnah.com/bukhari:3370" target="_blank" rel="noopener noreferrer">الصلاة: صحيح البخاري ٣٣٧٠</a><a href="https://sunnah.com/bukhari:614" target="_blank" rel="noopener noreferrer">الدعاء: صحيح البخاري ٦١٤</a></div>
    <p class="smallnote">من قالها حين يسمع النداء حلت له شفاعة النبي ﷺ يوم القيامة.</p>
    <p class="smallnote">الدعاء بعد الأذان — قراءة الشيخ سليمان الشويهي، من حصن المسلم الصوتي. المصدر: IslamHouse.com</p>
-   <p class="smallnote">زيادة «إنك لا تخلف الميعاد» مش في رواية البخاري المشهورة، وجت في بعض النسخ وفي سنن البيهقي، وضعّفها الألباني.</p>
+   <p class="smallnote">زيادة «إنك لا تخلف الميعاد» ليست في رواية البخاري المشهورة، وجاءت في بعض النسخ وفي سنن البيهقي، وضعّفها الألباني.</p>
   </div>
-  <p class="smallnote">الأذان بيشتغل جوّه التطبيق بس. والتطبيق مقفول بيوصلك تنبيه قبل الصلاة بخمس دقايق.</p>
+  <p class="smallnote">الأذان يعمل داخل التطبيق فقط. والتطبيق مغلق تصلك تنبيه قبل الصلاة بخمس دقائق.</p>
 </section>`;
     layer.hidden=false;
     document.body.classList.add('reminder-open');
@@ -305,7 +305,7 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
 
   // ---- إشعارات الهاتف والتطبيق مقفول ----
   function pushBody(s){
-    if(s.state==='unsupported')return '<p class="smallnote">المتصفح ده ما بيدعمش إشعارات الهاتف. التنبيهات بتظهر جوّه التطبيق بس.</p>';
+    if(s.state==='unsupported')return '<p class="smallnote">هذا المتصفح لا يدعم إشعارات الهاتف. والتنبيهات تظهر داخل التطبيق فقط.</p>';
     if(s.state==='denied')return '<p>إشعارات الموقع مرفوضة من إعدادات المتصفح. من كروم: ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات ← اسمحي للموقع، وبعدين ارجعي هنا.</p><div class="row-btns"><button class="pill" type="button" data-push-enable>حاولي تاني</button></div>';
     if(s.state==='subscribed')return `<p>الإشعارات مفعّلة على الجهاز ده، والتنبيهات الخمسة بتوصل في مواعيدها حتى لو التطبيق مقفول.</p>
 <div class="row-btns"><button class="pill" type="button" data-push-test>جرّب إشعار</button></div>
@@ -326,33 +326,33 @@ export function remindersUI({icon,swatch,pill,subhead,narrow,esc,N,external,st,g
   function after(){if(!inApp())paintPush();Q.mirror(Q.settings(st))}
   // جوه التطبيق المثبَّت، الإشعارات بتيجي من أندرويد نفسه مش من المتصفح
   function nativeNote(){
-    return `<p>في التطبيق المثبَّت، التنبيهات دي بتوصل من أندرويد نفسه، فبتفضلي شغالة والتطبيق مقفول، وكمان بعد ما تقفلي الموبايل وتفتحيه تاني.</p><p class="smallnote">المفتاح اللي جنب كل تنبيه بيوقف إشعاره على التليفون كمان. لو الإشعارات مرفوضة من إعدادات أندرويد، اسمحي بيها للتطبيق من إعدادات الموبايل.</p>`;
+    return `<p>في التطبيق المثبَّت تصلك هذه التنبيهات من أندرويد نفسه، فتبقى عاملة والتطبيق مغلق، وكذلك بعد إغلاق الهاتف وفتحه مرة أخرى.</p><p class="smallnote">والمفتاح الذي بجانب كل تنبيه يوقف إشعاره على الهاتف كذلك. وإن كانت الإشعارات مرفوضة من إعدادات أندرويد، فاسمح بها للتطبيق من إعدادات الهاتف.</p>`;
   }
 
   function page(){
-    const rows=SCHEDULE.map(r=>`<article class="card reminder-row"><div class="row"><div><span class="reminder-time">${icon('star','chev')}${esc(timeLabel(r))}</span><h2>${esc(r.title)}</h2><p class="smallnote">${esc(r.line)}</p></div><label class="switch"><input type="checkbox" data-reminder-toggle="${r.id}" ${isOn(r.id)?'checked':''} aria-label="تشغيل ${esc(r.title)}"><span aria-hidden="true"></span></label></div><div class="tools"><button class="pill" type="button" data-reminder-preview="${r.id}">شوف شكله</button></div></article>`).join('');
+    const rows=SCHEDULE.map(r=>`<article class="card reminder-row"><div class="row"><div><span class="reminder-time">${icon('star','chev')}${esc(timeLabel(r))}</span><h2>${esc(r.title)}</h2><p class="smallnote">${esc(r.line)}</p></div><label class="switch"><input type="checkbox" data-reminder-toggle="${r.id}" ${isOn(r.id)?'checked':''} aria-label="تشغيل ${esc(r.title)}"><span aria-hidden="true"></span></label></div><div class="tools"><button class="pill" type="button" data-reminder-preview="${r.id}">اعرض شكله</button></div></article>`).join('');
     return narrow(`${subhead('star','تنبيهات اليوم','خمس تنبيهات في أوقات محددة، والتطبيق مفتوح أو مقفول.','gold')}
 <div class="stack">
 <article class="card"><h2>إشعارات والتطبيق مقفول</h2><div id="push-box">${inApp()?nativeNote():'<p class="smallnote">بنتحقق من حالة الإشعارات…</p>'}</div></article>
 ${rows}
 <article class="card"><h2>على الشاشة بهدوء</h2>
-<p>ذكر بيظهر على الشاشة من غير أي صوت، وآية اليوم وحديث اليوم مرة كل واحد في يومه. دوس على الكارت يقفل، ومش بيفتح حاجة تانية.</p>
+<p>ذكر يظهر على الشاشة من غير صوت، وآية اليوم وحديث اليوم مرة لكل واحد في يومه. اضغط البطاقة فتُغلق، ولا تفتح شيئًا آخر.</p>
 <div class="quiet-row"><label class="switch"><input type="checkbox" data-quiet-toggle ${Q.settings(st).on?'checked':''} aria-label="تشغيل الذكر على الشاشة"><span aria-hidden="true"></span></label><div><b>ذكر على الشاشة</b><small>${Q.everyLabel(Q.settings(st).every)}${Q.settings(st).on?'':' · مقفول'}</small></div></div>
 <div class="hifz-tools quiet-tools">
 <label class="hifz-pick">كل <select data-quiet-every aria-label="كل قد إيه">${[15,30,60,120].map(m=>`<option value="${m}" ${Q.settings(st).every===m?'selected':''}>${Q.everyLabel(m)}</option>`).join('')}</select></label>
 <label class="hifz-pick">ساعات الهدوء من <select data-quiet-from aria-label="ساعات الهدوء من">${Array.from({length:24},(_,h)=>`<option value="${h}" ${Q.settings(st).from===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
 <label class="hifz-pick">لـ <select data-quiet-to aria-label="ساعات الهدوء لـ">${Array.from({length:24},(_,h)=>`<option value="${h}" ${Q.settings(st).to===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
 </div>
-<div class="tools"><button class="pill" type="button" data-quiet-preview>شوف شكل الكارت</button></div>
-<p class="smallnote">بيظهر والتطبيق مفتوح، وبيوصل كإشعار صامت على شاشة التليفون والتطبيق مقفول. في ساعات الهدوء مفيش أي حاجة بتظهر خالص. والتنبيهات الصوتية (الأذان والدعاء والصلاة على النبي وأذكار الصباح والمساء) زي ما هي مش اتغيرت.</p></article>
+<div class="tools"><button class="pill" type="button" data-quiet-preview>اعرض شكل البطاقة</button></div>
+<p class="smallnote">يظهر والتطبيق مفتوح، ويصل كإشعار صامت على شاشة الهاتف والتطبيق مغلق. وفي ساعات الهدوء لا يظهر شيء على الإطلاق. والتنبيهات الصوتية (الأذان والدعاء والصلاة على النبي وأذكار الصباح والمساء) كما هي لم تتغير.</p></article>
 <article class="card"><h2>تنبيه قبل الإفطار</h2>
-<p>تنبيه قبل المغرب بالوقت اللي تختاره، وفيه دعاء الإفطار الثابت.</p>
+<p>تنبيه قبل المغرب بالوقت الذي تختاره، وفيه دعاء الإفطار الثابت.</p>
 <div class="quiet-row"><label class="switch"><input type="checkbox" data-iftar-toggle ${iftarSet().on?'checked':''} aria-label="تشغيل تنبيه الإفطار"><span aria-hidden="true"></span></label><div><b>تنبيه قبل الإفطار</b><small>${iftarSet().on?`قبل المغرب بـ${N(iftarSet().mins)} دقيقة`:'مقفول'}</small></div></div>
 <div class="hifz-tools"><label class="hifz-pick">قبل المغرب بـ <select data-iftar-mins aria-label="قبل المغرب بكام دقيقة">${[5,10,15,20,30].map(m=>`<option value="${m}" ${iftarSet().mins===m?'selected':''}>${N(m)} دقيقة</option>`).join('')}</select></label></div>
-<div class="tools"><button class="pill" type="button" data-reminder-preview="iftar">شوف شكله</button></div>
+<div class="tools"><button class="pill" type="button" data-reminder-preview="iftar">اعرض شكله</button></div>
 <p class="smallnote">بيوصل جوه التطبيق والتطبيق مفتوح، وكإشعار على شاشة التليفون لو الإشعارات مفعّلة. ولو التطبيق مقفول تمامًا، الإشعار بييجي من تطبيق أندرويد المثبَّت بعد ما تحدّثيه.</p></article>
-<article class="card"><h2>إزاي بتشتغل؟</h2><p>لما الساعة توصل للوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. ولو فعّلت إشعارات الهاتف، التنبيه بيوصل كمان على شاشة التليفون والتطبيق مقفول.</p><p class="smallnote">الأوقات دي بتوقيت جهازك. تقدر تقفل أي تنبيه من غير ما تقفل الباقي.</p></article>
-<article class="card"><h2>قبل الصلاة بخمس دقايق</h2><p>بيوصلك تنبيه «اقتربت صلاة الفجر» ومعاه وقت الأذان، قبل كل صلاة بخمس دقايق، محسوب على المدينة والطريقة اللي اخترتها. وقبل الفجر بيقولك كمان إنه آخر وقت السحور (الإمساك). والضغط على التنبيه بيفتح صفحة المواقيت.</p><p class="smallnote">ولو التطبيق مفتوح في وقت الصلاة نفسه، الأذان بيشتغل جوّه التطبيق بالتسجيل اللي اخترته من صفحة المواقيت. الأذان نفسه ما بيشتغلش والتطبيق مقفول.</p></article>
+<article class="card"><h2>كيف تعمل؟</h2><p>عندما يبلغ الوقت المحدد والتطبيق مفتوح، تظهر لك بطاقة فيها الذكر أو الآية. وإن فعّلت إشعارات الهاتف، وصل التنبيه كذلك على شاشة الهاتف والتطبيق مغلق.</p><p class="smallnote">هذه الأوقات بتوقيت جهازك. ويمكن إيقاف أي تنبيه من غير إيقاف الباقي.</p></article>
+<article class="card"><h2>قبل الصلاة بخمس دقائق</h2><p>يصلك تنبيه «اقتربت صلاة الفجر» ومعه وقت الأذان، قبل كل صلاة بخمس دقائق، محسوبًا على المدينة والطريقة التي اخترتها. وقبل الفجر يخبرك كذلك بأنه آخر وقت السحور (الإمساك). والضغط على التنبيه يفتح صفحة المواقيت.</p><p class="smallnote">وإذا كان التطبيق مفتوحًا في وقت الصلاة نفسه، عمل الأذان داخله بالتسجيل الذي اخترته من صفحة المواقيت. أما الأذان نفسه فلا يعمل والتطبيق مغلق.</p></article>
 </div>`);
   }
 
@@ -372,7 +372,7 @@ ${rows}
     if(b.hasAttribute('data-adhan-play')){playAdhan().then(ok=>{
       if(!ok){say('المتصفح منع التشغيل. جرّب من صفحة المواقيت.');return}
       const n=document.querySelector('.reminder-card .smallnote');
-      if(n)n.textContent='الأذان شغّال دلوقتي.';
+      if(n)n.textContent='الأذان يعمل الآن.';
       if(b.parentNode)b.parentNode.removeChild(b);
       say('جارٍ تشغيل الأذان.');
     });return true}
@@ -381,12 +381,12 @@ ${rows}
       Push.enable().then(r=>{if(r.ok){say('اتفعّلت الإشعارات.');render({focus:false})}else{say(r.error==='denied'?'الإشعارات مرفوضة من إعدادات المتصفح.':'ما قدرناش نفعّل الإشعارات.');paintPush()}}).catch(()=>{say('ما قدرناش نفعّل الإشعارات.');paintPush()});
       return true;
     }
-    if('pushTest' in b.dataset){Push.test().then(r=>say(r.ok?'بعتناه، شوف الشاشة.':'المتصفح ما قدرش يبعت الإشعار.')).catch(()=>say('المتصفح ما قدرش يبعت الإشعار.'));return true}
+    if('pushTest' in b.dataset){Push.test().then(r=>say(r.ok?'أرسلناه، انظر الشاشة.':'لم يتمكن المتصفح من إرسال الإشعار.')).catch(()=>say('لم يتمكن المتصفح من إرسال الإشعار.'));return true}
     if('pushReveal' in b.dataset){revealCode();return true}
     if('pushCopy' in b.dataset){copyCode();return true}
     if('pushShare' in b.dataset){shareCode();return true}
     if('reminderPermission' in b.dataset){
-      try{Notification.requestPermission().then(()=>{say('تم');render({focus:false})}).catch(()=>say('ما قدرناش نطلب الإذن.'))}catch{say('المتصفح ما بيدعمش الإذن ده.')}
+      try{Notification.requestPermission().then(()=>{say('تم');render({focus:false})}).catch(()=>say('لم نتمكن من طلب الإذن.'))}catch{say('هذا المتصفح لا يدعم هذا الإذن.')}
       return true;
     }
     return false;
@@ -394,13 +394,13 @@ ${rows}
 
   function change(e){
     const t=e.target;
-    if(t.dataset.reminderToggle){const on=!!t.checked;if(!setOn(t.dataset.reminderToggle,on))say('ما قدرناش نحفظ الإعداد.');return true}
-    if('iftarToggle' in t.dataset){const ok=saveIftar({on:!!t.checked});say(ok?(t.checked?'تنبيه الإفطار اتفعّل.':'تنبيه الإفطار اتقفل.'):'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
-    if(t.matches&&t.matches('[data-iftar-mins]')){const ok=saveIftar({mins:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
-    if('quietToggle' in t.dataset){const ok=Q.save(st,{on:!!t.checked});say(ok?(t.checked?'الذكر على الشاشة اتفعّل.':'الذكر على الشاشة اتقفل.'):'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
-    if(t.matches&&t.matches('[data-quiet-every]')){const ok=Q.save(st,{every:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
-    if(t.matches&&t.matches('[data-quiet-from]')){const ok=Q.save(st,{from:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
-    if(t.matches&&t.matches('[data-quiet-to]')){const ok=Q.save(st,{to:Number(t.value)});say(ok?'تم':'ما قدرناش نحفظ الإعداد.');render({focus:false});return true}
+    if(t.dataset.reminderToggle){const on=!!t.checked;if(!setOn(t.dataset.reminderToggle,on))say('لم نتمكن من حفظ الإعداد.');return true}
+    if('iftarToggle' in t.dataset){const ok=saveIftar({on:!!t.checked});say(ok?(t.checked?'تم تفعيل تنبيه الإفطار.':'تم إيقاف تنبيه الإفطار.'):'لم نتمكن من حفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-iftar-mins]')){const ok=saveIftar({mins:Number(t.value)});say(ok?'تم':'لم نتمكن من حفظ الإعداد.');render({focus:false});return true}
+    if('quietToggle' in t.dataset){const ok=Q.save(st,{on:!!t.checked});say(ok?(t.checked?'تم تفعيل الذكر على الشاشة.':'تم إيقاف الذكر على الشاشة.'):'لم نتمكن من حفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-quiet-every]')){const ok=Q.save(st,{every:Number(t.value)});say(ok?'تم':'لم نتمكن من حفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-quiet-from]')){const ok=Q.save(st,{from:Number(t.value)});say(ok?'تم':'لم نتمكن من حفظ الإعداد.');render({focus:false});return true}
+    if(t.matches&&t.matches('[data-quiet-to]')){const ok=Q.save(st,{to:Number(t.value)});say(ok?'تم':'لم نتمكن من حفظ الإعداد.');render({focus:false});return true}
     if(t.hasAttribute('data-reminder-salawat')){if(!st.set('salawat-date',t.checked?todayStr():''))say('لم يتم حفظ العلامة في هذا المتصفح.');return true}
     return false;
   }
@@ -438,7 +438,7 @@ ${rows}
     const box=document.getElementById('push-need-body');
     if(!box)return;
     const code=await codeValue();
-    if(!code){say('مفيش كود متاح دلوقتي. جرّبي تفعيل الإشعارات تاني.');return}
+    if(!code){say('لا يوجد كود متاح الآن. جرّب تفعيل الإشعارات مرة أخرى.');return}
     box.innerHTML=`<textarea class="push-code" id="push-code" readonly rows="3" aria-label="كود تفعيل الإشعارات">${esc(code)}</textarea>
 <div class="row-btns"><button class="pill primary" type="button" data-push-copy>انسخ الكود</button><button class="pill" type="button" data-push-share>ابعته</button></div>`;
   }
@@ -448,7 +448,7 @@ ${rows}
     copying=true;
     try{
       const text=await codeValue();
-      if(!text){say('مفيش كود متاح دلوقتي. اضغطي «اعرض الكود» تاني.');return}
+      if(!text){say('لا يوجد كود متاح الآن. اضغط «اعرض الكود» مرة أخرى.');return}
       const done=()=>say('اتنسخ. ابعته لأثر على واتساب.');
       if(navigator.clipboard&&navigator.clipboard.writeText){
         try{await navigator.clipboard.writeText(text);done();return}catch{}

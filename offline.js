@@ -43,17 +43,17 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQur
  const adhanUrls=()=>ADHAN.map(a=>a.url);
  function page(){
   const m=media();
-  return narrow(`${subhead('info','التنزيل ودون إنترنت','ثبّت أثر على الشاشة، ونزّل اللي بيحتاج إنترنت قبل ما تقطع.','green')}
+  return narrow(`${subhead('info','التنزيل ودون إنترنت','ثبّت أثر على الشاشة، ونزّل ما يحتاج إنترنت قبل أن تنقطع.','green')}
   <article class="card">
    <h2>تثبيت التطبيق</h2>
-   <p>${standalone()?'أثر مفتوح الآن كتطبيق مثبّت على الشاشة.':'لو ثبّتّي أثر على الشاشة الرئيسية، بيفتح على طول من غير المتصفح، وبيشتغل بدون إنترنت في الأقسام المحفوظة.'}</p>
+   <p>${standalone()?'أثر مفتوح الآن كتطبيق مثبّت على الشاشة.':'إذا ثبّتَّ أثر على الشاشة الرئيسية، فُتح مباشرة من غير المتصفح، ويعمل دون إنترنت في الأقسام المحفوظة.'}</p>
    <div class="row-btns">${standalone()||inNative()?`<span class="status-chip">مثبَّت</span><a class="pill" href="${APK_PAGE}">صفحة التنزيل</a>`:(canInstall()?`<button type="button" class="pill primary" data-install="1">ثبّت أثر</button><a class="pill" href="${APK_PAGE}">نسخة أندرويد (APK)</a>`:`<a class="pill primary" href="${APK_PAGE}">نزّل تطبيق أندرويد</a>`)}</div>
-   <p class="smallnote" id="install-note">${standalone()||inNative()?'أثر مفتوح من النسخة المثبَّتة. صفحة التنزيل فيها آخر نسخة أندرويد لو حبيت تحدّثها.':(canInstall()?'المتصفح بيدعم التثبيت بزرار واحد، وفيه كمان نسخة أندرويد (APK) من صفحة التنزيل.':'لو الزرار مش شغال عندك: من كروم اختاري «إضافة إلى الشاشة الرئيسية» من القائمة، ومن سفاري على الآيفون اضغطي زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». ونسخة أندرويد من صفحة التنزيل.')}</p>
+   <p class="smallnote" id="install-note">${standalone()||inNative()?'أثر مفتوح من النسخة المثبَّتة. وفي صفحة التنزيل آخر نسخة أندرويد إن أردت تحديثها.':(canInstall()?'المتصفح يدعم التثبيت بزر واحد، وفيه كذلك نسخة أندرويد (APK) من صفحة التنزيل.':'إذا لم يعمل الزر: من كروم اختر «إضافة إلى الشاشة الرئيسية» من القائمة، ومن سفاري على الآيفون اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». ونسخة أندرويد من صفحة التنزيل.')}</p>
   </article>
   <article class="card">
    <h2>المكتبة والحكايات</h2>
-   <p>كتب المكتبة والحكايات والأذكار والقرآن المكتوب كلها جوه التطبيق، وبتتحفظ على جهازك أول مرة تفتحيها، وبعد كده تشتغل بدون إنترنت.</p>
-   <p class="smallnote">مش محتاجة تنزيل إضافي.</p>
+   <p>كتب المكتبة والحكايات والأذكار والقرآن المكتوب كلها داخل التطبيق، وتُحفظ على جهازك أول مرة تفتحها، وبعد ذلك تعمل دون إنترنت.</p>
+   <p class="smallnote">لا تحتاج تنزيلًا إضافيًا.</p>
   </article>
   <article class="card">
    <h2>الصوت</h2>
@@ -103,7 +103,7 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQur
    const r=await promptInstall();
    if(r==='no'){location.href=APK_PAGE;return true}
    const note=document.getElementById('install-note');
-   if(r==='dismissed'&&note)note.textContent='لو الزرار مش شغال عندك، نسخة أندرويد موجودة في صفحة التنزيل.';
+   if(r==='dismissed'&&note)note.textContent='إذا لم يعمل الزر، فنسخة أندرويد موجودة في صفحة التنزيل.';
    return true;
   }
   if(b.dataset.dl){await start(b.dataset.dl);return true}

@@ -28,7 +28,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
  function highLatNote(names){
   if(!names.length)return '';
   const who=names.join(' و'), verb=names.length>1?'مالهمش':'مالهوش';
-  return `<div class="hl-note"><b>${who} ${verb} علامة في الفترة دي في مكانك</b><p>في الصيف في خطوط العرض العالية (زي ألمانيا وشمال أوروبا) الشمس ما بتنزلش للزاوية اللي بيتحسب بيها الوقت ده، فمفيش وقت محسوب. الطريقة دي ملهاش قاعدة تقدير منشورة، فمفيش تقدير منسوب لحد. الحكم في الحالة دي مسألة تقدير شرعي فيها خلاف بين أهل العلم؛ اسألي مسجدك أو أهل العلم عن القاعدة المتبعة عندكم. ولو عايزة تقدير جاهز، فيه طرق في القايمة ليها تقدير منشور ومكتوب تحت كل واحدة. والموضوع ده بيأثر على بداية الصيام كمان.</p></div>`;
+  return `<div class="hl-note"><b>${who} ${verb} علامة في الفترة دي في مكانك</b><p>في الصيف في خطوط العرض العالية (مثل ألمانيا وشمال أوروبا) لا تنزل الشمس إلى الزاوية التي يُحسب بها هذا الوقت، فلا يوجد وقت محسوب. الطريقة دي ملهاش قاعدة تقدير منشورة، فمفيش تقدير منسوب لحد. الحكم في الحالة دي مسألة تقدير شرعي فيها خلاف بين أهل العلم؛ اسألي مسجدك أو أهل العلم عن القاعدة المتبعة عندكم. ولو عايزة تقدير جاهز، فيه طرق في القايمة ليها تقدير منشور ومكتوب تحت كل واحدة. والموضوع ده بيأثر على بداية الصيام كمان.</p></div>`;
  }
  function countdownText(target){
   if(!target)return '';
@@ -77,7 +77,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    <p class="smallnote">${esc(M.note)} زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'والعشاء بعد المغرب ٩٠ دقيقة':'وزاوية العشاء '+M.isha+'°'}.</p>
    ${t.highLat?`<p class="smallnote hl-attr">${esc(HL_LABEL[t.highLat]||'تقدير لخطوط العرض العالية')}.</p>`:(miss.length?highLatNote(miss):'')}
    <details class="adv"><summary>إعدادات متقدمة</summary>
-    <p class="smallnote">تعديل يدوي بالدقايق لكل صلاة: رقم بالسالب بيقدّم الوقت، وبالموجب بيأخّره. التعديل بيتحفظ على جهازك، ومسؤوليته عليك، والأرقام دي مش ناتجة عن طريقة حساب معتمدة.</p>
+    <p class="smallnote">تعديل يدوي بالدقائق لكل صلاة: الرقم السالب يقدّم الوقت، والموجب يؤخّره. ويُحفظ التعديل على جهازك، ومسؤوليته عليك، وهذه الأرقام ليست ناتجة عن طريقة حساب معتمدة.</p>
     <div class="adv-grid">${['fajr','dhuhr','asr','maghrib','isha'].map(k=>`<label class="field"><span>${label(k)}</span><input type="number" inputmode="numeric" step="1" min="-60" max="60" data-prayer="offset" data-key="${k}" value="${Number((settings.offsets||{})[k]||0)}"></label>`).join('')}</div>
    </details>
    <label class="field"><span>دوّري على مدينتك</span>
@@ -105,11 +105,11 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
     <p class="quote">${esc(SALAWAT_ADHAN)}</p>
     <p class="quote">${esc(DUA_ADHAN)}</p>
     <div class="cites">${external('https://sunnah.com/bukhari:3370','الصلاة: صحيح البخاري ٣٣٧٠')}${external('https://sunnah.com/bukhari:614','الدعاء: صحيح البخاري ٦١٤')}</div>
-    <p class="smallnote">${inApp()?'النص ده بيظهر في التطبيق بعد الأذان كمان.':'نفس النص بيظهر في التطبيق المثبَّت بعد الأذان.'}</p>
+    <p class="smallnote">${inApp()?'هذا النص يظهر في التطبيق بعد الأذان كذلك.':'النص نفسه يظهر في التطبيق المثبَّت بعد الأذان.'}</p>
    </div>
-   ${inApp()?`<p class="smallnote">في التطبيق المثبَّت، الأذان بيتشغّل من التطبيق نفسه في وقته والتطبيق مقفول، بنفس التسجيل المختار هنا. وتنبيهات الأذكار الخمسة بتوصلك كإشعارات من التطبيق.</p>${!canExact()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="exact">اسمحي بالمنبهات الدقيقة</button></div><p class="smallnote">من غير الإذن ده، أندرويد بيأخّر الأذان شوية عشان يوفّر البطارية.</p>`:''}${!notifAllowed()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="notif">فعّلي إشعارات أثر</button></div><p class="smallnote">من غير إذن الإشعارات، تنبيهات الأذكار والخمس دقايق اللي قبل الأذان مش هتوصلك.</p>`:''}
+   ${inApp()?`<p class="smallnote">في التطبيق المثبَّت يعمل الأذان من التطبيق نفسه في وقته وهو مغلق، بنفس التسجيل المختار هنا. وتنبيهات الأذكار الخمسة تصلك كإشعارات من التطبيق.</p>${!canExact()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="exact">اسمحي بالمنبهات الدقيقة</button></div><p class="smallnote">من غير الإذن ده، أندرويد بيأخّر الأذان شوية عشان يوفّر البطارية.</p>`:''}${!notifAllowed()?`<div class="row-btns"><button type="button" class="pill primary" data-prayer="notif">فعّلي إشعارات أثر</button></div><p class="smallnote">من غير إذن الإشعارات، تنبيهات الأذكار والخمس دقايق اللي قبل الأذان مش هتوصلك.</p>`:''}
    <div class="row-btns"><button type="button" class="pill" data-prayer="test">جرّبي الأذان بعد دقيقة</button></div>
-   <p class="smallnote">اضغطي الزرار، واقفلي التطبيق واقفلي الشاشة. الأذان هيشتغل لوحده بعد دقيقة من غير ما تفتحي حاجة، وده نفس اللي بيحصل في ميعاد الصلاة.</p>`:''}
+   <p class="smallnote">اضغط الزر، ثم أغلق التطبيق وأغلق الشاشة. سيعمل الأذان وحده بعد دقيقة من غير أن تفتح شيئًا، وهذا ما يحدث في وقت الصلاة نفسه.</p>`:''}
   </article>`);
  }
  function adhanCredit(){
@@ -125,7 +125,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   const list=q?searchCities(q,8):[];
   if(!list.length){
    box.hidden=false;
-   box.innerHTML=q?'<p class="smallnote">مفيش مدينة بالاسم ده. جرّبي اسم تاني، أو استخدمي موقعك الحالي.</p>':'';
+   box.innerHTML=q?'<p class="smallnote">لا توجد مدينة بهذا الاسم. جرّب اسمًا آخر، أو استخدم موقعك الحالي.</p>':'';
    if(!q)box.hidden=true;
    return true;
   }
