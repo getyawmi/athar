@@ -586,3 +586,10 @@ details.nm .smallnote{padding:0 16px 14px;margin:0}
 .sl-score b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .sl-score span{font-size:12px;color:var(--muted);font-weight:700}
 html[dir=ltr] .sl-score{direction:ltr}
+
+/* دليل البداية */
+.guide-card{border-color:#dcc79a;background:var(--sand)}
+.guide-steps{gap:10px}
+.guide-step{display:grid;grid-template-columns:30px 1fr;gap:11px;align-items:start}
+.guide-num{width:30px;height:30px;border-radius:50%;background:#235449;color:#fff7e5;display:grid;place-items:center;font-weight:800;font-size:14px}
+.guide-step .pill{margin-top:6px}
