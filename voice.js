@@ -197,30 +197,30 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
  const ROWS=[
   ['dua','الدعاء بعد الأذان','بصوت الشيخ سليمان الشويهي بعد ما الأذان يخلص.'],
   ['salawat','الصلاة على النبي ﷺ كل ٣ ساعات','«اللهم صل وسلم على نبينا محمد».'],
-  ['prayer','اقتربت صلاة …','قبل كل صلاة بعشر دقايق، وبينطق اسم الصلاة.'],
+  ['prayer','اقتربت صلاة …','قبل كل صلاة بعشر دقائق، وينطق اسم الصلاة.'],
   ['morning','أذكار الصباح','بعد الفجر بـ٤٥ دقيقة.'],
   ['evening','أذكار المساء','بعد العصر بنص ساعة.'],
-  ['screen','ذكر على الشاشة كل نص ساعة','كارت صغير يختفي لوحده بعد ٢٠ ثانية.']
+  ['screen','ذكر على الشاشة كل نص ساعة','بطاقة صغيرة تختفي وحدها بعد ٢٠ ثانية.']
  ];
  function page(){
-  const nativeNote=window.AtharNative?'<p class="smallnote">جوه التطبيق المثبَّت، التنبيهات الصوتية بتطلع من التطبيق نفسه، والصفحة دي بتظبط التشغيل والإيقاف بس.</p>':'';
+  const nativeNote=window.AtharNative?'<p class="smallnote">داخل التطبيق المثبَّت تصدر التنبيهات الصوتية من التطبيق نفسه، وهذه الصفحة تضبط التشغيل والإيقاف فقط.</p>':'';
   const sound=AUDIO_OK
-   ?('<p class="smallnote">'+(cfg.unlocked?'الصوت مفعّل.':'فعّلي الصوت مرة واحدة، وبعدها التنبيهات هتشتغل لحالها.')+'</p>'
-     +'<div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">'+(cfg.unlocked?'جرّب الصوت':'فعّلي الصوت وجرّبيه')+'</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>')
-   :'<p>المتصفح ده ما بيدعمش تشغيل الصوت. التنبيهات المكتوبة والذكر على الشاشة شغالين عادي.</p>';
-  return narrow(`${subhead('info','التنبيهات الصوتية','تنبيهات صوتية جاهزة، وذكر بيظهر على الشاشة، كله بيشتغل والتطبيق مفتوح.','gold')}
+   ?('<p class="smallnote">'+(cfg.unlocked?'الصوت مفعّل.':'فعّل الصوت مرة واحدة، وبعدها تعمل التنبيهات وحدها.')+'</p>'
+     +'<div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">'+(cfg.unlocked?'جرّب الصوت':'فعّل الصوت وجرّبه')+'</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>')
+   :'<p>هذا المتصفح لا يدعم تشغيل الصوت. والتنبيهات المكتوبة والذكر على الشاشة يعملان عاديًا.</p>';
+  return narrow(`${subhead('info','التنبيهات الصوتية','تنبيهات صوتية جاهزة، وذكر يظهر على الشاشة، وكلها تعمل والتطبيق مفتوح.','gold')}
   <article class="card">${nativeNote}${sound}</article>
   <article class="card"><h2>التنبيهات</h2>
    <div class="stack">${ROWS.map(([k,t,d])=>`<label class="salawat"><input type="checkbox" data-voice="${k}" ${cfg[k]?'checked':''}><span><b>${esc(t)}</b><small class="smallnote">${esc(d)}</small></span></label>`).join('')}</div>
   </article>
-  <p class="smallnote">كل ده بيشتغل والتطبيق مفتوح بس، وبيقف لوحده أول ما تقفلي التاب أو الشاشة، عشان ميسحبش بطارية.</p>
+  <p class="smallnote">كل هذا يعمل والتطبيق مفتوح فقط، ويتوقف وحده بمجرد إغلاق التبويب أو الشاشة، حتى لا يستهلك البطارية.</p>
   <p class="smallnote">الصوتيات: من إنتاج أثر</p>`);
  }
  function click(b){
   if(b.dataset.voice==='unlock'){
    play('salawat',SALAWAT).then(ok=>{
     cfg.unlocked=!!ok;save();
-    say(ok?'اتفعّل الصوت.':'المتصفح منع التشغيل. دوسي على الزرار تاني.');
+    say(ok?'تم تفعيل الصوت.':'منع المتصفح التشغيل. اضغط الزر مرة أخرى.');
     if(ok)start();else stop();
     try{render()}catch{}
    });

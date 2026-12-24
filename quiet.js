@@ -99,6 +99,6 @@ export function cardHtml(c){
   <div class="reminder-head"><b>${c.label}</b><button class="pill" type="button" data-quiet-close aria-label="إغلاق">إغلاق</button></div>
   <p class="${c.kind==='dhikr'?'quiet-dhikr':'quote'}">${c.text}</p>
   ${c.note?`<p class="smallnote">${c.note}</p>`:''}
-  <p class="smallnote quiet-hint">دوس في أي مكان تقفلها.</p>
+  <p class="smallnote quiet-hint">اضغط في أي مكان لتُغلق.</p>
  </div>`;
 }

@@ -72,7 +72,7 @@ const D={
 'تعذّر تشغيل الأذان.':'Could not play the adhan.','تعذّر تشغيل الأذان. تأكد من الاتصال بالإنترنت.':'Could not play the adhan. Check your connection.',
 'تم إيقاف الأذان.':'Adhan stopped.','منع المتصفح التشغيل التلقائي. اضغط تشغيل الأذان.':'The browser blocked autoplay. Tap play adhan.',
 'المتصفح منع التشغيل. جرّب من صفحة المواقيت.':'The browser blocked playback. Try from the prayer times page.',
-'المتصفح منع التشغيل. دوسي على الزرار تاني.':'The browser blocked playback. Tap the button again.',
+'منع المتصفح التشغيل. اضغط الزر مرة أخرى.':'The browser blocked playback. Tap the button again.',
 'التلاوة:':'Recitation:','تشغيل أو إيقاف التلاوة':'Play or stop recitation','الصوت مفعّل.':'Sound is on.',
 'الأذان يعمل الآن.':'The adhan is playing now.','تم إيقاف الصوت.':'Sound stopped.',
 'اقتربت صلاة …':'A prayer is approaching…','الدعاء بعد الأذان':'Dua after the adhan',
@@ -98,7 +98,7 @@ const D={
 'الصلاة على النبي ﷺ كل ٣ ساعات':'Salawat every 3 hours','الصلاة على النبي ﷺ':'Salawat on the Prophet ﷺ',
 'هل صليت على النبي اليوم؟':'Have you sent salawat today?','حان موعد أذكار الصباح':'Time for the morning dhikr',
 'حان موعد أذكار المساء':'Time for the evening dhikr','أذكار الصباح جاهزة، ابدأ بيها يومك.':'The morning dhikr is ready; start your day with it.',
-'أذكار المساء جاهزة.':'The evening dhikr is ready.','تنبيهات صوتية جاهزة، وذكر بيظهر على الشاشة، كله بيشتغل والتطبيق مفتوح.':'Voice reminders and on-screen dhikr work while the app is open.',
+'أذكار المساء جاهزة.':'The evening dhikr is ready.','تنبيهات صوتية جاهزة، وذكر يظهر على الشاشة، وكلها تعمل والتطبيق مفتوح.':'Voice reminders and on-screen dhikr work while the app is open.',
 'إغلاق التنبيه':'Dismiss','اسمح بإشعارات الهاتف':'Allow phone notifications','إشعارات الهاتف مفعّلة على المتصفح ده.':'Phone notifications are enabled in this browser.',
 'إشعارات الهاتف مرفوضة من إعدادات المتصفح. ويمكن السماح بها من إعدادات الموقع.':'Phone notifications are blocked in the browser settings. You can allow them from the site settings.',
 'هذا المتصفح لا يدعم إشعارات الهاتف. وسيظهر التنبيه داخل التطبيق فقط.':'This browser does not support phone notifications. Reminders will show inside the app only.',
@@ -108,9 +108,9 @@ const D={
 'الإشعارات مرفوضة من إعدادات المتصفح.':'Notifications are blocked in the browser settings.',
 'فعّلي الإشعارات لأثر من الإعدادات.':'Allow notifications for Athar from settings.',
 'اسمحي لأثر بالمنبهات الدقيقة من الإعدادات.':'Allow precise alarms for Athar from settings.',
-'لو الإشعار ده وصلك، يبقى الإشعارات شغالة على الجهاز.':'If you got this notification, notifications work on your device.',
+'إن وصلك هذا الإشعار فالإشعارات تعمل على الجهاز.':'If you got this notification, notifications work on your device.',
 'تجربة من أثر':'Test from Athar','أرسلناه، انظر الشاشة.':'Sent; check your screen.',
-'انتهت المهلة':'Timed out','رد غير مفهوم':'Unexpected response','كارت صغير يختفي لوحده بعد ٢٠ ثانية.':'A small card that disappears on its own after 20 seconds.',
+'انتهت المهلة':'Timed out','رد غير مفهوم':'Unexpected response','بطاقة صغيرة تختفي وحدها بعد ٢٠ ثانية.':'A small card that disappears on its own after 20 seconds.',
 // القرآن والفهرس
 'القرآن الكريم':'The Quran','المصحف كاملًا':'The full Quran',
 'المصحف كاملًا بالرسم العثماني، مع علامة للعودة إلى موضع القراءة.':'The full Quran in the Uthmani script, with a bookmark to return to where you were.',
@@ -282,7 +282,7 @@ Object.assign(D,{
 'ذكر يظهر على الشاشة من غير صوت، وآية اليوم وحديث اليوم مرة لكل واحد في يومه. اضغط البطاقة فتُغلق، ولا تفتح شيئًا آخر.':'A dhikr appears on screen with no sound at all, and the verse and hadith of the day once each. Tap the card to dismiss it; it never opens anything else.',
 'كل ربع ساعة':'every 15 minutes','كل نص ساعة':'every 30 minutes','كل ساعة':'every hour','كل ساعتين':'every 2 hours',
 'ساعات الهدوء':'Quiet hours','اعرض شكل البطاقة':'Preview the card','ذكر':'Dhikr','إغلاق':'Close',
-'دوس في أي مكان تقفلها.':'Tap anywhere to dismiss.','آية اليوم':'Verse of the day','حديث اليوم':'Hadith of the day',
+'اضغط في أي مكان لتُغلق.':'Tap anywhere to dismiss.','آية اليوم':'Verse of the day','حديث اليوم':'Hadith of the day',
 'تم تفعيل الذكر على الشاشة.':'On-screen dhikr is on.','تم إيقاف الذكر على الشاشة.':'On-screen dhikr is off.',
 'يظهر والتطبيق مفتوح، ويصل كإشعار صامت على شاشة الهاتف والتطبيق مغلق. وفي ساعات الهدوء لا يظهر شيء على الإطلاق. والتنبيهات الصوتية (الأذان والدعاء والصلاة على النبي وأذكار الصباح والمساء) كما هي لم تتغير.':'It appears while the app is open, and arrives as a silent notification on your phone screen with the app closed. During quiet hours nothing appears at all. The audio alerts (adhan, dua, salawat, morning and evening adhkar) are unchanged.'
 });

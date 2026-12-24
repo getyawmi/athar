@@ -64,7 +64,7 @@ export async function disable(){
 export async function test(){
   try{
     const reg=await navigator.serviceWorker.ready;
-    await reg.showNotification('تجربة من أثر',{body:'لو الإشعار ده وصلك، يبقى الإشعارات شغالة على الجهاز.',icon:'./assets/icon-192.png',badge:'./assets/icon-192.png',lang:'ar',dir:'rtl',tag:'athar-test',data:{url:new URL('./#reminders',location.href).href}});
+    await reg.showNotification('تجربة من أثر',{body:'إن وصلك هذا الإشعار فالإشعارات تعمل على الجهاز.',icon:'./assets/icon-192.png',badge:'./assets/icon-192.png',lang:'ar',dir:'rtl',tag:'athar-test',data:{url:new URL('./#reminders',location.href).href}});
     return {ok:true};
   }catch(e){return {ok:false,error:String(e&&e.message||e)}}
 }
