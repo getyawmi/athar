@@ -60,6 +60,7 @@ public final class AdhanScheduler {
             if (quiet != null) e.putString("quiet", quiet.toString());
             e.putLong("synced_at", System.currentTimeMillis());
             e.apply();
+            QuietScheduler.apply(c);
         } catch (Exception ignored) { }
         rescheduleAll(c);
     }

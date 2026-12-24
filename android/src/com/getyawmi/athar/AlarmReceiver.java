@@ -19,7 +19,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (intent == null) return;
         // دوس على الكارت الهادي: بيتقفل ومش بيفتح أي حاجة
         if ("com.getyawmi.athar.QUIET_DISMISS".equals(intent.getAction())) {
-            Notify.nm(ctx).cancel(40);
+            if (Notify.nm(ctx) != null) Notify.nm(ctx).cancel(40);
             return;
         }
         String kind = intent.getStringExtra("kind");
