@@ -194,7 +194,7 @@ const D={
 // ===== دفعة تانية من النصوص =====
 Object.assign(D,{
 'رحلة رمضان · 30 يوم':'Ramadan journey · 30 days',
-'ليس المهم ما عملتَ، بل ما تركتَه وراءك':'What matters is what you leave behind',
+'رمضان يمضي، ويبقى أثرك':'Ramadan passes, and your mark remains',
 'ابدأ رحلة رمضان':'Start the Ramadan journey','ثبّت التطبيق على هاتفك':'Install Athar on your phone',
 'التاريخ الهجري':'Hijri date','الصلاة القادمة':'Next prayer','تتغير كل يوم':'Changes every day','يتغيّر كل يوم':'Changes every day',
 'شارك الصورة':'Share the image','اقرأ السورة':'Read the surah','شرح مبسط':'Simple explanation','باقي الأحاديث':'More hadiths',
