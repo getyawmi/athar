@@ -645,3 +645,10 @@ html[dir=ltr] .sl-score{direction:ltr}
 .tj-idx{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:100px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;min-height:38px}
 .tj-idx:hover{filter:brightness(.96)}
 .tj-sec{scroll-margin-top:14px}
+
+/* التجويد: مراتب الحكم داخل الكارت */
+.tj-ranks{list-style:none;padding:0;margin:6px 0 2px;display:grid;gap:6px}
+.tj-ranks li{font-size:13.5px;line-height:1.85;color:var(--muted);border-inline-start:2px solid var(--line);padding-inline-start:10px}
+.tj-ranks b{color:var(--ink);font-size:14px}
+.tj-ranks .tj-ex-sm{font-size:19px;color:var(--ink);margin:0 4px}
+.tj-ranks .tj-ref-sm{display:block;font-size:12px;color:var(--muted)}
