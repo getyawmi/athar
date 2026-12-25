@@ -8,7 +8,7 @@ let L='ar';
 const D={
 // القايمة السفلية والهيدر
 'الرئيسية':'Home','القرآن':'Quran','الصيام':'Fasting','زكاة الفطر':'Zakat al-Fitr','حاسبة زكاة الفطر':'Zakat al-Fitr calculator','ليلة القدر':'Laylat al-Qadr','الصلوات الخمس':'The five prayers','دعاء ختم القرآن':'Dua at the end of the Quran','ابدأ من هنا':'Start here','المناسبات الهجرية':'Hijri occasions','عاشوراء وعرفة والأشهر الحرم':'Ashura, Arafah and the sacred months','دليل قصير لأول مرة':'A short first-time guide','أدعية الختم من القرآن والسنة':'Duas for finishing, from the Quran and Sunnah','علامة لكل صلاة في اليوم':'A tick for each prayer of the day','علاماتها ودعاؤها وخطة العشر الأواخر':'Its signs, its dua, and a plan for the last ten nights','الأذكار':'Dhikr','المزيد':'More','أحكام التجويد':'Tajweed rules','أشهر الأحكام بأمثلتها من القرآن':'The best-known rules, with Quranic examples','التجويد':'Tajweed',
-'أثر':'Athar','رفيقك في الشهر الكريم':'Your companion in the blessed month',
+'أثر':'Athar','السنة والحديث':'Sunnah and hadith','رفيقك في الشهر الكريم':'Your companion in the blessed month',
 'تفعيل الوضع الليلي':'Switch to dark mode','تفعيل الوضع النهاري':'Switch to light mode',
 'ثبّت التطبيق':'Get the app','سياسة الخصوصية':'Privacy policy',
 'القرآن والذكر':'Quran and dhikr','العبادة والمواقيت':'Worship and times','المواسم':'Seasons and occasions','المناسبات':'Hijri occasions','المكتبة':'Library','التطبيق':'The app',
