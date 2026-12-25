@@ -206,7 +206,7 @@ export function voiceUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,external,r
   const nativeNote=window.AtharNative?'<p class="smallnote">داخل التطبيق المثبَّت تصدر التنبيهات الصوتية من التطبيق نفسه، وهذه الصفحة تضبط التشغيل والإيقاف فقط.</p>':'';
   const sound=AUDIO_OK
    ?('<p class="smallnote">'+(cfg.unlocked?'الصوت مفعّل.':'فعّل الصوت مرة واحدة، وبعدها تعمل التنبيهات وحدها.')+'</p>'
-     +'<div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">'+(cfg.unlocked?'جرّب الصوت':'فعّل الصوت وجرّبه')+'</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت دلوقتي</button></div>')
+     +'<div class="row-btns"><button type="button" class="pill primary" data-voice="unlock">'+(cfg.unlocked?'جرّب الصوت':'فعّل الصوت وجرّبه')+'</button><button type="button" class="pill" data-voice="stop">إيقاف الصوت الآن</button></div>')
    :'<p>هذا المتصفح لا يدعم تشغيل الصوت. والتنبيهات المكتوبة والذكر على الشاشة يعملان عاديًا.</p>';
   return narrow(`${subhead('info','التنبيهات الصوتية','تنبيهات صوتية جاهزة، وذكر يظهر على الشاشة، وكلها تعمل والتطبيق مفتوح.','gold')}
   <article class="card">${nativeNote}${sound}</article>

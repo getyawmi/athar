@@ -147,7 +147,7 @@ export function khatmaUI({icon,swatch,subhead,narrow,pill,esc,N,st,say,render,ge
   const banner=connected?'':`<div class="card khatma-note"><b>${icon('info','chev')} وضع الجهاز</b><p>المجموعة لم تتصل بعد، فما تفعله هنا لن يراه أحد آخر.</p></div>`;
   if(!name)return narrow(`${subhead('book','الختمة','٣٠ جزءًا نتقاسمها: كل جزء يستوعب ١٠ قرّاء، ومن حجز الجزء فهو الذي يفتحه ويقرؤه.','green')}${banner}
    <article class="card">
-    <h2>اسمك إيه؟</h2>
+    <h2>ما اسمك؟</h2>
     <p class="smallnote">الاسم الأول فقط هو الذي سيظهر بجانب الجزء الذي تأخذه.</p>
     <label class="searchbar" for="khatma-name"><input id="khatma-name" type="text" maxlength="24" autocomplete="given-name" placeholder="مثلًا: سارة" value=""></label>
     <button type="button" class="pill primary" data-k="save-name">يلا نبدأ</button>
