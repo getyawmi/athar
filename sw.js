@@ -1,4 +1,4 @@
-const CACHE='layali-static-v85';
+const CACHE='layali-static-v86';
 const RUNTIME='layali-runtime-v1';
 const files=['./','./index.html','./styles.css','./assets/fonts.css','./app.js','./i18n.js','./quiet.js','./daily-ayah.js','./daily-hadith.js','./daily-hadith-content.js','./sunnah-content.js','./names.js','./names-content.js','./hifz.js','./quransearch.js','./content.js','./clock.js','./prayer.js','./prayerui.js','./cities.js','./journey.js','./journey-content.js','./extras.js','./extras-content.js','./reminders.js','./push.js','./native.js','./manifest.webmanifest','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/icon-maskable-512.png','./assets/apple-touch-icon.png','./assets/night.svg','./assets/amiri-arabic.woff2','./assets/amiri-latin.woff2','./assets/noto-ui.woff2','./assets/art/hero.webp','./assets/art/hero-800.webp','./assets/art/hero.jpg','./assets/og-image.jpg','./download/','./download/index.html','./privacy/','./privacy/index.html'];
 const staticUrls=new Set(files.map(path=>new URL(path,self.registration.scope).href));
@@ -72,8 +72,17 @@ async function quietContent(what){
   const h=p.hadith[dayNumber()%p.hadith.length];
   return {title:'حديث اليوم',body:h.t};
  }
- const list=p.dhikr&&p.dhikr.length?p.dhikr:['سبحان الله وبحمده، سبحان الله العظيم'];
- return {title:'ذكر',body:list[dayNumber()*2%list.length]};
+ const raw=(p.dhikr&&p.dhikr.length)?p.dhikr:[{t:'سُبْحَانَ اللهِ وَبِحَمْدِهِ',s:'صحيح مسلم ٢٦٩٤'}];
+ const list=raw.map(x=>typeof x==='string'?{t:x,s:''}:x).filter(x=>x&&x.t);
+ const st=await quietState();
+ let hist=Array.isArray(st.dhikrHistory)?st.dhikrHistory.slice(-8):[];
+ const last=hist.length?hist[hist.length-1]:-1;
+ let idxs=list.map((_,i)=>i).filter(i=>!hist.includes(i)&&i!==last);
+ if(!idxs.length)idxs=list.map((_,i)=>i).filter(i=>i!==last);
+ if(!idxs.length)idxs=list.map((_,i)=>i);
+ const i=idxs[Math.floor(Math.random()*idxs.length)];
+ await quietSave({dhikrHistory:[...hist,i].slice(-12)});
+ return {title:'ذكر',body:list[i].t};
 }
 
 async function showQuiet(data){

@@ -9,20 +9,46 @@ const KEY='quiet';
 const CACHE='athar-quiet';
 const FILE='./__quiet-state';
 const DEFAULTS={on:true,every:30,from:23,to:6};
-const DHIKR=[
- 'سبحان الله وبحمده، سبحان الله العظيم',
- 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
- 'أستغفر الله وأتوب إليه',
- 'اللهم صل وسلم على نبينا محمد',
- 'سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر',
- 'لا حول ولا قوة إلا بالله',
- 'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم',
- 'يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين',
- 'اللهم إني أسألك العفو والعافية',
- 'اللهم آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار',
- 'سبحان الله وبحمده عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته',
- 'اللهم إني أصبحت أشهدك، وأشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت'
+// قائمة الذكر بتتقرا من assets/quiet-pool.json، وكل واحد فيها متأكد من مصدره:
+// قرآن (نص المصحف نفسه) أو حديث في البخاري/مسلم أو حديث حكم عليه الألباني أو
+// دار السلام بالصحة. اللي كان فيه ضعف أو خلاف اتشال، مش موجود هنا.
+// الاحتياطي ده لو الملف مش موجود لأي سبب: أربعة أذكار متأكدة بمصادرها.
+const FALLBACK=[
+ {t:'سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ العَظِيمِ',s:'صحيح البخاري ٦٦٨٢'},
+ {t:'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',s:'صحيح البخاري ٦٣٠٧'},
+ {t:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ',s:'صحيح البخاري ٦٣٨٤'},
+ {t:'سُبْحَانَ اللهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',s:'صحيح مسلم ٢٧٢٦'}
 ];
+const POOL_URL='./assets/quiet-pool.json';
+const PICKED='layali.quiet.picked';
+let POOL=null;
+
+// بيختار ذكر مختلف كل مرة: مفيش تكرار لنفس الذكر قبل ما تعدّي ٨ مرات،
+// ومستحيل يتكرر اللي لسه ظاهر حالًا.
+function pickDhikr(list){
+ let hist=[];
+ try{hist=JSON.parse(localStorage.getItem(PICKED)||'[]')}catch{hist=[]}
+ if(!Array.isArray(hist))hist=[];
+ const last=hist.length?hist[hist.length-1]:-1;
+ const keep=Math.max(0,Math.min(8,list.length-2));
+ const recent=new Set(hist.slice(-keep));
+ let idxs=list.map((_,i)=>i).filter(i=>!recent.has(i)&&i!==last);
+ if(!idxs.length)idxs=list.map((_,i)=>i).filter(i=>i!==last);
+ if(!idxs.length)idxs=list.map((_,i)=>i);
+ const i=idxs[Math.floor(Math.random()*idxs.length)];
+ try{localStorage.setItem(PICKED,JSON.stringify([...hist,i].slice(-12)))}catch{}
+ return list[i];
+}
+async function dhikrPool(){
+ if(POOL)return POOL;
+ try{
+  const r=await fetch(new URL(POOL_URL,document.baseURI),{cache:'no-cache'});
+  const d=await r.json();
+  const list=(d.dhikr||[]).map(x=>typeof x==='string'?{t:x,s:''}:x).filter(x=>x&&x.t);
+  POOL=list.length?list:FALLBACK;
+ }catch{POOL=FALLBACK}
+ return POOL;
+}
 
 export function settings(st){
  const v=(st&&st.get(KEY,DEFAULTS))||{};
@@ -81,8 +107,8 @@ export async function content(){
   const h=hadithToday();
   if(h)return {kind,label:'حديث اليوم',text:h.text,note:(h.title||'')+(h.source&&h.source.label?` · ${h.source.label}`:'')};
  }
- const i=Math.floor(Date.now()/(30*60*1000))%DHIKR.length;
- return {kind:'dhikr',label:'ذكر',text:DHIKR[i],note:''};
+ const d=pickDhikr(await dhikrPool());
+ return {kind:'dhikr',label:'ذكر',text:d.t,note:d.s||''};
 }
 // التبديل بين الأنواع: الذكر هو الأساس، والآية والحديث مرة في اليوم لكل واحد
 function pick(){
