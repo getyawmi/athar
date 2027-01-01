@@ -60,8 +60,8 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
   }
   return false;
  }
- function position(id){const p=st.get(posKey(id),null);return p&&Number.isInteger(p.s)?p.s:null}
- function savePosition(id,s){st.set(posKey(id),{s})}
+ function position(id){const p=st.get(posKey(id),null);if(!p||!Number.isInteger(p.s))return null;const b=byId(id);const hs=(b&&b.h)||null;if(p.h&&hs){const k=hs.indexOf(p.h);if(k>=0)return k}if(hs&&p.s>=hs.length)return null;return p.s}
+ function savePosition(id,s,h){st.set(posKey(id),{s,h:h||null})}
  function bookCard(id){
   const b=byId(id); if(!b)return '';
   const p=position(id);
@@ -114,7 +114,7 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
  }
  function reader(b,idx){
   const s=b.sections[idx];
-  savePosition(b.id,idx);
+  savePosition(b.id,idx,s&&s.h);
   return narrow(`<div class="reader-bar"><a class="pill" href="#library/book/${b.id}">${icon('right','chev')} الفهرس</a><span class="smallnote">${esc(b.title)} · ${N(idx+1)} من ${N(b.sections.length)}</span></div>
   <div class="lib-tools">
    <div class="lib-group"><span class="smallnote">حجم الخط</span>
