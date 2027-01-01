@@ -1,13 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="أثر">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="أثر">
+ <title>أثر — أيقونة المحراب</title>
  <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a201b"/><stop offset="1" stop-color="#17423a"/></linearGradient>
-  <mask id="cres">
-   <circle cx="30" cy="31" r="13.5" fill="#fff"/>
-   <circle cx="37.5" cy="25.5" r="12.5" fill="#000"/>
+  <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#f7eedb"/>
+   <stop offset="1" stop-color="#e4d1ae"/>
+  </linearGradient>
+  <mask id="crescent">
+   <circle cx="256" cy="272.5" r="84" fill="#fff"/>
+   <circle cx="281" cy="254.5" r="72" fill="#000"/>
   </mask>
  </defs>
- <rect width="64" height="64" rx="15" fill="url(#bg)"/>
- <path d="M0 47c10-3.6 20-5.4 32-5.4S54 43.4 64 47v17H0z" fill="#123c33"/>
- <path d="M0 54c12-3 22-4.4 32-4.4S52 51 64 54v10H0z" fill="#0e332c"/>
- <rect width="64" height="64" fill="#e8c98a" mask="url(#cres)"/>
+ <rect width="512" height="512" rx="120" fill="url(#cream)"/>
+ <path d="M 136,260 C 136,195 230.0,83 256.0,75 C 282.0,83 376,195 376,260 L 376,430 L 136,430 Z" fill="#123c31"/>
+ <rect width="512" height="512" fill="#f2e6cd" mask="url(#crescent)"/>
+ <rect x="159" y="403" width="194" height="11" fill="#c6a464"/>
 </svg>
