@@ -140,7 +140,7 @@ public final class AdhanScheduler {
         } catch (Exception ignored) { }
 
         for (int d = 0; d < DAYS; d++) {
-            for (int k = 0; k < 60; k++) cancel(c, d * 100 + k);
+            for (int k = 0; k < 70; k++) cancel(c, d * 100 + k);
         }
 
         int[] offMin = new int[5];
@@ -153,6 +153,7 @@ public final class AdhanScheduler {
             }
         } catch (Exception ignored) { }
 
+        boolean cannonOn = p.getBoolean("cannon_on", false);
         boolean iqamaOn = p.getBoolean("iqama_on", true);
         int iqamaMins = Math.max(0, Math.min(60, p.getInt("iqama_mins", 15)));
 
@@ -190,6 +191,17 @@ public final class AdhanScheduler {
                 long iftarAt = maghribAt - mins * 60000L;
                 if (iftarAt > now) set(c, am, exact, d * 100 + 40, iftarAt, AlarmReceiver.KIND_IFTAR, mins, adhan, "");
             }
+            // مدفع رمضان: إمساك عند الفجر، وإفطار عند المغرب — في رمضان بس، وبينضرب قبل الأذان بـ15 ثانية عشان الصوتين ميتلخبطوش
+            if (cannonOn && isRamadan(day)) {
+                if (!Double.isNaN(h[0])) {
+                    long imsakAt = midnight + Math.round(h[0] * 3600000.0) + offMin[0] * 60000L - 15000L;
+                    if (imsakAt > now) set(c, am, exact, d * 100 + 60, imsakAt, AlarmReceiver.KIND_CANNON, 0, adhan, "imsak");
+                }
+                if (!Double.isNaN(h[3])) {
+                    long iftarAt = midnight + Math.round(h[3] * 3600000.0) + offMin[3] * 60000L - 15000L;
+                    if (iftarAt > now) set(c, am, exact, d * 100 + 61, iftarAt, AlarmReceiver.KIND_CANNON, 3, adhan, "iftar");
+                }
+            }
             for (int i = 0; i < SALAWAT_HOURS.length; i++) {
                 Calendar t = (Calendar) day.clone();
                 t.set(Calendar.HOUR_OF_DAY, SALAWAT_HOURS[i]);
@@ -207,6 +219,17 @@ public final class AdhanScheduler {
         }
         p.edit().putLong("scheduled_at", now).putBoolean("exact_granted", exact).apply();
         AtharWidget.refresh(c);
+    }
+
+    // هل اليوم ده في رمضان؟ بنحسبه بالتقويم الهجري على الجهاز
+    static boolean isRamadan(Calendar day) {
+        try {
+            android.icu.util.IslamicCalendar h = new android.icu.util.IslamicCalendar();
+            h.setTimeInMillis(day.getTimeInMillis());
+            return h.get(android.icu.util.Calendar.MONTH) == 8; // رمضان = الشهر التاسع (٠-١١)
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static PendingIntent intentFor(Context c, int req, String kind, int slot, String adhan, String reminder, long at) {

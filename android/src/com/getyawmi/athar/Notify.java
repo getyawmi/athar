@@ -26,7 +26,9 @@ public final class Notify {
     public static final String CH_ADHKAR_SILENT = "adhkar_silent";
     public static final String CH_QUIET = "quiet_cards";
     public static final String CH_IFTAR = "iftar_warn";
-    public static final String CH_IQAMA = "iqama_warn";
+    public static final String CH_IQAMA = "iqama_media";
+    static final String CH_IQAMA_OLD = "iqama_warn";
+    public static final String CH_IQAMA_SILENT = "iqama_silent";
 
     // نفس عناوين تنبيهات اليوم اللي في الموقع
     static final String[][] ADHKAR = {
@@ -52,10 +54,24 @@ public final class Notify {
         play.setSound(null, null);
         m.createNotificationChannel(play);
 
+        // الإقامة: صوت الإشعار على ستريم الميديا، عشان أزرار الصوت في الموبايل تتحكم فيه
+        // زي الأذان والتنبيهات. القناة القديمة بتتشال لأن صوت القناة ما بيتغيّرش بعد إنشائها.
+        try { m.deleteNotificationChannel(CH_IQAMA_OLD); } catch (Exception ignored) { }
         NotificationChannel iqama = new NotificationChannel(CH_IQAMA, "الإقامة", NotificationManager.IMPORTANCE_HIGH);
-        iqama.setDescription("تنبيه بعد الأذان بدقايق، لما الصلاة تقام");
+        iqama.setDescription("تنبيه بعد الأذان بدقايق، لما الصلاة تقام (صوته بيتظبط بأزرار الصوت)");
         iqama.enableVibration(true);
+        iqama.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI,
+                new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
         m.createNotificationChannel(iqama);
+
+        NotificationChannel iqamaSilent = new NotificationChannel(CH_IQAMA_SILENT, "الإقامة (صوت)", NotificationManager.IMPORTANCE_HIGH);
+        iqamaSilent.setDescription("الإقامة لما التسجيل الصوتي بينطق «قد قامت الصلاة»");
+        iqamaSilent.setSound(null, null);
+        iqamaSilent.enableVibration(true);
+        m.createNotificationChannel(iqamaSilent);
 
         NotificationChannel warn = new NotificationChannel(CH_WARN, "اقتربت صلاة", NotificationManager.IMPORTANCE_HIGH);
         warn.setDescription("تنبيه قبل الأذان بخمس دقائق");
@@ -188,12 +204,16 @@ public final class Notify {
 
     // تنبيه الإقامة: بعد الأذان بدقايق، بيقول إن الصلاة قامت.
     static void iqama(Context c, int slot, long at) {
+        iqama(c, slot, at, false);
+    }
+
+    static void iqama(Context c, int slot, long at, boolean voice) {
         NotificationManager m = nm(c);
         if (m == null) return;
         String name = PrayerTimes.NAMES[Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, slot))];
         String time = DateFormat.getTimeFormat(c).format(new Date(at));
         String line = "صلاة " + name + " · " + time;
-        Notification n = new Notification.Builder(c, CH_IQAMA)
+        Notification n = new Notification.Builder(c, voice ? CH_IQAMA_SILENT : CH_IQAMA)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle("الإقامة — " + name)
                 .setContentText(line)

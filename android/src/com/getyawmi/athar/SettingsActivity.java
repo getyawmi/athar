@@ -178,6 +178,42 @@ public class SettingsActivity extends Activity {
         }
         paintChips(chipViews, minutes, current);
         iqamaCard.addView(chips);
+
+        LinearLayout voiceRow = new LinearLayout(this);
+        voiceRow.setOrientation(LinearLayout.HORIZONTAL);
+        voiceRow.setGravity(Gravity.CENTER_VERTICAL);
+        voiceRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        final Switch voiceSwitch = new Switch(this);
+        voiceSwitch.setChecked(p.getBoolean("iqama_voice", true));
+        voiceSwitch.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                AdhanScheduler.prefs(SettingsActivity.this).edit().putBoolean("iqama_voice", checked).apply();
+            }
+        });
+
+        TextView voiceName = new TextView(this);
+        voiceName.setText("صوت «قد قامت الصلاة»");
+        voiceName.setTextSize(14);
+        voiceName.setTextColor(0xFF1B2A24);
+        voiceName.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        voiceName.setPadding(dp(10), dp(6), 0, 0);
+
+        voiceRow.addView(voiceName);
+        voiceRow.addView(voiceSwitch);
+        iqamaCard.addView(voiceRow);
+
+        Button iqamaTry = new Button(this);
+        iqamaTry.setText("جرّب صوت الإقامة");
+        iqamaTry.setTextSize(13);
+        iqamaTry.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Speech.sayIqama(SettingsActivity.this);
+            }
+        });
+        iqamaCard.addView(iqamaTry);
+
         root.addView(iqamaCard);
 
         // سكوت الأذان لما تقلب الموبايل على وشه
@@ -223,17 +259,85 @@ public class SettingsActivity extends Activity {
         flipCard.addView(flipSub);
         root.addView(flipCard);
 
+        // مدفع رمضان
+        LinearLayout cannonCard = new LinearLayout(this);
+        cannonCard.setOrientation(LinearLayout.VERTICAL);
+        cannonCard.setBackgroundColor(Color.WHITE);
+        cannonCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams clp2 = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp2.bottomMargin = dp(10);
+        cannonCard.setLayoutParams(clp2);
+
+        LinearLayout cannonRow = new LinearLayout(this);
+        cannonRow.setOrientation(LinearLayout.HORIZONTAL);
+        cannonRow.setGravity(Gravity.CENTER_VERTICAL);
+        cannonRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        final Switch cannonSwitch = new Switch(this);
+        cannonSwitch.setChecked(p.getBoolean("cannon_on", false));
+        cannonSwitch.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                AdhanScheduler.prefs(SettingsActivity.this).edit().putBoolean("cannon_on", checked).apply();
+                rescheduleLater();
+            }
+        });
+
+        TextView cannonName = new TextView(this);
+        cannonName.setText("مدفع رمضان (إمساك وإفطار)");
+        cannonName.setTextSize(15);
+        cannonName.setTextColor(0xFF1B2A24);
+        cannonName.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        cannonName.setPadding(dp(10), 0, 0, 0);
+
+        cannonRow.addView(cannonName);
+        cannonRow.addView(cannonSwitch);
+        cannonCard.addView(cannonRow);
+
+        TextView cannonSub = new TextView(this);
+        cannonSub.setText("بيضرب مرة عند الفجر (الإمساك) ومرة عند المغرب (الإفطار)، في رمضان بس، وقبل الأذان بثواني عشان ميتلخبطش مع صوت الأذان.");
+        cannonSub.setTextSize(12);
+        cannonSub.setTextColor(0xFF5C6B62);
+        cannonSub.setPadding(0, dp(4), 0, dp(6));
+        cannonCard.addView(cannonSub);
+
+        LinearLayout cannonBtns = new LinearLayout(this);
+        cannonBtns.setOrientation(LinearLayout.HORIZONTAL);
+        cannonBtns.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        Button tryImsak = new Button(this);
+        tryImsak.setText("جرّب مدفع الإمساك");
+        tryImsak.setTextSize(12);
+        tryImsak.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Speech.sayCannon(SettingsActivity.this, "imsak"); }
+        });
+        Button tryIftar = new Button(this);
+        tryIftar.setText("جرّب مدفع الإفطار");
+        tryIftar.setTextSize(12);
+        tryIftar.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Speech.sayCannon(SettingsActivity.this, "iftar"); }
+        });
+        cannonBtns.addView(tryImsak);
+        cannonBtns.addView(tryIftar);
+        cannonCard.addView(cannonBtns);
+
+        root.addView(cannonCard);
+
         TextView note = new TextView(this);
         note.setTextSize(12);
         note.setTextColor(0xFF5C6B62);
-        note.setText("الصلاة على النبي بتتنبه ٦ صباحًا و٩ و١٢ و٣ و٦ و٩ مساءً. تنبيه «اقتربت صلاة» بييجي قبل الأذان بخمس دقايق. التنبيهات كلها بتتقال بتسجيلات جاهزة، ولو تسجيل ما اشتغلش عندك، التنبيه بيوصل مكتوب.");
+        note.setText("الصلاة على النبي بتتنبه ٦ صباحًا و٩ و١٢ و٣ و٦ و٩ مساءً. تنبيه «اقتربت صلاة» بييجي قبل الأذان بخمس دقايق. أذان الفجر بيتشغّل بتسجيل فيه «الصلاة خير من النوم»، وباقي الصلوات بالتسجيل اللي تختاريه. ولو تسجيل ما اشتغلش عندك، التنبيه بيوصل مكتوب.");
         note.setPadding(0, dp(6), 0, 0);
         root.addView(note);
 
         TextView credit = new TextView(this);
         credit.setTextSize(11);
         credit.setTextColor(0xFF7A857D);
-        credit.setText("الدعاء بعد الأذان — قراءة الشيخ سليمان الشويهي، من حصن المسلم الصوتي. المصدر: IslamHouse.com");
+        credit.setText("الدعاء بعد الأذان — قراءة الشيخ سليمان الشويهي، من حصن المسلم الصوتي. المصدر: IslamHouse.com\n" +
+                "صوت الإقامة: «Iqama during Ramadan» لـdaSupremo من ويكيميديا كومنز، رخصة CC BY-SA 4.0.\n" +
+                "أذان الفجر (بالتثويب): من مكتبة «الأذان بأصوات متعددة» — IslamHouse.com\n" +
+                "أصوات المدفع: Red Library: Guns Artillery من archive.org، ملكية عامة CC0 1.0.");
         credit.setPadding(0, dp(10), 0, 0);
         root.addView(credit);
 

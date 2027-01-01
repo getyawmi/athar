@@ -15,6 +15,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     public static final String KIND_QUIET = "quiet";
     public static final String KIND_IFTAR = "iftar";
     public static final String KIND_IQAMA = "iqama";
+    public static final String KIND_CANNON = "cannon";
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
@@ -75,8 +76,13 @@ public class AlarmReceiver extends BroadcastReceiver {
                     }
                 }
             }).start();
+        } else if (KIND_CANNON.equals(kind)) {
+            String which = intent.getStringExtra("which");
+            Speech.sayCannon(ctx, which == null ? "iftar" : which);
         } else if (KIND_IQAMA.equals(kind)) {
-            Notify.iqama(ctx, slot, at);
+            boolean iqamaVoice = AdhanScheduler.prefs(ctx).getBoolean("iqama_voice", true);
+            Notify.iqama(ctx, slot, at, iqamaVoice);
+            if (iqamaVoice) Speech.sayIqama(ctx);
         } else if (KIND_IFTAR.equals(kind)) {
             Notify.iftar(ctx, intent.getIntExtra("slot", 10), at);
         } else if (KIND_SALAWAT.equals(kind)) {

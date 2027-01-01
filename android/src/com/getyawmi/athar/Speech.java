@@ -22,6 +22,9 @@ public final class Speech {
 
     public static final String DUA = "اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.";
     public static final String SALAWAT = "اللهم صل وسلم على نبينا محمد.";
+    public static final String IQAMA = "قد قامت الصلاة، قد قامت الصلاة.";
+    public static final String IMSAK = "مدفع الإمساك.";
+    public static final String IFTAR = "مدفع الإفطار.";
 
     private Speech() { }
 
@@ -70,6 +73,24 @@ public final class Speech {
         play(c, morning ? R.raw.adhkar_sabah : R.raw.adhkar_masa, line,
                 morning ? "أذكار الصباح" : "أذكار المساء",
                 morning ? "dhikr/morning" : "dhikr/evening");
+    }
+
+    // الإقامة: تسجيل «قد قامت الصلاة» لو موجود في res/raw باسم iqama_voice،
+    // وإلا بننطقها بصوت الجهاز العربي لحد ما التسجيل يوصل.
+    public static void sayIqama(Context c) {
+        int raw = 0;
+        try { raw = c.getResources().getIdentifier("iqama_voice", "raw", c.getPackageName()); }
+        catch (Exception ignored) { }
+        if (raw != 0) play(c, raw, IQAMA, "الإقامة", "prayer");
+        else say(c, IQAMA, "الإقامة", "prayer");
+    }
+
+    // مدفع رمضان: إمساك عند الفجر، وإفطار عند المغرب (بيشتغل في رمضان بس)
+    public static void sayCannon(Context c, String which) {
+        boolean imsak = "imsak".equals(which);
+        play(c, imsak ? R.raw.cannon_imsak : R.raw.cannon_iftar,
+                imsak ? IMSAK : IFTAR,
+                imsak ? "مدفع الإمساك" : "مدفع الإفطار", "prayer");
     }
 
     // الدعاء بعد الأذان: تسجيل الشيخ سليمان الشويهي

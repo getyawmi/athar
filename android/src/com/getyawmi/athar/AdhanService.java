@@ -49,11 +49,13 @@ public class AdhanService extends Service {
         } else {
             startForeground(NOTIF_ID, n);
         }
-        play(adhan);
+        play(adhan, slot);
         return START_NOT_STICKY;
     }
 
-    private int rawFor(String adhan) {
+    // الفجر له تسجيل فيه «الصلاة خير من النوم» (من مكتبة IslamHouse)، وباقي الصلوات بالتسجيل المختار
+    private int rawFor(String adhan, int slot) {
+        if (slot == 0) return R.raw.adhan_fajr;
         if ("aqib".equals(adhan)) return R.raw.adhan_aqib;
         if ("commons".equals(adhan)) return R.raw.adhan_commons;
         if ("azan".equals(adhan)) return R.raw.adhan_azan;
@@ -61,7 +63,7 @@ public class AdhanService extends Service {
         return R.raw.adhan_cc0;
     }
 
-    private void play(String adhan) {
+    private void play(String adhan, int slot) {
         releasePlayer();
         // على ستريم الميديا: أزرار الصوت في الموبايل بتتحكم فيه فعلًا (فوق وتحت)،
         // والوضع الصامت مش بيكتم الميديا (بيكتم الرنين والتنبيهات بس).
@@ -70,7 +72,7 @@ public class AdhanService extends Service {
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
         try {
-            player = MediaPlayer.create(this, rawFor(adhan), attrs, AudioManager.AUDIO_SESSION_ID_GENERATE);
+            player = MediaPlayer.create(this, rawFor(adhan, slot), attrs, AudioManager.AUDIO_SESSION_ID_GENERATE);
         } catch (Exception e) {
             player = null;
         }
