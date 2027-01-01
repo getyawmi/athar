@@ -14,7 +14,7 @@ export function shareUI({icon,subhead,narrow,pill,esc,N,say}){
   const list=inCat(c);
   const chips=CATS.map(([k,label])=>`<a class="share-chip${k===c?' on':''}" href="#gallery/${k}"${k===c?' aria-current="page"':''}>${label} <b>${N(inCat(k).length)}</b></a>`).join('');
   const tiles=list.map((s,i)=>`<a class="share-tile" href="#gallery/${c}/${i}"><img src="${thumb(s.id)}" alt="${esc(s.text)}" width="540" height="960" loading="lazy" decoding="async"></a>`).join('');
-  return narrow(`${subhead('lamp','صور تشاركها',`${N(SHARE.length)} صورة بأحاديث وآيات وأذكار وأدعية ومواعيد، كل واحدة بمصدرها. حمّلها أو شاركها.`,'gold')}
+  return narrow(`${subhead('lamp','صور تشاركها',`${N(SHARE.length)} صورة بأحاديث وآيات وأذكار وأدعية وأسماء الله وقصص الأنبياء، كل واحدة بمصدرها. حمّلها أو شاركها.`,'gold')}
   <div class="share-filters" role="tablist">${chips}</div>
   <div class="share-grid">${tiles}</div>
   <p class="smallnote">كل صورة مكتوب عليها مصدرها. والصور تُحمَّل عند فتح الصفحة، وليست محفوظة داخل التطبيق.</p>`);
