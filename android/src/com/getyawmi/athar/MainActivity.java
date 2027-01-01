@@ -16,6 +16,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
@@ -32,6 +33,12 @@ import android.webkit.WebViewClient;
 import android.webkit.ValueCallback;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
@@ -61,6 +68,8 @@ public class MainActivity extends Activity {
     static final int REQ_GEO = 2;
 
     private WebView web;
+    private View splash;
+    private long splashAt;
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
     private volatile boolean offlineServed = false;
@@ -96,7 +105,19 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(savedReceiver, f, Context.RECEIVER_EXPORTED);
             else registerReceiver(savedReceiver, f);
         } catch (Exception e) { Log.d("Athar", "dl receiver: " + e); }
-        setContentView(web);
+        // شاشة البداية: أيقونة المحراب وتحتها «أثر» بنفس خط ولون الهيدر
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        splash = buildSplash();
+        root.addView(splash, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        splashAt = SystemClock.uptimeMillis();
+        setContentView(root);
+        splashBars(true);
+        web.postDelayed(new Runnable() {
+            @Override public void run() { hideSplash(); }
+        }, 4000);
         // أحداث مشغّل التلاوة بترجع للصفحة عشان تحدّث حالتها
         QuranService.setListener(new QuranService.Listener() {
             @Override public void onQuranEvent(final String kind) {
@@ -227,6 +248,74 @@ public class MainActivity extends Activity {
         }
     }
 
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    // أيقونة المحراب في نص الشاشة بالظبط (نفس مكان أيقونة سيستم أندرويد ١٢)،
+    // وكلمة «أثر» تحتها، فمفيش أي قفزة لما شاشة النظام تختفي.
+    private View buildSplash() {
+        FrameLayout box = new FrameLayout(this);
+        box.setBackgroundColor(0xFF123C31);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.mipmap.ic_launcher);
+        int ip = dp(160);
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(ip, ip);
+        ilp.gravity = Gravity.CENTER;
+        box.addView(icon, ilp);
+        ImageView word = new ImageView(this);
+        word.setImageResource(R.drawable.splash_wordmark);
+        int ww = dp(62);
+        FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(ww, FrameLayout.LayoutParams.WRAP_CONTENT);
+        wlp.gravity = Gravity.CENTER;
+        box.addView(word, wlp);
+        word.post(new Runnable() {
+            @Override public void run() {
+                word.setTranslationY(ip / 2f + dp(12) + word.getHeight() / 2f);
+            }
+        });
+        // أي لمسة تخلي الشاشة تمشي على طول
+        box.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, android.view.MotionEvent e) {
+                hideSplash();
+                return false;
+            }
+        });
+        return box;
+    }
+
+    // شريط الحالة بيبقى بنفس خضرة الشاشة وقت الترحيب، وبعدها يرجعلنا كريمي
+    private void splashBars(boolean on) {
+        try {
+            android.view.Window w = getWindow();
+            int green = 0xFF123C31, cream = 0xFFF8F3E8;
+            w.setStatusBarColor(on ? green : cream);
+            w.setNavigationBarColor(on ? green : cream);
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.view.WindowInsetsController c = w.getInsetsController();
+                if (c != null) {
+                    int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                    c.setSystemBarsAppearance(on ? 0 : mask, mask);
+                }
+            } else {
+                w.getDecorView().setSystemUiVisibility(on ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private void hideSplash() {
+        final View s = splash;
+        if (s == null) return;
+        splash = null;
+        s.animate().alpha(0f).setDuration(260).withEndAction(new Runnable() {
+            @Override public void run() {
+                ViewGroup p = (ViewGroup) s.getParent();
+                if (p != null) p.removeView(s);
+                splashBars(false);
+            }
+        }).start();
+    }
+
     private void injectQuranShim() {
         try { web.evaluateJavascript(QURAN_SHIM, null); } catch (Exception ignored) { }
     }
@@ -302,6 +391,11 @@ public class MainActivity extends Activity {
             // لو الصفحة اتبنت قبل الشيم، بنحقنه تاني (الشيم نفسه بيمنع التكرار)
             injectQuranShim();
             injectBackShim();
+            // سيب الاسم يبان لحظة، وبعدها امزج الشاشة في الموقع
+            long shown = SystemClock.uptimeMillis() - splashAt;
+            view.postDelayed(new Runnable() {
+                @Override public void run() { hideSplash(); }
+            }, Math.max(0, 1100 - shown));
         }
 
         @Override

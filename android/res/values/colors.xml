@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#f2e6cd</color>
+    <!-- نفس خضرة الأيقونة، عشان شاشة البداية تطلع بنفس لون شاشة النظام -->
+    <color name="splash_green">#123c31</color>
 </resources>

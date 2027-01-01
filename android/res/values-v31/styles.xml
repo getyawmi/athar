@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- شاشة البداية على أندرويد ١٢+: خلفية كريمي وأيقونة المحراب في النص -->
+    <!-- شاشة البداية على أندرويد ١٢+: نفس خضرة الأيقونة، والأيقونة زي ما النظام بيرسمها -->
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#f8f3e8</item>
         <item name="android:statusBarColor">#f8f3e8</item>
         <item name="android:navigationBarColor">#f8f3e8</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowSplashScreenBackground">#f2e6cd</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">#f2e6cd</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_green</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_green</item>
     </style>
 </resources>
