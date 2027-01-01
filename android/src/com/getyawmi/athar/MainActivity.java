@@ -29,6 +29,9 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
@@ -108,8 +111,9 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl(ORIGIN + "/index.html");
+        registerBack();
         web.post(new Runnable() {
-            @Override public void run() { injectQuranShim(); }
+            @Override public void run() { injectQuranShim(); injectBackShim(); }
         });
         watchNetwork();
         // جدولة المنبهات وتحديث نسخة الموقع في الخلفية: مش على خيط الواجهة
@@ -175,6 +179,54 @@ public class MainActivity extends Activity {
     static final String QURAN_SHIM =
             "(function(){\n if(!window.AtharNative||window.__atharQuran)return;\n window.__atharQuran=1;\n var Real=window.Audio, L={}, cur=null, real=null;\n function fire(t){var a=L[t]||[];for(var i=0;i<a.length;i++){try{a[i]({type:t})}catch(e){}}}\n function isQuran(u){return /^https?:\\/\\/everyayah\\.com\\/data\\//.test(u||'')}\n function A(){\n  var s=this;\n  s.preload='none'; s._paused=true; s._src=''; s._q=false; cur=s;\n  s.addEventListener=function(t,f){(L[t]=L[t]||[]).push(f)};\n  s.removeEventListener=function(t,f){var a=L[t]||[];var i=a.indexOf(f);if(i>=0)a.splice(i,1)};\n  s.removeAttribute=function(n){\n   if(n!=='src')return;\n   if(s._q){s._src='';try{AtharNative.quranStop()}catch(e){}}\n   else if(real){try{real.pause();real.removeAttribute('src')}catch(e){}}\n  };\n  s.play=function(){\n   if(!isQuran(s._src)){\n    s._q=false;\n    try{\n     if(!real)real=new Real();\n     real.src=s._src;\n     real.onended=function(){if(typeof s.onended==='function'){try{s.onended()}catch(e){}}fire('ended')};\n     real.onerror=function(){if(typeof s.onerror==='function'){try{s.onerror()}catch(e){}}fire('error')};\n     return real.play();\n    }catch(e){return Promise.resolve()}\n   }\n   s._q=true; s._paused=false;\n   try{AtharNative.quranPlay(s._src||'')}catch(e){}\n   fire('play');\n   try{return Promise.resolve()}catch(e){return null}\n  };\n  s.pause=function(){\n   if(s._q){\n    if(document.hidden)return;                 // الشاشة قفلت؟ سيبها شغالة\n    s._paused=true;\n    try{AtharNative.quranPause()}catch(e){}\n    fire('pause');\n    return;\n   }\n   if(real){try{real.pause()}catch(e){}}\n   s._paused=true;\n   fire('pause');\n  };\n }\n try{\n  Object.defineProperty(A.prototype,'src',{get:function(){return this._src},set:function(v){this._src=v}});\n  Object.defineProperty(A.prototype,'paused',{get:function(){return this._q?this._paused:(real?real.paused:this._paused)}});\n }catch(e){}\n window.Audio=A;\n window.__atharQuranEvent=function(k){\n  if(cur){\n   if(k==='play')cur._paused=false;\n   if(k==='pause'||k==='error')cur._paused=true;\n  }\n  fire(k);\n };\n})();\n";
 
+    // زرار الرجوع: الموقع كله مسارات #، والويب فيو مش دايمًا بيحفظها،
+    // فبنسجّل هنا تاريخ التنقّل جوه الصفحة نفسها.
+    static final String BACK_SHIM =
+            "(function(){\n if(window.__atharBack)return;\n var stack=[],last=(location.hash||'#home'),sup=false;\n function cur(){return location.hash||'#home'}\n function overlayOpen(){\n  try{\n   var l=document.getElementById('reminder-layer');\n   if(l&&!l.hidden&&l.innerHTML)return true;\n  }catch(e){}\n  return false;\n }\n function closeOverlay(){\n  try{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))}catch(e){}\n }\n window.addEventListener('hashchange',function(){\n  var h=cur();\n  if(sup){sup=false;last=h;return}\n  if(h!==last){stack.push(last);if(stack.length>80)stack.shift()}\n  last=h;\n });\n window.__atharBack=function(){\n  if(overlayOpen()){closeOverlay();return true}\n  while(stack.length){\n   var h=stack.pop();\n   if(h===cur())continue;\n   sup=true;\n   try{location.hash=h;return true}catch(e){sup=false}\n  }\n  return false;\n };\n})();\n";
+
+    private void injectBackShim() {
+        try { web.evaluateJavascript(BACK_SHIM, null); } catch (Exception ignored) { }
+    }
+
+    // قافل طبقة فوق الصفحة؟ رجّع لصفحة قبلها؟ مفيش حاجة؟ اقفل التطبيق.
+    void handleBack() {
+        final WebView w = web;
+        if (w == null) { finish(); return; }
+        try {
+            w.evaluateJavascript(
+                    "(function(){try{return window.__atharBack&&window.__atharBack()?'1':'0'}catch(e){return '0'}})()",
+                    new ValueCallback<String>() {
+                        @Override public void onReceiveValue(String v) {
+                            if (v != null && v.indexOf('1') >= 0) return;
+                            if (web != null && web.canGoBack()) { web.goBack(); return; }
+                            finish();
+                        }
+                    });
+        } catch (Throwable t) {
+            if (w.canGoBack()) w.goBack(); else finish();
+        }
+    }
+
+    // أندرويد ١٣ وأحدث: النظام هو اللي بيستقبل الرجوع، فلازم نسجّل نفسنا.
+    private void registerBack() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try { BackCompat.register(this); } catch (Throwable ignored) { }
+    }
+
+    private static final class BackCompat {
+        static void register(final MainActivity a) {
+            a.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    new OnBackInvokedCallback() {
+                        @Override public void onBackInvoked() {
+                            a.runOnUiThread(new Runnable() {
+                                @Override public void run() { a.handleBack(); }
+                            });
+                        }
+                    });
+        }
+    }
+
     private void injectQuranShim() {
         try { web.evaluateJavascript(QURAN_SHIM, null); } catch (Exception ignored) { }
     }
@@ -228,8 +280,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // أندرويد ١٢ وأقدم
+        handleBack();
     }
 
     @Override
@@ -249,6 +301,7 @@ public class MainActivity extends Activity {
             super.onPageFinished(view, url);
             // لو الصفحة اتبنت قبل الشيم، بنحقنه تاني (الشيم نفسه بيمنع التكرار)
             injectQuranShim();
+            injectBackShim();
         }
 
         @Override
