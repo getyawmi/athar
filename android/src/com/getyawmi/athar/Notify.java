@@ -26,6 +26,7 @@ public final class Notify {
     public static final String CH_ADHKAR_SILENT = "adhkar_silent";
     public static final String CH_QUIET = "quiet_cards";
     public static final String CH_IFTAR = "iftar_warn";
+    public static final String CH_IQAMA = "iqama_warn";
 
     // نفس عناوين تنبيهات اليوم اللي في الموقع
     static final String[][] ADHKAR = {
@@ -50,6 +51,11 @@ public final class Notify {
         play.setShowBadge(false);
         play.setSound(null, null);
         m.createNotificationChannel(play);
+
+        NotificationChannel iqama = new NotificationChannel(CH_IQAMA, "الإقامة", NotificationManager.IMPORTANCE_HIGH);
+        iqama.setDescription("تنبيه بعد الأذان بدقايق، لما الصلاة تقام");
+        iqama.enableVibration(true);
+        m.createNotificationChannel(iqama);
 
         NotificationChannel warn = new NotificationChannel(CH_WARN, "اقتربت صلاة", NotificationManager.IMPORTANCE_HIGH);
         warn.setDescription("تنبيه قبل الأذان بخمس دقائق");
@@ -178,6 +184,25 @@ public final class Notify {
                 .setContentIntent(open(c, "prayer"))
                 .build();
         m.notify(41, n);
+    }
+
+    // تنبيه الإقامة: بعد الأذان بدقايق، بيقول إن الصلاة قامت.
+    static void iqama(Context c, int slot, long at) {
+        NotificationManager m = nm(c);
+        if (m == null) return;
+        String name = PrayerTimes.NAMES[Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, slot))];
+        String time = DateFormat.getTimeFormat(c).format(new Date(at));
+        String line = "صلاة " + name + " · " + time;
+        Notification n = new Notification.Builder(c, CH_IQAMA)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("الإقامة — " + name)
+                .setContentText(line)
+                .setStyle(new Notification.BigTextStyle().bigText("حان وقت الإقامة لصلاة " + name + ".\n" + line))
+                .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentIntent(open(c, "prayer"))
+                .build();
+        m.notify(50 + slot, n);
     }
 
     static PendingIntent stopAdhan(Context c) {

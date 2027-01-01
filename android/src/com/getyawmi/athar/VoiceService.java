@@ -7,6 +7,8 @@ import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -26,6 +28,7 @@ public class VoiceService extends Service {
 
     private TextToSpeech tts;
     private MediaPlayer player;
+    private MediaSession session;
     private int rawId = 0;
     private PowerManager.WakeLock lock;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -58,11 +61,41 @@ public class VoiceService extends Service {
             lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "athar:voice");
             lock.acquire(TIMEOUT_MS + 15000L);
         }
+        startSession();
         armTimeout(TIMEOUT_MS);
         // لو معانا تسجيل جاهز (زي الدعاء بعد الأذان) بنشغّله، وإلا بننطق بالصوت المختار
         if (rawId != 0) playRaw();
         else start();
         return START_NOT_STICKY;
+    }
+
+    // جلسة ميديا محلية على ستريم المنبه: أزرار الصوت بتتحكم في صوت التنبيه، والسماعة بتوقفه
+    private void startSession() {
+        try {
+            session = new MediaSession(this, "athar-voice");
+            session.setPlaybackToLocal(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
+            session.setCallback(new MediaSession.Callback() {
+                @Override public void onStop() { finish(false); }
+                @Override public void onPause() { finish(false); }
+            });
+            session.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(PlaybackState.ACTION_STOP | PlaybackState.ACTION_PAUSE
+                            | PlaybackState.ACTION_PLAY_PAUSE)
+                    .setState(PlaybackState.STATE_PLAYING, 0, 1f)
+                    .build());
+            session.setActive(true);
+        } catch (Exception ignored) { }
+    }
+
+    private void stopSession() {
+        if (session != null) {
+            try { session.setActive(false); } catch (Exception ignored) { }
+            try { session.release(); } catch (Exception ignored) { }
+            session = null;
+        }
     }
 
     private void armTimeout(long ms) {
@@ -74,8 +107,9 @@ public class VoiceService extends Service {
 
     // تشغيل تسجيل صوتي من أصول التطبيق. لو فشل لأي سبب، بنرجع للنطق الآلي بدل ما التنبيه يسكت.
     private void playRaw() {
+        // على ستريم الميديا عشان أزرار الصوت تتحكم في التسجيل الجاهز
         AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build();
         try {
@@ -118,8 +152,9 @@ public class VoiceService extends Service {
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override public void onInit(int status) {
                 if (status != TextToSpeech.SUCCESS) { finish(true); return; }
+                // على ستريم الميديا عشان أزرار الصوت تتحكم في التنبيه الصوتي
                 AudioAttributes attrs = new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build();
                 try { tts.setAudioAttributes(attrs); } catch (Exception ignored) { }
@@ -143,6 +178,7 @@ public class VoiceService extends Service {
     // fallback=true معناها إن مفيش نطق: بنسيب إشعار بالنص بدل الصوت
     private void finish(boolean fallback) {
         handler.removeCallbacksAndMessages(null);
+        stopSession();
         releasePlayer();
         if (fallback && !spoken) Notify.voiceFallback(this, title, text, route);
         if (tts != null) {
@@ -162,6 +198,7 @@ public class VoiceService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        stopSession();
         releasePlayer();
         if (tts != null) {
             try { tts.stop(); } catch (Exception ignored) { }

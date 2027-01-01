@@ -140,7 +140,7 @@ public final class AdhanScheduler {
         } catch (Exception ignored) { }
 
         for (int d = 0; d < DAYS; d++) {
-            for (int k = 0; k < 45; k++) cancel(c, d * 100 + k);
+            for (int k = 0; k < 60; k++) cancel(c, d * 100 + k);
         }
 
         int[] offMin = new int[5];
@@ -152,6 +152,9 @@ public final class AdhanScheduler {
                 for (int i = 0; i < 5; i++) offMin[i] = Math.max(-60, Math.min(60, jo.optInt(okeys[i], 0)));
             }
         } catch (Exception ignored) { }
+
+        boolean iqamaOn = p.getBoolean("iqama_on", true);
+        int iqamaMins = Math.max(0, Math.min(60, p.getInt("iqama_mins", 15)));
 
         long now = System.currentTimeMillis();
         String tzName = p.getString("tz", "");
@@ -175,6 +178,11 @@ public final class AdhanScheduler {
                 if (at > now) set(c, am, exact, d * 100 + i, at, AlarmReceiver.KIND_ADHAN, i, adhan, "");
                 long warn = at - WARN_MINUTES * 60L * 1000L;
                 if (warn > now) set(c, am, exact, d * 100 + 10 + i, warn, AlarmReceiver.KIND_WARN, i, adhan, "");
+                // الإقامة: تنبيه بعد الأذان بعدد دقايق بيختاروها، على نفس منبهات الأذان الدقيقة
+                if (iqamaOn && iqamaMins > 0) {
+                    long iqAt = at + iqamaMins * 60000L;
+                    if (iqAt > now) set(c, am, exact, d * 100 + 50 + i, iqAt, AlarmReceiver.KIND_IQAMA, i, adhan, "");
+                }
             }
             if (iftar != null && iftar.optBoolean("on", true) && !Double.isNaN(h[3])) {
                 int mins = Math.max(0, Math.min(60, iftar.optInt("mins", 10)));
@@ -198,6 +206,7 @@ public final class AdhanScheduler {
             }
         }
         p.edit().putLong("scheduled_at", now).putBoolean("exact_granted", exact).apply();
+        AtharWidget.refresh(c);
     }
 
     private static PendingIntent intentFor(Context c, int req, String kind, int slot, String adhan, String reminder, long at) {

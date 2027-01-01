@@ -106,6 +106,123 @@ public class SettingsActivity extends Activity {
             root.addView(card);
         }
 
+        // تنبيه الإقامة: بعد الأذان بكام دقيقة
+        final LinearLayout iqamaCard = new LinearLayout(this);
+        iqamaCard.setOrientation(LinearLayout.VERTICAL);
+        iqamaCard.setBackgroundColor(Color.WHITE);
+        iqamaCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ilp.bottomMargin = dp(10);
+        iqamaCard.setLayoutParams(ilp);
+
+        LinearLayout iqamaRow = new LinearLayout(this);
+        iqamaRow.setOrientation(LinearLayout.HORIZONTAL);
+        iqamaRow.setGravity(Gravity.CENTER_VERTICAL);
+        iqamaRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        final Switch iqamaSwitch = new Switch(this);
+        iqamaSwitch.setChecked(p.getBoolean("iqama_on", true));
+        iqamaSwitch.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                AdhanScheduler.prefs(SettingsActivity.this).edit().putBoolean("iqama_on", checked).apply();
+                rescheduleLater();
+            }
+        });
+
+        TextView iqamaName = new TextView(this);
+        iqamaName.setText("تنبيه الإقامة بعد الأذان");
+        iqamaName.setTextSize(15);
+        iqamaName.setTextColor(0xFF1B2A24);
+        iqamaName.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        iqamaName.setPadding(dp(10), 0, 0, 0);
+
+        iqamaRow.addView(iqamaName);
+        iqamaRow.addView(iqamaSwitch);
+        iqamaCard.addView(iqamaRow);
+
+        TextView iqamaSub = new TextView(this);
+        iqamaSub.setText("بعد الأذان بكام دقيقة تحب ننبّهك إن الصلاة قامت؟");
+        iqamaSub.setTextSize(12);
+        iqamaSub.setTextColor(0xFF5C6B62);
+        iqamaSub.setPadding(0, dp(4), 0, dp(6));
+        iqamaCard.addView(iqamaSub);
+
+        final LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        chips.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        final int[] minutes = {5, 10, 15, 20, 25, 30};
+        final TextView[] chipViews = new TextView[minutes.length];
+        int current = Math.max(0, Math.min(60, p.getInt("iqama_mins", 15)));
+        for (int i = 0; i < minutes.length; i++) {
+            final int mins = minutes[i];
+            final TextView chip = new TextView(this);
+            chip.setText(Notifies(mins));
+            chip.setTextSize(13);
+            chip.setPadding(dp(10), dp(6), dp(10), dp(6));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.leftMargin = dp(4);
+            clp.rightMargin = dp(4);
+            chip.setLayoutParams(clp);
+            chipViews[i] = chip;
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    AdhanScheduler.prefs(SettingsActivity.this).edit().putInt("iqama_mins", mins).apply();
+                    paintChips(chipViews, minutes, mins);
+                    rescheduleLater();
+                }
+            });
+            chips.addView(chip);
+        }
+        paintChips(chipViews, minutes, current);
+        iqamaCard.addView(chips);
+        root.addView(iqamaCard);
+
+        // سكوت الأذان لما تقلب الموبايل على وشه
+        LinearLayout flipCard = new LinearLayout(this);
+        flipCard.setOrientation(LinearLayout.VERTICAL);
+        flipCard.setBackgroundColor(Color.WHITE);
+        flipCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        flp.bottomMargin = dp(10);
+        flipCard.setLayoutParams(flp);
+
+        LinearLayout flipRow = new LinearLayout(this);
+        flipRow.setOrientation(LinearLayout.HORIZONTAL);
+        flipRow.setGravity(Gravity.CENTER_VERTICAL);
+        flipRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        final Switch flipSwitch = new Switch(this);
+        flipSwitch.setChecked(p.getBoolean("flip_silence", true));
+        flipSwitch.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                AdhanScheduler.prefs(SettingsActivity.this).edit().putBoolean("flip_silence", checked).apply();
+            }
+        });
+
+        TextView flipName = new TextView(this);
+        flipName.setText("اسكت الأذان لما أقلب الموبايل على وشه");
+        flipName.setTextSize(15);
+        flipName.setTextColor(0xFF1B2A24);
+        flipName.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        flipName.setPadding(dp(10), 0, 0, 0);
+
+        flipRow.addView(flipName);
+        flipRow.addView(flipSwitch);
+        flipCard.addView(flipRow);
+
+        TextView flipSub = new TextView(this);
+        flipSub.setText("لو الأذان شغال وقلبتي الموبايل على وشه، الصوت بيسكت لوحده.");
+        flipSub.setTextSize(12);
+        flipSub.setTextColor(0xFF5C6B62);
+        flipSub.setPadding(0, dp(4), 0, 0);
+        flipCard.addView(flipSub);
+        root.addView(flipCard);
+
         TextView note = new TextView(this);
         note.setTextSize(12);
         note.setTextColor(0xFF5C6B62);
@@ -129,6 +246,28 @@ public class SettingsActivity extends Activity {
         else if ("salawat".equals(kind)) Speech.saySalawat(this);
         else if ("adhkar".equals(kind)) Speech.sayAdhkar(this, "morning");
         else Speech.sayDua(this);
+    }
+
+    private void paintChips(TextView[] chips, int[] minutes, int selected) {
+        for (int i = 0; i < chips.length; i++) {
+            boolean on = minutes[i] == selected;
+            chips[i].setTextColor(on ? 0xFFFFFFFF : 0xFF1B2A24);
+            chips[i].setBackgroundColor(on ? 0xFF225046 : 0xFFF1E4C9);
+        }
+    }
+
+    private static String Notifies(int mins) {
+        return Quran.arabic(mins) + " دقيقة";
+    }
+
+    // إعادة الجدولة في الخلفية عشان الشاشة ما تتعلّقش
+    private void rescheduleLater() {
+        final SettingsActivity self = this;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try { AdhanScheduler.rescheduleAll(self); } catch (Exception ignored) { }
+            }
+        }).start();
     }
 
     private int dp(int v) {

@@ -4,4 +4,6 @@
     <string name="settings_title">التنبيهات الصوتية</string>
     <string name="shortcut_short">التنبيهات الصوتية</string>
     <string name="shortcut_long">إعدادات التنبيهات الصوتية</string>
+    <string name="widget_desc">الصلاة الجاية ووقتها وعدّاد تنازلي</string>
+    <string name="widget_label">الصلاة الجاية</string>
 </resources>

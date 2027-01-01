@@ -4,9 +4,15 @@ import android.app.Notification;
 import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -20,6 +26,10 @@ public class AdhanService extends Service {
 
     private MediaPlayer player;
     private PowerManager.WakeLock lock;
+    private MediaSession session;
+    private SensorManager sensors;
+    private SensorEventListener flipListener;
+    private long faceDownSince = 0;
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
@@ -53,9 +63,11 @@ public class AdhanService extends Service {
 
     private void play(String adhan) {
         releasePlayer();
+        // على ستريم الميديا: أزرار الصوت في الموبايل بتتحكم فيه فعلًا (فوق وتحت)،
+        // والوضع الصامت مش بيكتم الميديا (بيكتم الرنين والتنبيهات بس).
         AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
         try {
             player = MediaPlayer.create(this, rawFor(adhan), attrs, AudioManager.AUDIO_SESSION_ID_GENERATE);
@@ -87,7 +99,74 @@ public class AdhanService extends Service {
             player.start();
         } catch (Exception e) {
             finish();
+            return;
         }
+        startFlipWatch();
+        startSession();
+    }
+
+    // جلسة ميديا محلية على ستريم الميديا: أزرار الصوت في الموبايل بتتحكم في صوت الأذان،
+    // وأزرار السماعة بتوقف الأذان.
+    private void startSession() {
+        try {
+            session = new MediaSession(this, "athar-adhan");
+            session.setPlaybackToLocal(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            session.setCallback(new MediaSession.Callback() {
+                @Override public void onStop() { finish(); }
+                @Override public void onPause() { finish(); }
+            });
+            session.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(PlaybackState.ACTION_STOP | PlaybackState.ACTION_PAUSE
+                            | PlaybackState.ACTION_PLAY_PAUSE)
+                    .setState(PlaybackState.STATE_PLAYING, 0, 1f)
+                    .build());
+            session.setActive(true);
+        } catch (Exception ignored) { }
+    }
+
+    private void stopSession() {
+        if (session != null) {
+            try { session.setActive(false); } catch (Exception ignored) { }
+            try { session.release(); } catch (Exception ignored) { }
+            session = null;
+        }
+    }
+
+    // الموبايل على وشه = الجاذبية على المحور z بالسالب، والمحورين التانيين قريبين من الصفر.
+    // بنستنى حوالي نص ثانية عشان ما يتقفلش من رجّة عابرة.
+    private void startFlipWatch() {
+        if (!AdhanScheduler.prefs(this).getBoolean("flip_silence", true)) return;
+        try {
+            sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
+            if (sensors == null) return;
+            Sensor accel = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            if (accel == null) return;
+            flipListener = new SensorEventListener() {
+                @Override public void onSensorChanged(SensorEvent e) {
+                    if (e == null || e.values == null || e.values.length < 3) return;
+                    boolean faceDown = Flip.isFaceDown(e.values[0], e.values[1], e.values[2]);
+                    if (!faceDown) { faceDownSince = 0; return; }
+                    if (faceDownSince == 0) { faceDownSince = System.currentTimeMillis(); return; }
+                    if (System.currentTimeMillis() - faceDownSince > 450) {
+                        stopFlipWatch();
+                        finish();
+                    }
+                }
+                @Override public void onAccuracyChanged(Sensor s, int a) { }
+            };
+            sensors.registerListener(flipListener, accel, SensorManager.SENSOR_DELAY_NORMAL);
+        } catch (Exception ignored) { }
+    }
+
+    private void stopFlipWatch() {
+        if (sensors != null && flipListener != null) {
+            try { sensors.unregisterListener(flipListener); } catch (Exception ignored) { }
+        }
+        flipListener = null;
+        faceDownSince = 0;
     }
 
     private void releasePlayer() {
@@ -99,6 +178,8 @@ public class AdhanService extends Service {
     }
 
     private void finish() {
+        stopSession();
+        stopFlipWatch();
         releasePlayer();
         if (lock != null && lock.isHeld()) {
             try { lock.release(); } catch (Exception ignored) { }
@@ -111,6 +192,8 @@ public class AdhanService extends Service {
 
     @Override
     public void onDestroy() {
+        stopSession();
+        stopFlipWatch();
         releasePlayer();
         if (lock != null && lock.isHeld()) {
             try { lock.release(); } catch (Exception ignored) { }

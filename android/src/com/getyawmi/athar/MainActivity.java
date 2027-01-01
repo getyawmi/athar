@@ -123,6 +123,7 @@ public class MainActivity extends Activity {
         boot.setDaemon(true);
         boot.start();
         SiteUpdater.refresh(this);
+        AtharWidget.refresh(this);
         askNotifications();
         handleRoute(getIntent());
         if (isSettingsShortcut(getIntent())) startActivity(new Intent(this, SettingsActivity.class));
