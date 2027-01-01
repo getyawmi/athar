@@ -38,6 +38,14 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
   if(n)n.textContent=String(size()).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
  }
  function click(b){
+  if(b.dataset.libretry){
+   const id=b.dataset.libretry;
+   bookCache.delete(id);
+   const v=document.getElementById('view');
+   if(v)v.innerHTML=bookLoading(byId(id));
+   window.dispatchEvent(new HashChangeEvent('hashchange'));
+   return true;
+  }
   if(b.dataset.libsize){
    const cur=size(), i=SIZES.indexOf(cur), next=SIZES[Math.max(0,Math.min(SIZES.length-1,i+Number(b.dataset.libsize)))];
    st.set(SKEY,next); applyStyle(); return true;
@@ -63,11 +71,29 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
    <div class="cites"><span class="smallnote">${N(b.n)} فصلًا · نص كامل داخل التطبيق</span>${p!==null?`<span class="status-chip">تابع من ${esc(b.h[p]||'')}</span>`:''}</div>
   </a>`;
  }
+ function bookLoading(b){
+  return narrow(`${subhead('book',b.title,`${b.author} · ${b.died}`)}
+  <article class="card book-wait" role="status" aria-live="polite">
+   <span class="spin" aria-hidden="true"></span>
+   <div><b>بنفتح ${esc(b.title)}…</b><p class="smallnote">أول مرة بس. بعد كده الكتاب بيتحفظ على جهازك ويفتح من غير نت.</p></div>
+  </article>`);
+ }
+ function bookFailed(b){
+  return narrow(`${subhead('book',b.title,`${b.author} · ${b.died}`)}
+  <article class="card error" role="alert">
+   <b>الكتاب لسه ما اتحمّلش على جهازك</b>
+   <p class="smallnote">محتاج نت مرة واحدة عشان يتحمّل، وبعدها هيفتح من غير نت. لو النت واصل وبرضه مش راضي يفتح، جرّب تاني.</p>
+   <div class="row-btns"><a href="#library/book/${b.id}" class="pill primary" data-libretry="${b.id}">جرّب تاني</a>${pill('#library','رجوع')}</div>
+  </article>`);
+ }
  async function page(arg){
   const parts=(arg||'').split('/');
   if(parts[0]==='book'&&parts[1]){
    const b=byId(parts[1]); if(!b)return page('');
-   const book=await full(b);
+   const view=document.getElementById('view');
+   if(view&&!bookCache.has(b.id))view.innerHTML=bookLoading(b);
+   let book;
+   try{book=await full(b)}catch(e){return bookFailed(b)}
    if(parts[2]!==undefined)return reader(book,Math.max(0,Math.min(book.sections.length-1,Number(parts[2])||0)));
    return bookPage(book);
   }
