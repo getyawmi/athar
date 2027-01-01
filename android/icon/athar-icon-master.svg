@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="أثر">
+ <title>أثر — أيقونة المحراب</title>
+ <defs>
+  <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#f7eedb"/>
+   <stop offset="1" stop-color="#e4d1ae"/>
+  </linearGradient>
+  <mask id="crescent">
+   <circle cx="256" cy="272.5" r="84" fill="#fff"/>
+   <circle cx="281" cy="254.5" r="72" fill="#000"/>
+  </mask>
+ </defs>
+ <rect width="512" height="512" rx="120" fill="url(#cream)"/>
+ <path d="M 136,260 C 136,195 230.0,83 256.0,75 C 282.0,83 376,195 376,260 L 376,430 L 136,430 Z" fill="#123c31"/>
+ <rect width="512" height="512" fill="#f2e6cd" mask="url(#crescent)"/>
+ <rect x="159" y="403" width="194" height="11" fill="#c6a464"/>
+</svg>
