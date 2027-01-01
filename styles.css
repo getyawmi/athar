@@ -176,6 +176,7 @@ body.reminder-open{overflow:hidden}
 .toc a:hover{text-decoration:underline}
 .reader-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .book-reader h1{font-size:22px;font-weight:800;margin-bottom:10px}
+.book-reader h3.sub{font-family:var(--book-font);font-size:calc(var(--book-size) * .92);font-weight:800;margin:17px 0 1px;color:var(--green-bright)}
 .book-reader{--book-size:20px;--book-font:'Amiri Quran','Noto Sans Arabic',serif}
 .book-reader p{font-family:var(--book-font);font-size:var(--book-size);line-height:var(--book-lh,2.15);margin:9px 0;overflow-wrap:break-word}
 .book-reader .cites{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}

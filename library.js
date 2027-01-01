@@ -127,7 +127,7 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
    </div>
   </div>
   <article class="card book-reader" style="${styleAttr()}"><h1 tabindex="-1">${esc(s.h||('فصل '+N(idx+1)))}</h1>
-   ${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}
+   ${s.p.map(p=>/^(فصل|تنبيه|مسألة)$/.test(p)?`<h3 class="sub">${esc(p)}</h3>`:`<p>${esc(p)}</p>`).join('')}
    ${s.ex?`<div class="explain"><b>شرح مبسط</b><p>${esc(s.ex)}</p></div>`:''}
    <div class="cites">${external(b.source.url,'المصدر: '+b.source.label)}<span class="smallnote">${esc(b.edition)}</span></div>
   </article>
