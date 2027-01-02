@@ -22,9 +22,9 @@ import java.util.regex.Pattern;
 public final class SiteUpdater {
 
     static final String SITE = "https://getyawmi.github.io/athar";
-    static final int CONNECT_MS = 3000;
-    static final int READ_MS = 6000;
-    static final long BUDGET_MS = 40000L;
+    static final int CONNECT_MS = 2500;
+    static final int READ_MS = 5000;
+    static final long BUDGET_MS = 180000L;
     static final String PREF = "site_version";
 
     private static volatile boolean running = false;
@@ -62,8 +62,9 @@ public final class SiteUpdater {
         List<String> files = list(sw);
         if (files.isEmpty()) return;
 
-        File dir = new File(ctx.getCacheDir(), "site");
+        File dir = dir(ctx);
         if (!dir.exists() && !dir.mkdirs()) return;
+        clearOld(ctx, dir);
         long start = System.currentTimeMillis();
         int ok = 0, total = 0;
         for (int i = 0; i < files.size(); i++) {
@@ -76,6 +77,34 @@ public final class SiteUpdater {
         }
         // بنسجّل النسخة بس لو نزّلنا كل حاجة (أو مفيش حاجة تتنزّل)
         if (total == 0 || ok >= total) p.edit().putString(PREF, version).apply();
+    }
+
+    // مجلد الكاش مربوط بنسخة التطبيق: بعد تثبيت نسخة جديدة الملفات المدمجة هي
+    // اللي تتخدم، والكاش القديم ما يفضلش يغطّي عليها.
+    static File dir(Context ctx) {
+        int vc = 0;
+        try {
+            vc = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionCode;
+        } catch (Exception ignored) { }
+        File d = new File(ctx.getCacheDir(), "site-v" + vc);
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private static void clearOld(Context ctx, File keep) {
+        try {
+            File[] all = ctx.getCacheDir().listFiles();
+            if (all == null) return;
+            for (File f : all) {
+                if (f.isDirectory() && f.getName().startsWith("site") && !f.equals(keep)) deleteTree(f);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    private static void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        f.delete();
     }
 
     private static String match(String s, String regex) {
@@ -142,8 +171,13 @@ public final class SiteUpdater {
             c.setConnectTimeout(CONNECT_MS);
             c.setReadTimeout(READ_MS);
             c.setRequestProperty("Accept-Encoding", "identity");
+            if (target.exists()) c.setIfModifiedSince(target.lastModified());
             int code = c.getResponseCode();
             if (code == 404) return true;          // الملف مش موجود أصلاً، مش فشل
+            if (code == 304 && target.exists()) {  // نفسه اللي عندنا، محتاجش تنزيل
+                target.setLastModified(System.currentTimeMillis());
+                return true;
+            }
             if (code != 200) return false;
             File tmp = new File(target.getPath() + ".part");
             InputStream in = c.getInputStream();

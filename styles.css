@@ -686,3 +686,10 @@ html[dir=ltr] .sl-score{direction:ltr}
 /* سطر المدرسة العلمية لكل كتاب في المكتبة: معلومة محايدة، لا تحذير ولا اعتذار */
 .book-school{margin:7px 0 3px}
 .school-chip{font-size:11px;font-weight:700;color:var(--muted);background:var(--light);border-radius:8px;padding:2px 9px;display:inline-block;line-height:1.7}
+
+/* اختيار بالزرار بدل القوائم المنسدلة: بيفتح في كل المتصفحات وجوّه التطبيق */
+.pick-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pick{font:inherit;font-size:14px;line-height:1.5;padding:8px 14px;border-radius:999px;
+  border:1.5px solid rgba(4,48,27,.22);background:#fff;color:#1B2A24;cursor:pointer}
+.pick.on{border-color:#04301B;background:#04301B;color:#F8F3E8;font-weight:600}
+.pick:focus-visible{outline:2px solid #04301B;outline-offset:2px}

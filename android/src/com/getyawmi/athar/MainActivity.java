@@ -298,13 +298,18 @@ public class MainActivity extends Activity {
         final View s = splash;
         if (s == null) return;
         splash = null;
-        s.animate().alpha(0f).setDuration(260).withEndAction(new Runnable() {
+        // الشاشة لازم تختفي فعلاً من فوق الصفحة: لو الأنيميشن ما اشتغلش لأي سبب
+        // بتفضل طبقة شفافة بتاكل اللمس، والصفحة تبان شغالة ومحدش يقدر يدوس.
+        final Runnable drop = new Runnable() {
             @Override public void run() {
+                s.setVisibility(View.GONE);
                 ViewGroup p = (ViewGroup) s.getParent();
                 if (p != null) p.removeView(s);
                 splashBars(false);
             }
-        }).start();
+        };
+        s.animate().alpha(0f).setDuration(260).withEndAction(drop).start();
+        s.postDelayed(drop, 700);
     }
 
     private void injectQuranShim() {
@@ -550,8 +555,7 @@ public class MainActivity extends Activity {
 
     private File cacheFile(String path) {
         String name = path.substring(1).replace('/', '_');
-        File dir = new File(getCacheDir(), "site");
-        if (!dir.exists()) dir.mkdirs();
+        File dir = SiteUpdater.dir(this);
         return new File(dir, name);
     }
 

@@ -71,9 +71,9 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   <article class="card">
    <h2>المكان والطريقة</h2>
    <p class="place-line">${icon('star','chev')} <b>${esc(settings.label)}</b> <span class="smallnote">(${settings.lat.toFixed(4)}, ${settings.lng.toFixed(4)})</span></p>
-   <label class="field"><span>طريقة الحساب</span>
-    <select data-prayer="method">${METHODS.map(m=>`<option value="${m.id}" ${m.id===settings.method?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
-   </label>
+   <div class="field"><span>طريقة الحساب</span>
+    <div class="pick-list" role="group" aria-label="طريقة الحساب">${METHODS.map(m=>`<button type="button" class="pick${m.id===settings.method?' on':''}" data-prayer="method-pick" data-value="${m.id}" aria-pressed="${m.id===settings.method}">${esc(m.name)}</button>`).join('')}</div>
+   </div>
    <p class="smallnote">${esc(M.note)} زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'والعشاء بعد المغرب ٩٠ دقيقة':'وزاوية العشاء '+M.isha+'°'}.</p>
    ${t.highLat?`<p class="smallnote hl-attr">${esc(HL_LABEL[t.highLat]||'تقدير لخطوط العرض العالية')}.</p>`:(miss.length?highLatNote(miss):'')}
    <details class="adv"><summary>إعدادات متقدمة</summary>
@@ -92,9 +92,9 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   <article class="card">
    <h2>الأذان</h2>
    <p>${inApp()?'التسجيلات محفوظة جوه التطبيق، وتشتغل بدون إنترنت.':'يمكنك تشغيل أذان عند اقتراب وقت الصلاة من هذه الصفحة. الملفات متدفقة من ويكيميديا كومنز، ومصدر كل تسجيل مكتوب تحته.'}</p>
-   <label class="field"><span>التسجيل</span>
-    <select data-prayer="adhan">${ADHAN.map(a=>`<option value="${a.id}" ${a.id===adhanId?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
-   </label>
+   <div class="field"><span>التسجيل</span>
+    <div class="pick-list" role="group" aria-label="التسجيل">${ADHAN.map(a=>`<button type="button" class="pick${a.id===adhanId?' on':''}" data-prayer="adhan-pick" data-value="${a.id}" aria-pressed="${a.id===adhanId}">${esc(a.name)}</button>`).join('')}</div>
+   </div>
    <div class="row-btns">
     <button type="button" class="pill primary" data-prayer="adhan-play">تشغيل الأذان</button>
     <button type="button" class="pill" data-prayer="adhan-stop">إيقاف</button>
@@ -116,8 +116,19 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];
   return adhanCreditLine(a);
  }
+ // إعادة رسم الصفحة مع الحفاظ على مكان القارئ (بدون تصفير السكرول)
+ function redraw(){
+  const v=document.getElementById('view');
+  if(!v)return;
+  const y=window.scrollY||0;
+  const open=[...v.querySelectorAll('details[open]')].map(d=>{const s=d.querySelector('summary');return s?s.textContent.trim():''});
+  v.innerHTML=page();
+  for(const d of v.querySelectorAll('details')){const s=d.querySelector('summary');if(s&&open.includes(s.textContent.trim()))d.open=true}
+  window.scrollTo(0,y);
+ }
  function input(e){
-  const el=e.target.closest('[data-prayer="city-q"]');
+  // بيتنادى أحيانًا بالحدث وأحيانًا بالعنصر نفسه — لازم يشتغل في الحالتين
+  const el=e&&e.target&&e.target.closest?e.target.closest('[data-prayer="city-q"]'):(e&&e.closest?e.closest('[data-prayer="city-q"]'):null);
   if(!el)return false;
   const box=document.querySelector('[data-prayer="city-results"]');
   if(!box)return true;
@@ -134,10 +145,26 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   return true;
  }
  function click(b){
+  const pick=b.closest('[data-prayer="method-pick"],[data-prayer="adhan-pick"]');
+  if(pick){
+   const v=pick.dataset.value;
+   if(pick.dataset.prayer==='method-pick'){
+    if(settings.method===v)return true;
+    settings=Object.assign({},settings,{method:v});saveSettings(st,settings);syncNative(st);redraw();
+    say('تم تغيير طريقة الحساب إلى '+((METHODS.find(m=>m.id===v)||{}).name||v)+'.');
+   }else{
+    if(adhanId===v)return true;
+    adhanId=v;
+    if(!st.set('adhan',adhanId))say('لم يتم حفظ اختيار الأذان في هذا المتصفح.');
+    syncNative(st);redraw();
+    say('تم اختيار التسجيل: '+((ADHAN.find(a=>a.id===v)||{}).name||v)+'.');
+   }
+   return true;
+  }
   const city=b.closest('[data-city]');
   if(city){
    const c=CITIES.find(x=>x.ar===city.dataset.city);
-   if(c){settings=Object.assign({},settings,{lat:c.lat,lng:c.lng,label:c.ar,tz:c.tz});saveSettings(st,settings);syncNative(st);document.getElementById('view').innerHTML=page();say('تم اختيار '+c.ar+'.')}
+   if(c){settings=Object.assign({},settings,{lat:c.lat,lng:c.lng,label:c.ar,tz:c.tz});saveSettings(st,settings);syncNative(st);redraw();say('تم اختيار '+c.ar+'.')}
    return true;
   }
   const act=b.dataset.prayer;
@@ -181,13 +208,13 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    const v=Math.max(-60,Math.min(60,Math.round(Number(el.value)||0)));
    const off=Object.assign({},settings.offsets||{});off[k]=v;
    settings=Object.assign({},settings,{offsets:off});saveSettings(st,settings);syncNative(st);
-   setTimeout(()=>{const v=document.getElementById('view');if(!v)return;v.innerHTML=page();const d=document.querySelector('details.adv');if(d)d.open=true},0);
+   setTimeout(()=>{redraw();const d=document.querySelector('details.adv');if(d)d.open=true},0);
    say('تم حفظ تعديل '+label(k)+'.');
    return true;
   }
   if(el.dataset.prayer==='method'){
    settings=Object.assign({},settings,{method:el.value});saveSettings(st,settings);syncNative(st);
-   document.getElementById('view').innerHTML=page();say('تم تغيير طريقة الحساب.');
+   redraw();say('تم تغيير طريقة الحساب.');
    return true;
   }
   if(el.dataset.prayer==='adhan'){
