@@ -33,5 +33,15 @@ try{
   if(bad2){console.log('FAILED: books-index has '+bad2+' problem(s)');bad=bad2;}
   else console.log('BOOKS INDEX OK ('+idx.length+' books)');
 }catch(e){console.log('BOOKS INDEX PARSE FAIL',e.message);bad++;}
+// كل كتاب في الفهرس لازم يكون ظاهر في قسم من أقسام المكتبة.
+try{
+  const {LIBRARY}=await import('file:///tmp/athar/library-content.js');
+  const {BOOKS_INDEX}=await import('file:///tmp/athar/books-index.js');
+  const ids=new Set(BOOKS_INDEX.map(b=>b.id)); const listed=new Set(); let bad3=0;
+  for(const c of LIBRARY) for(const id of c.books){ listed.add(id); if(!ids.has(id)){console.log('LIBRARY-UNKNOWN',id);bad3++;} }
+  for(const id of ids) if(!listed.has(id)){ console.log('LIBRARY-MISSING',id); bad3++; }
+  if(bad3){console.log('FAILED: library lists have '+bad3+' problem(s)');bad=bad3;}
+  else console.log('LIBRARY OK (all '+ids.size+' books shown)');
+}catch(e){console.log('LIBRARY CHECK FAIL',e.message);bad++;}
 console.log(bad?`FAILED: ${bad} file(s)`:'ALL BOOK FILES PARSE');
 process.exit(bad?1:0);
