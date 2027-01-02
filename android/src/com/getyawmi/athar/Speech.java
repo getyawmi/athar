@@ -86,27 +86,18 @@ public final class Speech {
         else say(c, IQAMA, "الإقامة", "prayer");
     }
 
-    // مدفع رمضان: إمساك عند الفجر، وإفطار عند المغرب (بيشتغل في رمضان بس)
+    // مدفع رمضان: إمساك عند الفجر، وإفطار عند المغرب (بيشتغل في رمضان بس).
+    // «مدفع الإفطار، اضرب» و«مدفع الإمساك، اضرب» بقوا تسجيلات راجل جوه التطبيق
+    // (نفس الجملة + ضربة المدفع في ملف واحد)، فمفيش نطق آلي خالص ومفيش صوت ست.
     public static void sayCannon(Context c, String which) {
         boolean imsak = "imsak".equals(which);
-        int raw = imsak ? R.raw.cannon_imsak : R.raw.cannon_iftar;
         String title = imsak ? "مدفع الإمساك" : "مدفع الإفطار";
         boolean announce = true;
         try { announce = AdhanScheduler.prefs(c).getBoolean("cannon_voice", true); } catch (Exception ignored) { }
-        if (!announce) {
-            // الصوت المجرّد بس، من غير النطق
-            play(c, raw, imsak ? IMSAK : IFTAR, title, "prayer");
-            return;
-        }
-        // «مدفع الإمساك اضرب» بنفس الصوت المذكر المختار، وبعد ما يخلص النطق
-        // بتبدأ ضربة المدفع على طول من غير فاصل
-        Intent i = new Intent(c, VoiceService.class);
-        i.setAction(VoiceService.ACTION_SPEAK);
-        i.putExtra(EXTRA_TEXT, imsak ? IMSAK : IFTAR);
-        i.putExtra(EXTRA_TITLE, title);
-        i.putExtra(EXTRA_ROUTE, "prayer");
-        i.putExtra(EXTRA_NEXT_RAW, raw);
-        start(c, i);
+        int raw;
+        if (announce) raw = imsak ? R.raw.cannon_imsak_voice : R.raw.cannon_iftar_voice;
+        else raw = imsak ? R.raw.cannon_imsak : R.raw.cannon_iftar;
+        play(c, raw, "", title, "prayer");
     }
 
     // الدعاء بعد الأذان: تسجيل الشيخ سليمان الشويهي
