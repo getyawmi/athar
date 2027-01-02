@@ -10,6 +10,10 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{
  const h=a.getAttribute('href');
  if(h==='./download/'||h==='download/'){e.preventDefault();location.href=LIVE_DOWNLOAD}
 },true);
+if(typeof document!=='undefined'){
+ const fixFoot=()=>{if(!inApp())return;const f=document.getElementById('dl-foot');if(f)f.setAttribute('href',LIVE_DOWNLOAD)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixFoot);else fixFoot();
+}
 import {inApp,syncNative} from './native.js';
 // الأجزاء التقيلة بتتحمّل عند أول استخدام ليها، مش مع أول فتح للتطبيق.
 const lazy={};
