@@ -95,7 +95,7 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   <article class="card">
    <h2>الأذان</h2>
    <p>${inApp()?'التسجيلات محفوظة جوه التطبيق، وتشتغل بدون إنترنت.':'يمكنك تشغيل أذان عند اقتراب وقت الصلاة من هذه الصفحة. الملفات متدفقة من ويكيميديا كومنز، ومصدر كل تسجيل مكتوب تحته.'}</p>
-   <details class="adv set"><summary>اختيار التسجيل${adhanName?' — '+esc(adhanName):''}</summary>
+   <details class="adv set"><summary>اختيار التسجيل${adhanName()?' — '+esc(adhanName()):''}</summary>
     <div class="pick-list" role="group" aria-label="التسجيل">${ADHAN.map(a=>`<button type="button" class="pick${a.id===adhanId?' on':''}" data-prayer="adhan-pick" data-value="${a.id}" aria-pressed="${a.id===adhanId}">${esc(a.name)}</button>`).join('')}</div>
    </details>
    <div class="row-btns">
