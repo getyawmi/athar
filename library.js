@@ -106,9 +106,10 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
  }
  function bookPage(b){
   const p=position(b.id);
+  const meta=byId(b.id)||{};
   return narrow(`${subhead('book',b.title,`${b.author} · ${b.died} · ${N(b.sections.length)} فصلًا`)}
   <article class="card"><p>${esc(b.about)}</p>
-   ${b.school?`<p class="book-school"><span class="school-chip">${esc(b.school)}</span></p>`:''}
+   ${meta.school?`<p class="book-school"><span class="school-chip">${esc(meta.school)}</span></p>`:''}
    <div class="cites">${external(b.source.url,'المصدر: '+b.source.label)}<span class="smallnote">${esc(b.edition)}</span></div>
    <div class="row-btns">${pill(`#library/book/${b.id}/${p!==null?p:0}`,p!==null?`تابع من ${esc(b.sections[p].h)}`:'ابدأ القراءة','primary')}${pill('#library','رجوع')}</div>
   </article>
