@@ -65,39 +65,36 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   <article class="card">
    <h2>مواقيت اليوم</h2>
    <ul class="prayer-list">${t.fajr?`<li class="imsak-row"><span>الإمساك (آخر وقت السحور)</span><b>${fmt(t.imsak||t.fajr)}</b></li>`:''}${PRAYERS.map(([k,name])=>`<li ${k===key?'class="is-next"':''}><span>${name}</span><b>${fmt(t[k])}</b></li>`).join('')}</ul>
-   ${t.fajr?`<p class="smallnote">${t.imsakRule==='diyanet'?'الإمساك محسوب بتقدير ديانت لخطوط العرض العالية.':'الإمساك عشر دقايق قبل الفجر، زي ما الهيئة المصرية بتعمل، والفجر هو بداية الصيام نفسه.'}</p>`:''}
+   ${t.fajr?`<p class="smallnote">الإمساك احتياط، والفجر هو بداية الصيام. ${t.imsakRule==='diyanet'?'والوقت ده محسوب بتقدير ديانت لخطوط العرض العالية.':'والوقت ده هو وقت الفجر نفسه، والاحتياط مسؤوليتك.'}</p>`:''}
    <p class="smallnote">التاريخ: ${new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'}).format(new Date())} · المنطقة الزمنية: ${Intl.DateTimeFormat().resolvedOptions().timeZone||'محلية'}</p>
   </article>
   <article class="card">
    <h2>المكان والطريقة</h2>
    <p class="place-line">${icon('star','chev')} <b>${esc(settings.label)}</b> <span class="smallnote">(${settings.lat.toFixed(4)}, ${settings.lng.toFixed(4)})</span></p>
-   <p class="smallnote">${esc(M.name)} · زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'· العشاء بعد المغرب ٩٠ دقيقة':'· زاوية العشاء '+M.isha+'°'}.</p>
-   <details class="adv set"><summary>تغيير المدينة وطريقة الحساب</summary>
-    <label class="field"><span>دوّري على مدينتك</span>
-     <input type="search" data-prayer="city-q" placeholder="اكتبي اسم المدينة بالعربي أو بالإنجليزي، مثل برلين أو Berlin" autocomplete="off" enterkeyhint="search">
-    </label>
-    <div class="city-results" data-prayer="city-results" hidden></div>
-    <div class="row-btns">
-     <button type="button" class="pill" data-prayer="geo">استخدم موقعي الحالي</button><a class="pill" href="#qibla">القبلة</a>
-    </div>
-    <div class="field"><span>طريقة الحساب</span>
-     <div class="pick-list" role="group" aria-label="طريقة الحساب">${METHODS.map(m=>`<button type="button" class="pick${m.id===settings.method?' on':''}" data-prayer="method-pick" data-value="${m.id}" aria-pressed="${m.id===settings.method}">${esc(m.name)}</button>`).join('')}</div>
-    </div>
-    <p class="smallnote">${esc(M.note)}</p>
-    ${t.highLat?`<p class="smallnote hl-attr">${esc(HL_LABEL[t.highLat]||'تقدير لخطوط العرض العالية')}.</p>`:(miss.length?highLatNote(miss):'')}
-    <details class="adv"><summary>إعدادات متقدمة</summary>
-     <p class="smallnote">تعديل يدوي بالدقائق لكل صلاة: الرقم السالب يقدّم الوقت، والموجب يؤخّره. ويُحفظ التعديل على جهازك، ومسؤوليته عليك، وهذه الأرقام ليست ناتجة عن طريقة حساب معتمدة.</p>
-     <div class="adv-grid">${['fajr','dhuhr','asr','maghrib','isha'].map(k=>`<label class="field"><span>${label(k)}</span><input type="number" inputmode="numeric" step="1" min="-60" max="60" data-prayer="offset" data-key="${k}" value="${Number((settings.offsets||{})[k]||0)}"></label>`).join('')}</div>
-    </details>
-    <p class="smallnote">الحساب يجري على جهازك من مواضع الشمس، ولا يُرسل موقعك إلى أي خادم. راجعنا الحساب على طريقة الهيئة المصرية العامة للمساحة، ويمكنك مقارنته بـ${external('https://aladhan.com/prayer-times-api','خدمة مواقيت مستقلة')} أو بأذان مسجدك.</p>
+   <label class="field"><span>طريقة الحساب</span>
+    <select data-prayer="method">${METHODS.map(m=>`<option value="${m.id}" ${m.id===settings.method?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+   </label>
+   <p class="smallnote">${esc(M.note)} زاوية الفجر ${M.fajr}° ${M.isha==='90min'?'والعشاء بعد المغرب ٩٠ دقيقة':'وزاوية العشاء '+M.isha+'°'}.</p>
+   ${t.highLat?`<p class="smallnote hl-attr">${esc(HL_LABEL[t.highLat]||'تقدير لخطوط العرض العالية')}.</p>`:(miss.length?highLatNote(miss):'')}
+   <details class="adv"><summary>إعدادات متقدمة</summary>
+    <p class="smallnote">تعديل يدوي بالدقائق لكل صلاة: الرقم السالب يقدّم الوقت، والموجب يؤخّره. ويُحفظ التعديل على جهازك، ومسؤوليته عليك، وهذه الأرقام ليست ناتجة عن طريقة حساب معتمدة.</p>
+    <div class="adv-grid">${['fajr','dhuhr','asr','maghrib','isha'].map(k=>`<label class="field"><span>${label(k)}</span><input type="number" inputmode="numeric" step="1" min="-60" max="60" data-prayer="offset" data-key="${k}" value="${Number((settings.offsets||{})[k]||0)}"></label>`).join('')}</div>
    </details>
+   <label class="field"><span>دوّري على مدينتك</span>
+    <input type="search" data-prayer="city-q" placeholder="اكتبي اسم المدينة بالعربي أو بالإنجليزي، مثل برلين أو Berlin" autocomplete="off" enterkeyhint="search">
+   </label>
+   <div class="city-results" data-prayer="city-results" hidden></div>
+   <div class="row-btns">
+    <button type="button" class="pill" data-prayer="geo">استخدم موقعي الحالي</button><a class="pill" href="#qibla">القبلة</a>
+   </div>
+   <p class="smallnote">الحساب يجري داخل التطبيق من مواضع الشمس (الميل والانحراف) وتحويلها إلى توقيت محلي، ولا يُرسل موقعك إلى أي خادم. راجعنا الحساب على طريقة الهيئة المصرية العامة للمساحة، ويمكنك مقارنته بـ${external('https://aladhan.com/prayer-times-api','خدمة مواقيت مستقلة')} أو بأذان مسجدك.</p>
   </article>
   <article class="card">
    <h2>الأذان</h2>
    <p>${inApp()?'التسجيلات محفوظة جوه التطبيق، وتشتغل بدون إنترنت.':'يمكنك تشغيل أذان عند اقتراب وقت الصلاة من هذه الصفحة. الملفات متدفقة من ويكيميديا كومنز، ومصدر كل تسجيل مكتوب تحته.'}</p>
-   <details class="adv set"><summary>اختيار التسجيل${adhanName?' — '+esc(adhanName):''}</summary>
-    <div class="pick-list" role="group" aria-label="التسجيل">${ADHAN.map(a=>`<button type="button" class="pick${a.id===adhanId?' on':''}" data-prayer="adhan-pick" data-value="${a.id}" aria-pressed="${a.id===adhanId}">${esc(a.name)}</button>`).join('')}</div>
-   </details>
+   <label class="field"><span>التسجيل</span>
+    <select data-prayer="adhan">${ADHAN.map(a=>`<option value="${a.id}" ${a.id===adhanId?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
+   </label>
    <div class="row-btns">
     <button type="button" class="pill primary" data-prayer="adhan-play">تشغيل الأذان</button>
     <button type="button" class="pill" data-prayer="adhan-stop">إيقاف</button>
@@ -115,24 +112,12 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    <p class="smallnote">اضغط الزر، ثم أغلق التطبيق وأغلق الشاشة. سيعمل الأذان وحده بعد دقيقة من غير أن تفتح شيئًا، وهذا ما يحدث في وقت الصلاة نفسه.</p>`:''}
   </article>`);
  }
- function adhanName(){const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];return a?a.name:''}
  function adhanCredit(){
   const a=ADHAN.find(x=>x.id===adhanId)||ADHAN[0];
   return adhanCreditLine(a);
  }
- // إعادة رسم الصفحة مع الحفاظ على مكان القارئ (بدون تصفير السكرول)
- function redraw(){
-  const v=document.getElementById('view');
-  if(!v)return;
-  const y=window.scrollY||0;
-  const open=[...v.querySelectorAll('details[open]')].map(d=>{const s=d.querySelector('summary');return s?s.textContent.trim():''});
-  v.innerHTML=page();
-  for(const d of v.querySelectorAll('details')){const s=d.querySelector('summary');if(s&&open.includes(s.textContent.trim()))d.open=true}
-  window.scrollTo(0,y);
- }
  function input(e){
-  // بيتنادى أحيانًا بالحدث وأحيانًا بالعنصر نفسه — لازم يشتغل في الحالتين
-  const el=e&&e.target&&e.target.closest?e.target.closest('[data-prayer="city-q"]'):(e&&e.closest?e.closest('[data-prayer="city-q"]'):null);
+  const el=e.target.closest('[data-prayer="city-q"]');
   if(!el)return false;
   const box=document.querySelector('[data-prayer="city-results"]');
   if(!box)return true;
@@ -149,26 +134,10 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
   return true;
  }
  function click(b){
-  const pick=b.closest('[data-prayer="method-pick"],[data-prayer="adhan-pick"]');
-  if(pick){
-   const v=pick.dataset.value;
-   if(pick.dataset.prayer==='method-pick'){
-    if(settings.method===v)return true;
-    settings=Object.assign({},settings,{method:v});saveSettings(st,settings);syncNative(st);redraw();
-    say('تم تغيير طريقة الحساب إلى '+((METHODS.find(m=>m.id===v)||{}).name||v)+'.');
-   }else{
-    if(adhanId===v)return true;
-    adhanId=v;
-    if(!st.set('adhan',adhanId))say('لم يتم حفظ اختيار الأذان في هذا المتصفح.');
-    syncNative(st);redraw();
-    say('تم اختيار التسجيل: '+((ADHAN.find(a=>a.id===v)||{}).name||v)+'.');
-   }
-   return true;
-  }
   const city=b.closest('[data-city]');
   if(city){
    const c=CITIES.find(x=>x.ar===city.dataset.city);
-   if(c){settings=Object.assign({},settings,{lat:c.lat,lng:c.lng,label:c.ar,tz:c.tz});saveSettings(st,settings);syncNative(st);redraw();say('تم اختيار '+c.ar+'.')}
+   if(c){settings=Object.assign({},settings,{lat:c.lat,lng:c.lng,label:c.ar,tz:c.tz});saveSettings(st,settings);syncNative(st);document.getElementById('view').innerHTML=page();say('تم اختيار '+c.ar+'.')}
    return true;
   }
   const act=b.dataset.prayer;
@@ -212,13 +181,13 @@ export function prayerUI({icon,subhead,narrow,pill,esc,N,st,external,say}){
    const v=Math.max(-60,Math.min(60,Math.round(Number(el.value)||0)));
    const off=Object.assign({},settings.offsets||{});off[k]=v;
    settings=Object.assign({},settings,{offsets:off});saveSettings(st,settings);syncNative(st);
-   setTimeout(()=>{redraw();const d=document.querySelector('details.adv');if(d)d.open=true},0);
+   setTimeout(()=>{const v=document.getElementById('view');if(!v)return;v.innerHTML=page();const d=document.querySelector('details.adv');if(d)d.open=true},0);
    say('تم حفظ تعديل '+label(k)+'.');
    return true;
   }
   if(el.dataset.prayer==='method'){
    settings=Object.assign({},settings,{method:el.value});saveSettings(st,settings);syncNative(st);
-   redraw();say('تم تغيير طريقة الحساب.');
+   document.getElementById('view').innerHTML=page();say('تم تغيير طريقة الحساب.');
    return true;
   }
   if(el.dataset.prayer==='adhan'){

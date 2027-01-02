@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="رمضان يمضي، ويبقى أثرك">
 <meta name="twitter:image" content="https://getyawmi.github.io/athar/assets/og-image.jpg">
 <title>أثر</title>
-<link rel="icon" href="./assets/icon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="./assets/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,41 +33,6 @@
 <link rel="preload" as="image" href="./assets/art/hero.webp" type="image/webp" media="(min-width:641px)" fetchpriority="high">
 <link rel="stylesheet" href="./assets/fonts.css">
 <link rel="stylesheet" href="./styles.css">
-<script>
-/* لو الصفحة ما اشتغلتش (ملف ناقص أو كاش قديم بايظ)، بنشيل الـservice worker
-   ونعمل reload مرة واحدة. من غير ده الصفحة تفضل ميتة وكل زرار مش شغال. */
-(function(){
- try{
-  var KEY='athar.recover';
-  var done=function(){try{sessionStorage.setItem(KEY,'1')}catch(e){} return true};
-  var recover=function(){
-   if(done()){
-    var go=function(){location.reload()};
-    if('serviceWorker' in navigator){
-     navigator.serviceWorker.getRegistrations().then(function(rs){
-      return Promise.all(rs.map(function(r){return r.unregister().catch(function(){})}));
-     }).then(function(){return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k).catch(function(){})}))})}).catch(function(){}).then(go,go);
-    } else go();
-   }
-  };
-  var already=false; try{already=sessionStorage.getItem(KEY)==='1'}catch(e){}
-  window.addEventListener('error',function(e){
-   var t=e&&e.target;
-   if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK')&&!already)recover();
-  },true);
-  window.addEventListener('unhandledrejection',function(e){
-   var m=(e&&e.reason&&(e.reason.message||''))+'';
-   if(/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(m)&&!already)recover();
-  });
-  setTimeout(function(){
-   if(already)return;
-   var ok=document.documentElement.dataset.route||(document.getElementById('view')&&document.getElementById('view').innerHTML.length>200);
-   if(ok){try{sessionStorage.removeItem(KEY)}catch(e){};return}
-   recover();
-  },9000);
- }catch(e){}
-})();
-</script>
 <script type="module" src="./app.js"></script>
 </head>
 <body>

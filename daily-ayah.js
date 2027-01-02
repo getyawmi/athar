@@ -164,22 +164,13 @@ export function hydrate(){
   }
   const msg=t=>{const el=body.querySelector('[data-ayah-msg]');if(el){el.hidden=false;el.textContent=t}};
   // معنى الآية: التفسير الميسر كامل، ولو التحميل فشل (أول زيارة بدون إنترنت) البلوك بيفضل مخفي
-  // معنى الآية بيتحمّل بس لما الكارت يقرّب يبان، مش مع أول فتحة للصفحة (الملف ~٨٥ كيلو)
-  const meanBox=body.querySelector('[data-ayah-mean]');
-  if(meanBox){
-   const fill=()=>{
-    tafsirFor(ay.s).then(d=>{
-     const t=((d&&d.v)||[])[ay.a-1];
-     if(!t)return;
-     meanBox.innerHTML=`<div class="explain ayah-mean"><b>معنى الآية</b><p>${esc(t)}</p></div>
-      <p class="smallnote">التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن طريق QuranEnc.com</p>`;
-    }).catch(()=>{});
-   };
-   if('IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){io.disconnect();fill();return}}},{rootMargin:'300px'});
-    io.observe(meanBox);
-   }else fill();
-  }
+  tafsirFor(ay.s).then(d=>{
+   const t=((d&&d.v)||[])[ay.a-1];
+   const box=body.querySelector('[data-ayah-mean]');
+   if(!t||!box)return;
+   box.innerHTML=`<div class="explain ayah-mean"><b>معنى الآية</b><p>${esc(t)}</p></div>
+    <p class="smallnote">التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف، عن طريق QuranEnc.com</p>`;
+  }).catch(()=>{});
   body.querySelector('[data-ayah-share]').addEventListener('click',async()=>{
    try{
     const blob=await makeImage(ay);

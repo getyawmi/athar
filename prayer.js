@@ -16,7 +16,6 @@ export const METHODS=[
  {id:'dubai',name:'دبي',fajr:18.2,isha:18.2,note:'الطريقة المعتمدة في الإمارات.'}
 ];
 const METHOD_KEY='layali.prayer';
-export const IMSAK_BEFORE=10; // دقايق الإمساك قبل الفجر
 
 function sunPosition(jd){
  const d=jd-2451545.0;
@@ -94,8 +93,8 @@ export function computeTimes(date, opts){
   if(times[k]&&m)times[k]=new Date(times[k].getTime()+m*60000);
  }
  times.sunset=times.maghrib;
- // الإمساك: عشر دقايق قبل الفجر زي الهيئة المصرية، إلا حيث يكون الفجر مقدَّرًا بقاعدة منشورة (ديانت).
- times.imsak=times.fajr?new Date(times.fajr.getTime()-IMSAK_BEFORE*60000):null;
+ // الإمساك: وقت الفجر نفسه، إلا حيث يكون الفجر مقدَّرًا بقاعدة منشورة (ديانت).
+ times.imsak=times.fajr;
  times.imsakRule=times.highLat==='diyanet'?'diyanet':'fajr';
  return {times,method:M,decl,eqt};
 }
