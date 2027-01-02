@@ -35,6 +35,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             svc.setAction(AdhanService.ACTION_PLAY);
             svc.putExtra("slot", slot);
             svc.putExtra("adhan", intent.getStringExtra("adhan"));
+            svc.putExtra("test", intent.getBooleanExtra("test", false));
             try {
                 if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(svc);
                 else ctx.startService(svc);

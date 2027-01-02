@@ -233,6 +233,19 @@ public final class Notify {
     }
 
     // إشعار الأذان اللي بيفضل شغال طول ما الصوت شغال، وفيه زر إيقاف.
+    // تجربة الأذان من صفحة المواقيت: بنعرض عنوان محايد بدل اسم صلاة معيّنة
+    static Notification testPlaying(Context c) {
+        return new Notification.Builder(c, CH_PLAY)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("تجربة الأذان")
+                .setContentText("التسجيل المختار شغال الآن")
+                .setOngoing(true)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setContentIntent(open(c, "prayer"))
+                .addAction(new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_stat), "إيقاف", stopAdhan(c)).build())
+                .build();
+    }
+
     static Notification playing(Context c, int slot) {
         String name = PrayerTimes.NAMES[Math.max(0, Math.min(PrayerTimes.NAMES.length - 1, slot))];
         return new Notification.Builder(c, CH_PLAY)

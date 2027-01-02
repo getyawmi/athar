@@ -43,13 +43,16 @@ public class AdhanService extends Service {
         }
         int slot = intent == null ? 0 : intent.getIntExtra("slot", 0);
         String adhan = intent == null ? "cc0" : intent.getStringExtra("adhan");
-        Notification n = Notify.playing(this, slot);
+        // تجربة الأذان بتشغّل التسجيل المختار نفسه (slot صفر معناه الفجر، وله تسجيله الخاص)
+        boolean test = intent != null && intent.getBooleanExtra("test", false);
+        int playSlot = test ? 1 : slot;
+        Notification n = test ? Notify.testPlaying(this) : Notify.playing(this, slot);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
             startForeground(NOTIF_ID, n);
         }
-        play(adhan, slot);
+        play(adhan, playSlot);
         return START_NOT_STICKY;
     }
 

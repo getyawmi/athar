@@ -108,7 +108,7 @@ public final class AdhanScheduler {
         if (am == null) return;
         String adhan = normalizeAdhan(prefs(c).getString("adhan", "cc0"));
         long at = System.currentTimeMillis() + Math.max(5, seconds) * 1000L;
-        set(c, am, canExact(c), 900, at, AlarmReceiver.KIND_ADHAN, 0, adhan, "");
+        set(c, am, canExact(c), 900, at, AlarmReceiver.KIND_ADHAN, 0, adhan, "", true);
         prefs(c).edit().putLong("test_at", at).apply();
     }
 
@@ -233,10 +233,15 @@ public final class AdhanScheduler {
     }
 
     private static PendingIntent intentFor(Context c, int req, String kind, int slot, String adhan, String reminder, long at) {
+        return intentFor(c, req, kind, slot, adhan, reminder, at, false);
+    }
+
+    private static PendingIntent intentFor(Context c, int req, String kind, int slot, String adhan, String reminder, long at, boolean test) {
         Intent i = new Intent(c, AlarmReceiver.class);
         i.setAction("com.getyawmi.athar.ALARM");
         i.putExtra("kind", kind);
         i.putExtra("slot", slot);
+        i.putExtra("test", test);
         i.putExtra("adhan", adhan);
         i.putExtra("reminder", reminder);
         i.putExtra("at", at);
@@ -246,7 +251,12 @@ public final class AdhanScheduler {
 
     private static void set(Context c, AlarmManager am, boolean exact, int req, long at,
                             String kind, int slot, String adhan, String reminder) {
-        PendingIntent pi = intentFor(c, req, kind, slot, adhan, reminder, at);
+        set(c, am, exact, req, at, kind, slot, adhan, reminder, false);
+    }
+
+    private static void set(Context c, AlarmManager am, boolean exact, int req, long at,
+                            String kind, int slot, String adhan, String reminder, boolean test) {
+        PendingIntent pi = intentFor(c, req, kind, slot, adhan, reminder, at, test);
         try {
             if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
