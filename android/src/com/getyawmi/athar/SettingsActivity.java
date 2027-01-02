@@ -28,6 +28,8 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         Notify.ensureChannels(this);
+        // نفس الحكاية: أزرار الصوت على صوت الأذان/التنبيه مش على الرنة
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xFFF8F3E8);

@@ -78,6 +78,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Notify.ensureChannels(this);
+        // أزرار الصوت في الموبايل تتحكم في صوت الأذان والتنبيهات (ستريم الميديا) والتطبيق مفتوح
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         QuietScheduler.apply(this);
         web = new WebView(this);
         web.setBackgroundColor(0xFFF8F3E8);

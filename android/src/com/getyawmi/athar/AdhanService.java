@@ -104,11 +104,26 @@ public class AdhanService extends Service {
             return;
         }
         startFlipWatch();
+        ensureAudible();
         startSession();
     }
 
     // جلسة ميديا محلية على ستريم الميديا: أزرار الصوت في الموبايل بتتحكم في صوت الأذان،
     // وأزرار السماعة بتوقف الأذان.
+    // لو صوت الميديا على صفر، بنرفعه لمستوى مسموع عشان الأذان ما يطلعش ساكت،
+    // وبعد كده أزرار الصوت بترجّعه زي ما هي عايزة.
+    private void ensureAudible() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null) return;
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            int now = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            if (now > 0) return;
+            int target = Math.max(1, Math.round(max * 0.45f));
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0);
+        } catch (Exception ignored) { }
+    }
+
     private void startSession() {
         try {
             session = new MediaSession(this, "athar-adhan");
