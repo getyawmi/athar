@@ -254,28 +254,17 @@ public class MainActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    // أيقونة المحراب في نص الشاشة بالظبط (نفس مكان أيقونة سيستم أندرويد ١٢)،
-    // وكلمة «أثر» تحتها، فمفيش أي قفزة لما شاشة النظام تختفي.
+    // الشعار نفسه (الهلال و«أثر» والمسجد والمصحف) في نص الشاشة بالظبط،
+    // على نفس خضرة شاشة النظام، فمفيش أي قفزة لما شاشة النظام تختفي.
     private View buildSplash() {
         FrameLayout box = new FrameLayout(this);
-        box.setBackgroundColor(0xFF123C31);
+        box.setBackgroundColor(0xFF04301B);
         ImageView icon = new ImageView(this);
-        icon.setImageResource(R.mipmap.ic_launcher);
-        int ip = dp(140);
+        icon.setImageResource(R.drawable.splash_logo);
+        int ip = dp(150);
         FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(ip, ip);
         ilp.gravity = Gravity.CENTER;
         box.addView(icon, ilp);
-        ImageView word = new ImageView(this);
-        word.setImageResource(R.drawable.splash_wordmark);
-        int ww = dp(54);
-        FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(ww, FrameLayout.LayoutParams.WRAP_CONTENT);
-        wlp.gravity = Gravity.CENTER;
-        box.addView(word, wlp);
-        word.post(new Runnable() {
-            @Override public void run() {
-                word.setTranslationY(ip / 2f + dp(10) + word.getHeight() / 2f);
-            }
-        });
         // أي لمسة تخلي الشاشة تمشي على طول
         box.setOnTouchListener(new View.OnTouchListener() {
             @Override public boolean onTouch(View v, android.view.MotionEvent e) {
@@ -290,7 +279,7 @@ public class MainActivity extends Activity {
     private void splashBars(boolean on) {
         try {
             android.view.Window w = getWindow();
-            int green = 0xFF123C31, cream = 0xFFF8F3E8;
+            int green = 0xFF04301B, cream = 0xFFF8F3E8;
             w.setStatusBarColor(on ? green : cream);
             w.setNavigationBarColor(on ? green : cream);
             if (Build.VERSION.SDK_INT >= 30) {
