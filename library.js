@@ -67,6 +67,7 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
   const p=position(id);
   return `<a class="card book-card" href="#library/book/${b.id}">
    <div class="book-head"><b>${esc(b.title)}</b><small>${esc(b.author)} · ${esc(b.died)}</small></div>
+   ${b.school?`<p class="book-school"><span class="school-chip">${esc(b.school)}</span></p>`:''}
    <p>${esc(b.about)}</p>
    <div class="cites"><span class="smallnote">${N(b.n)} فصلًا · نص كامل داخل التطبيق</span>${p!==null?`<span class="status-chip">تابع من ${esc(b.h[p]||'')}</span>`:''}</div>
   </a>`;
@@ -107,6 +108,7 @@ export function libraryUI({icon,swatch,subhead,narrow,pill,esc,N,external,st,say
   const p=position(b.id);
   return narrow(`${subhead('book',b.title,`${b.author} · ${b.died} · ${N(b.sections.length)} فصلًا`)}
   <article class="card"><p>${esc(b.about)}</p>
+   ${b.school?`<p class="book-school"><span class="school-chip">${esc(b.school)}</span></p>`:''}
    <div class="cites">${external(b.source.url,'المصدر: '+b.source.label)}<span class="smallnote">${esc(b.edition)}</span></div>
    <div class="row-btns">${pill(`#library/book/${b.id}/${p!==null?p:0}`,p!==null?`تابع من ${esc(b.sections[p].h)}`:'ابدأ القراءة','primary')}${pill('#library','رجوع')}</div>
   </article>
