@@ -191,10 +191,10 @@ public final class AdhanScheduler {
                 long iftarAt = maghribAt - mins * 60000L;
                 if (iftarAt > now) set(c, am, exact, d * 100 + 40, iftarAt, AlarmReceiver.KIND_IFTAR, mins, adhan, "");
             }
-            // مدفع رمضان: إمساك عند الفجر، وإفطار عند المغرب — في رمضان بس، وبينضرب قبل الأذان بـ15 ثانية عشان الصوتين ميتلخبطوش
+            // مدفع رمضان: إمساك قبل الفجر بعشر دقايق، وإفطار عند المغرب — في رمضان بس، وبينضرب قبل الأذان بـ15 ثانية عشان الصوتين ميتلخبطوش
             if (cannonOn && isRamadan(day)) {
                 if (!Double.isNaN(h[0])) {
-                    long imsakAt = midnight + Math.round(h[0] * 3600000.0) + offMin[0] * 60000L - 15000L;
+                    long imsakAt = midnight + Math.round(h[0] * 3600000.0) + offMin[0] * 60000L - 10 * 60000L - 15000L;
                     if (imsakAt > now) set(c, am, exact, d * 100 + 60, imsakAt, AlarmReceiver.KIND_CANNON, 0, adhan, "imsak");
                 }
                 if (!Double.isNaN(h[3])) {
