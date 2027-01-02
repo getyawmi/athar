@@ -202,6 +202,8 @@ function bindTafsir(s){
  reader.insertAdjacentElement('afterend',note);
  reader.addEventListener('click',async e=>{
   const b=e.target.closest('[data-tafsir]');if(!b)return;
+  // الدوسة دي ما توصلش للي فوق: أي إعادة رسم بتقفل البلوك اللي اتفتح للتو
+  e.stopPropagation();
   const n=Number(b.dataset.tafsir);const box=document.getElementById(`tafsir-${n}`);if(!box)return;
   if(!box.hidden){box.hidden=true;b.setAttribute('aria-expanded','false');return}
   box.hidden=false;b.setAttribute('aria-expanded','true');
@@ -398,7 +400,17 @@ async function render({focus=false}={}){
   }
   if(k!==renderId)return;
   if(I.isEN()&&I.arOnlyRoute(route))html=I.bannerHtml()+html;
+  // إعادة الرسم مش بتصفّر مكان القارئ: بنحفظ السكرول والأقسام المفتوحة
+  // (زي «إعدادات متقدمة») ونرجّعهم بعد الرسم، عشان الدوس على قسم ما يرجّعش لفوق.
+  const keepScroll=window.scrollY;
+  const keepOpen=[...V.querySelectorAll('details[open]')].map(d=>{const s=d.querySelector('summary');return s?s.textContent.trim():''});
+  const sameRoute=document.documentElement.dataset.route===route;
+  document.documentElement.dataset.route=route;
   V.innerHTML=html;
+  if(sameRoute){
+   if(keepOpen.length)for(const d of V.querySelectorAll('details')){const s=d.querySelector('summary');if(s&&keepOpen.includes(s.textContent.trim()))d.open=true}
+   if(keepScroll>0)requestAnimationFrame(()=>{window.scrollTo(0,keepScroll)});
+  }
   if(route!=='quran'&&A)A.stop();
   if(route==='quran'&&v!=='p'){const qs=Number(v);if(Number.isInteger(qs)&&qs>=1&&qs<=114){bindTafsir(qs);bindTranslation(qs)}}
   if(route!=='qibla'&&Q)Q.stop();
