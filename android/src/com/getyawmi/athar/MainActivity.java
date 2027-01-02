@@ -261,19 +261,19 @@ public class MainActivity extends Activity {
         box.setBackgroundColor(0xFF123C31);
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.mipmap.ic_launcher);
-        int ip = dp(160);
+        int ip = dp(140);
         FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(ip, ip);
         ilp.gravity = Gravity.CENTER;
         box.addView(icon, ilp);
         ImageView word = new ImageView(this);
         word.setImageResource(R.drawable.splash_wordmark);
-        int ww = dp(62);
+        int ww = dp(54);
         FrameLayout.LayoutParams wlp = new FrameLayout.LayoutParams(ww, FrameLayout.LayoutParams.WRAP_CONTENT);
         wlp.gravity = Gravity.CENTER;
         box.addView(word, wlp);
         word.post(new Runnable() {
             @Override public void run() {
-                word.setTranslationY(ip / 2f + dp(12) + word.getHeight() / 2f);
+                word.setTranslationY(ip / 2f + dp(10) + word.getHeight() / 2f);
             }
         });
         // أي لمسة تخلي الشاشة تمشي على طول
