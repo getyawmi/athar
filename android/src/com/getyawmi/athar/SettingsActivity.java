@@ -304,6 +304,27 @@ public class SettingsActivity extends Activity {
         cannonSub.setPadding(0, dp(4), 0, dp(6));
         cannonCard.addView(cannonSub);
 
+        LinearLayout cannonVoiceRow = new LinearLayout(this);
+        cannonVoiceRow.setOrientation(LinearLayout.HORIZONTAL);
+        cannonVoiceRow.setGravity(Gravity.CENTER_VERTICAL);
+        cannonVoiceRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        final Switch cannonVoice = new Switch(this);
+        cannonVoice.setChecked(p.getBoolean("cannon_voice", true));
+        cannonVoice.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                AdhanScheduler.prefs(SettingsActivity.this).edit().putBoolean("cannon_voice", checked).apply();
+            }
+        });
+        TextView cannonVoiceName = new TextView(this);
+        cannonVoiceName.setText("نطق «اضرب» قبل الضربة");
+        cannonVoiceName.setTextSize(14);
+        cannonVoiceName.setTextColor(0xFF1B2A24);
+        cannonVoiceName.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        cannonVoiceName.setPadding(dp(10), 0, 0, 0);
+        cannonVoiceRow.addView(cannonVoiceName);
+        cannonVoiceRow.addView(cannonVoice);
+        cannonCard.addView(cannonVoiceRow);
+
         LinearLayout cannonBtns = new LinearLayout(this);
         cannonBtns.setOrientation(LinearLayout.HORIZONTAL);
         cannonBtns.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -337,7 +358,7 @@ public class SettingsActivity extends Activity {
         credit.setTextSize(11);
         credit.setTextColor(0xFF7A857D);
         credit.setText("الدعاء بعد الأذان — قراءة الشيخ سليمان الشويهي، من حصن المسلم الصوتي. المصدر: IslamHouse.com\n" +
-                "صوت الإقامة: «Iqama during Ramadan» لـdaSupremo من ويكيميديا كومنز، رخصة CC BY-SA 4.0.\n" +
+                "صوت الإقامة: «Iqama during Ramadan» لـdaSupremo من ويكيميديا كومنز، رخصة CC BY-SA 4.0، بعد معالجة صوتية (رفع الصوت وتوضيح النطق).\n" +
                 "أذان الفجر (بالتثويب): من مكتبة «الأذان بأصوات متعددة» — IslamHouse.com\n" +
                 "أصوات المدفع: Red Library: Guns Artillery من archive.org، ملكية عامة CC0 1.0.");
         credit.setPadding(0, dp(10), 0, 0);

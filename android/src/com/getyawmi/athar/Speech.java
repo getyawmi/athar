@@ -13,6 +13,7 @@ public final class Speech {
     public static final String EXTRA_ROUTE = "speak_route";
     public static final String EXTRA_RAW = "speak_raw";
     public static final String EXTRA_VOICE = "speak_voice";
+    public static final String EXTRA_NEXT_RAW = "speak_next_raw";
 
     // مفاتيح الإعدادات (الافتراضي شغال)
     public static final String KEY_DUA = "voice_dua";
@@ -23,8 +24,8 @@ public final class Speech {
     public static final String DUA = "اللهم رب هذه الدعوة التامة والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته.";
     public static final String SALAWAT = "اللهم صل وسلم على نبينا محمد.";
     public static final String IQAMA = "قد قامت الصلاة، قد قامت الصلاة.";
-    public static final String IMSAK = "مدفع الإمساك.";
-    public static final String IFTAR = "مدفع الإفطار.";
+    public static final String IMSAK = "مدفع الإمساك، اضرب.";
+    public static final String IFTAR = "مدفع الإفطار، اضرب.";
 
     private Speech() { }
 
@@ -88,9 +89,24 @@ public final class Speech {
     // مدفع رمضان: إمساك عند الفجر، وإفطار عند المغرب (بيشتغل في رمضان بس)
     public static void sayCannon(Context c, String which) {
         boolean imsak = "imsak".equals(which);
-        play(c, imsak ? R.raw.cannon_imsak : R.raw.cannon_iftar,
-                imsak ? IMSAK : IFTAR,
-                imsak ? "مدفع الإمساك" : "مدفع الإفطار", "prayer");
+        int raw = imsak ? R.raw.cannon_imsak : R.raw.cannon_iftar;
+        String title = imsak ? "مدفع الإمساك" : "مدفع الإفطار";
+        boolean announce = true;
+        try { announce = AdhanScheduler.prefs(c).getBoolean("cannon_voice", true); } catch (Exception ignored) { }
+        if (!announce) {
+            // الصوت المجرّد بس، من غير النطق
+            play(c, raw, imsak ? IMSAK : IFTAR, title, "prayer");
+            return;
+        }
+        // «مدفع الإمساك اضرب» بنفس الصوت المذكر المختار، وبعد ما يخلص النطق
+        // بتبدأ ضربة المدفع على طول من غير فاصل
+        Intent i = new Intent(c, VoiceService.class);
+        i.setAction(VoiceService.ACTION_SPEAK);
+        i.putExtra(EXTRA_TEXT, imsak ? IMSAK : IFTAR);
+        i.putExtra(EXTRA_TITLE, title);
+        i.putExtra(EXTRA_ROUTE, "prayer");
+        i.putExtra(EXTRA_NEXT_RAW, raw);
+        start(c, i);
     }
 
     // الدعاء بعد الأذان: تسجيل الشيخ سليمان الشويهي

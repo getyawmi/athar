@@ -30,6 +30,8 @@ public class VoiceService extends Service {
     private MediaPlayer player;
     private MediaSession session;
     private int rawId = 0;
+    private int nextRaw = 0;   // تسجيل بيتشغل بعد النطق على طول (ضربة المدفع)
+    private boolean chained = false;
     private PowerManager.WakeLock lock;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String text = "", title = "تنبيه من أثر", route = "prayer";
@@ -49,6 +51,8 @@ public class VoiceService extends Service {
         route = intent.getStringExtra(Speech.EXTRA_ROUTE);
         if (route == null) route = "prayer";
         rawId = intent.getIntExtra(Speech.EXTRA_RAW, 0);
+        nextRaw = intent.getIntExtra(Speech.EXTRA_NEXT_RAW, 0);
+        chained = false;
 
         Notification n = Notify.voicePlaying(this, title, text);
         if (Build.VERSION.SDK_INT >= 29) {
@@ -132,7 +136,7 @@ public class VoiceService extends Service {
         } catch (Exception e) {
             player = null;
         }
-        if (player == null) { start(); return; }
+        if (player == null) { if (chained) finish(false); else start(); return; }
         int dur = 0;
         try { dur = player.getDuration(); } catch (Exception ignored) { }
         if (dur > 0) armTimeout(dur + 15000L);
@@ -142,7 +146,7 @@ public class VoiceService extends Service {
         player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             @Override public boolean onError(MediaPlayer mp, int what, int extra) {
                 releasePlayer();
-                start();
+                if (chained) finish(false); else start();
                 return true;
             }
         });
@@ -153,6 +157,47 @@ public class VoiceService extends Service {
             releasePlayer();
             start();
         }
+    }
+
+    // بعد النطق: لو فيه تسجيل متسلسل (ضربة المدفع) بنشغّله فورًا، وإلا بنقفل
+    private void afterSpeech() {
+        if (nextRaw == 0) { finish(false); return; }
+        chained = true;
+        if (player != null) {
+            startBoom();
+            return;
+        }
+        rawId = nextRaw;
+        nextRaw = 0;
+        playRaw();
+    }
+
+    private MediaPlayer preload(int raw) {
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build();
+        try {
+            return MediaPlayer.create(this, raw, attrs, AudioManager.AUDIO_SESSION_ID_GENERATE);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void startBoom() {
+        final MediaPlayer mp = player;
+        nextRaw = 0;
+        int dur = 0;
+        try { dur = mp.getDuration(); } catch (Exception ignored) { }
+        if (dur > 0) armTimeout(dur + 15000L);
+        mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override public void onCompletion(MediaPlayer m) { finish(false); }
+        });
+        mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override public boolean onError(MediaPlayer m, int what, int extra) { finish(false); return true; }
+        });
+        try { mp.start(); spoken = true; }
+        catch (Exception e) { finish(false); }
     }
 
     private void releasePlayer() {
@@ -178,10 +223,12 @@ public class VoiceService extends Service {
                     finish(true); // مفيش صوت عربي على الجهاز
                     return;
                 }
+                // نجهّز ضربة المدفع قبل النطق، فتبدأ في نفس اللحظة اللي النطق يخلص
+                if (nextRaw != 0) player = preload(nextRaw);
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
-                    @Override public void onDone(String id) { finish(false); }
-                    @Override public void onError(String id) { finish(false); }
+                    @Override public void onDone(String id) { afterSpeech(); }
+                    @Override public void onError(String id) { afterSpeech(); }
                 });
                 int said = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "athar-voice");
                 if (said != TextToSpeech.SUCCESS) finish(true);
