@@ -9,7 +9,11 @@ export const canInstall=()=>!!deferred;
 // التثبيت بزرار واحد (زي الـWebView جوه التطبيق) بنوّدي على صفحة التنزيل
 // بدل ما الزرار يعمل حاجة ولا حاجة.
 export const APK_PAGE='./download/';
+// جوه التطبيق، صفحة التنزيل المدمجة مالهاش لازمة للتثبيت: زرار التثبيت لازم
+// يفتح صفحة التنزيل الحقيقية على النت، والتطبيق بيحوّل أي لينك برّه للسفاري أو كروم.
+export const LIVE_APK='https://getyawmi.github.io/athar/download/';
 const inNative=()=>typeof window!=='undefined'&&!!window.AtharNative;
+const dlPage=()=>inNative()?LIVE_APK:APK_PAGE;
 export async function promptInstall(){if(!deferred)return 'no';deferred.prompt();const r=await deferred.userChoice;deferred=null;return r&&r.outcome}
 const mb=n=>n<1048576?(Math.round(n/1024)+' كيلوبايت'):((n/1048576).toFixed(1)+' ميجابايت');
 export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQuranIndex}){
@@ -47,7 +51,7 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQur
   <article class="card">
    <h2>تثبيت التطبيق</h2>
    <p>${standalone()?'أثر مفتوح الآن كتطبيق مثبّت على الشاشة.':'إذا ثبّتَّ أثر على الشاشة الرئيسية، فُتح مباشرة من غير المتصفح، ويعمل دون إنترنت في الأقسام المحفوظة.'}</p>
-   <div class="row-btns">${standalone()||inNative()?`<span class="status-chip">مثبَّت</span><a class="pill" href="${APK_PAGE}">صفحة التنزيل</a>`:(canInstall()?`<button type="button" class="pill primary" data-install="1">ثبّت أثر</button><a class="pill" href="${APK_PAGE}">نسخة أندرويد (APK)</a>`:`<a class="pill primary" href="${APK_PAGE}">نزّل تطبيق أندرويد</a>`)}</div>
+   <div class="row-btns">${standalone()||inNative()?`<span class="status-chip">مثبَّت</span><a class="pill" href="${dlPage()}">صفحة التنزيل</a>`:(canInstall()?`<button type="button" class="pill primary" data-install="1">ثبّت أثر</button><a class="pill" href="${dlPage()}">نسخة أندرويد (APK)</a>`:`<a class="pill primary" href="${dlPage()}">نزّل تطبيق أندرويد</a>`)}</div>
    <p class="smallnote" id="install-note">${standalone()||inNative()?'أثر مفتوح من النسخة المثبَّتة. وفي صفحة التنزيل آخر نسخة أندرويد إن أردت تحديثها.':(canInstall()?'المتصفح يدعم التثبيت بزر واحد، وفيه كذلك نسخة أندرويد (APK) من صفحة التنزيل.':'إذا لم يعمل الزر: من كروم اختر «إضافة إلى الشاشة الرئيسية» من القائمة، ومن سفاري على الآيفون اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». ونسخة أندرويد من صفحة التنزيل.')}</p>
   </article>
   <article class="card">
@@ -101,7 +105,7 @@ export function offlineUI({icon,subhead,narrow,pill,esc,N,st,say,external,getQur
  async function click(b){
   if('install' in b.dataset){
    const r=await promptInstall();
-   if(r==='no'){location.href=APK_PAGE;return true}
+   if(r==='no'){location.href=dlPage();return true}
    const note=document.getElementById('install-note');
    if(r==='dismissed'&&note)note.textContent='إذا لم يعمل الزر، فنسخة أندرويد موجودة في صفحة التنزيل.';
    return true;
